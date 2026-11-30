@@ -4,24 +4,19 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  FaYoutube,
-  FaPlay,
+  FaEye,
   FaCheckCircle,
   FaExternalLinkAlt,
 } from "react-icons/fa";
 
-const VIDEO_URL = "https://www.youtube.com/watch?v=nDPlQmF-tu0";
-
-const MINIATURA =
-  "https://img.youtube.com/vi/nDPlQmF-tu0/hqdefault.jpg";
-
-const CANAL_URL = "https://www.youtube.com/@Catalagox";
+const GALERIA_URL = "/crear-pagina-web/plantillas";
+const MINIATURA = "/plantillas/perfil-enlaces-miniatura.webp";
 
 const TUTORIALES = [
-  "Crear tu cuenta y configurar tu tienda",
-  "Subir tus primeros productos",
-  "Personalizar el diseño de tu tienda",
-  "Organizar categorías y configurar tu negocio",
+  "Crea tu cuenta y elige una plantilla",
+  "Escribe tu presentación",
+  "Personaliza el diseño de tu página",
+  "Publica y comparte tu enlace",
 ];
 
 export default function SeccionTutoriales() {
@@ -49,7 +44,7 @@ export default function SeccionTutoriales() {
               sm:text-4xl
               lg:text-5xl
             ">
-              Aprende a crear tu tienda online
+              Aprende a crear tu página web
               <span className="block text-[var(--marketing-primary)]">
                 paso a paso.
               </span>
@@ -64,10 +59,7 @@ export default function SeccionTutoriales() {
               text-gray-700
               sm:text-lg
             ">
-              ¿No sabes por dónde empezar? En nuestro canal de
-              YouTube encontrarás tutoriales que te enseñarán
-              cómo crear, personalizar y configurar tu tienda
-              con Catalagox.
+              Explora las plantillas de Catalagox, elige una para tu página y personalízala antes de publicarla.
             </p>
 
             {/* LISTA DE TUTORIALES */}
@@ -85,11 +77,9 @@ export default function SeccionTutoriales() {
               ))}
             </ul>
 
-            {/* BOTÓN PARA VISITAR EL CANAL */}
+            {/* ENLACE A LA GALERÍA */}
             <Link
-              href={CANAL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={GALERIA_URL}
               className="
                 group
                 mt-9
@@ -99,18 +89,18 @@ export default function SeccionTutoriales() {
                 justify-center
                 gap-3
                 rounded-xl
-                bg-[#E62117]
+                bg-emerald-700
                 px-5
                 py-4
                 text-sm
                 font-extrabold
                 text-white
                 shadow-lg
-                shadow-red-500/15
+                shadow-emerald-500/15
                 transition-all
                 duration-300
                 hover:-translate-y-1
-                hover:bg-[#CC1810]
+                hover:bg-emerald-800
                 hover:shadow-xl
                 active:scale-[0.98]
                 sm:w-fit
@@ -118,14 +108,14 @@ export default function SeccionTutoriales() {
                 sm:text-base
               "
             >
-              <FaYoutube className="shrink-0 text-xl" />
-              Ver todos los tutoriales
+              <FaEye className="shrink-0 text-xl" />
+              Explorar plantillas
               <FaExternalLinkAlt className="shrink-0 text-xs transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
 
           </motion.div>
 
-          {/* PANEL VISUAL DE YOUTUBE */}
+          {/* VISTA PREVIA DE PLANTILLA */}
           <motion.div
             initial={{ opacity: 0, x: 35 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -153,7 +143,7 @@ export default function SeccionTutoriales() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-green-400">
-                      Canal oficial
+                      Plantilla de página web
                     </p>
 
                     <h3 className="mt-1 text-xl font-black text-white sm:text-2xl">
@@ -162,12 +152,10 @@ export default function SeccionTutoriales() {
                   </div>
                 </div>
 
-                {/* MINIATURA REAL DEL VIDEO */}
+                {/* MINIATURA DE PLANTILLA */}
                 <Link
-                  href={VIDEO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Ver tutorial: Cómo subir tu primer producto a Catalagox"
+                  href={`${GALERIA_URL}?demo=perfil-enlaces`}
+                  aria-label="Ver vista previa de Perfil de enlaces"
                   className="
                     group
                     relative
@@ -181,7 +169,7 @@ export default function SeccionTutoriales() {
                     bg-[#1C2938]
                   "
                 >
-                  {/* IMAGEN DE YOUTUBE */}
+                  {/* IMAGEN DE PLANTILLA */}
                   <div
                     className="
                       absolute
@@ -207,7 +195,7 @@ export default function SeccionTutoriales() {
                     group-hover:bg-black/30
                   " />
 
-                  {/* BOTÓN PLAY */}
+                  {/* ICONO DE VISTA PREVIA */}
                   <div className="
                     absolute
                     inset-0
@@ -222,21 +210,21 @@ export default function SeccionTutoriales() {
                       items-center
                       justify-center
                       rounded-2xl
-                      bg-[#E62117]
+                      bg-emerald-700
                       shadow-xl
                       shadow-black/30
                       transition-all
                       duration-300
                       group-hover:scale-110
-                      group-hover:bg-red-600
+                      group-hover:bg-emerald-800
                       sm:h-20
                       sm:w-24
                     ">
-                      <FaPlay className="ml-1 text-2xl text-white sm:text-3xl" />
+                      <FaEye className="ml-1 text-2xl text-white sm:text-3xl" />
                     </div>
                   </div>
 
-                  {/* ETIQUETA VIDEO */}
+                  {/* ETIQUETA DE VISTA PREVIA */}
                   <div className="
                     absolute
                     bottom-3
@@ -249,7 +237,7 @@ export default function SeccionTutoriales() {
                     font-bold
                     text-white
                   ">
-                    VER TUTORIAL
+                    VER DEMO
                   </div>
                 </Link>
 
@@ -257,15 +245,15 @@ export default function SeccionTutoriales() {
                 <div className="mt-6 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-bold text-white">
-                      Cómo subir tu primer producto
+                      Perfil de enlaces
                     </p>
 
                     <p className="mt-1 text-xs text-gray-400">
-                      Tutorial paso a paso de Catalagox.
+                      Tus redes y contactos en una sola página.
                     </p>
                   </div>
 
-                  <FaYoutube className="shrink-0 text-3xl text-[#FF3333]" />
+                  <FaEye className="shrink-0 text-3xl text-emerald-400" />
                 </div>
 
               </div>

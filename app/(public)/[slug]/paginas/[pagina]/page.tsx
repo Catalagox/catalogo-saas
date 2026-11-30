@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 function getLogoUrl(logoPath?: string | null): string {
   if (!logoPath) {
-    return "https://catalagox.com/default-share-image.png";
+    return "https://catalagox.com/og-image.png.png";
   }
   if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) {
     return logoPath;

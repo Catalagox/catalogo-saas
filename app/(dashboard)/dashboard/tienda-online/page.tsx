@@ -87,6 +87,7 @@ export default async function TiendaOnlinePage() {
       id,
 
       user_id,
+      pago_inicial_pendiente,
 
       nombre,
 
@@ -126,6 +127,8 @@ export default async function TiendaOnlinePage() {
   if (!catalogo) {
     redirect("/onboarding?next=%2Fdashboard%2Ftienda-online");
   }
+
+  if (catalogo.pago_inicial_pendiente) redirect("/suscripcion");
 
   const [
     resultadoPublicado,

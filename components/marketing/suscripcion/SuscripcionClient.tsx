@@ -6,95 +6,24 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { supabase } from "@/lib/supabaseClient";
+import { PLANES_TIENDA } from "@/lib/planes-tienda";
 import PricingCard from "@/components/marketing/PricingCard";
 import BotonSuscripcionPortal from "@/components/dashboard/ajustes/BotonSuscripcionPortal";
 
 interface EstadoSuscripcion {
+  puedeElegirPaginaGratis?: boolean;
   tieneClienteStripe: boolean;
   tieneSuscripcionEnCurso: boolean;
 }
 
 type PlanKey = "basic_monthly" | "pro_monthly" | "pro_annual";
 
-const PLANES = [
-  {
-    key: "basic_monthly" as const,
-    title: "Plan Basic",
-    price: "5",
-    period: "/mes",
-    badgeText: "Plan Económico",
-    badgeColor:
-      "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    features: [
-      "1 Catálogo Digital Profesional",
-      "Hasta 300 productos",
-      "Hasta 70 imágenes en total",
-      "QR Personalizado de Alta Calidad",
-      "Carrito de Compra",
-      "Personalización de Colores",
-      "Edición de Productos",
-      "Estadísticas del Catálogo",
-      "Panel de Administración",
-      "Sin Comisiones por Venta",
-      "Sin Contratos ni Permanencia",
-      "Sin dominio personalizado",
-    ],
-  },
-  {
-    key: "pro_monthly" as const,
-    title: "Plan Pro Mensual",
-    price: "10",
-    period: "/mes",
-    badgeText: "Opción Flexible",
-    badgeColor:
-      "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    features: [
-      "1 Catálogo Digital Profesional",
-      "Hasta 300 productos",
-      "Imágenes sin límite comercial",
-      "Dominio personalizado",
-      "QR Personalizado de Alta Calidad",
-      "Carrito de Compra",
-      "Personalización de Colores",
-      "Edición de Productos",
-      "Estadísticas del Catálogo",
-      "Soporte Prioritario 24/7",
-      "Panel de Administración Pro",
-      "Sin Comisiones por Venta",
-      "Sin Contratos ni Permanencia",
-    ],
-  },
-  {
-    key: "pro_annual" as const,
-    title: "Plan Pro Anual",
-    price: "108",
-    period: "/año",
-    badgeText: "Ahorra 10% - Más Popular",
-    badgeColor:
-      "bg-emerald-600 text-white shadow-md shadow-emerald-500/20",
-    isPopular: true,
-    subPriceText: "Equivale a solo $9.00 al mes",
-    features: [
-      "1 Catálogo Digital Profesional",
-      "Hasta 300 productos",
-      "Imágenes sin límite comercial",
-      "Dominio personalizado",
-      "QR Personalizado de Alta Calidad",
-      "Carrito de Compra",
-      "Personalización de Colores",
-      "Edición de Productos",
-      "Estadísticas del Catálogo",
-      "Soporte Prioritario 24/7",
-      "Panel de Administración Pro",
-      "Sin Comisiones por Venta",
-      "Sin Contratos ni Permanencia",
-    ],
-  },
-];
-
 export default function SuscripcionClient() {
   const router = useRouter();
 
+  const [puedeElegirGratis, setPuedeElegirGratis] = useState(false);
+  const [cambiandoGratis, setCambiandoGratis] = useState(false);
+  const [errorCambio, setErrorCambio] = useState("");
   const [loadingPlan, setLoadingPlan] = useState<string>("");
   const [revisandoCuenta, setRevisandoCuenta] = useState(true);
   const [errorCuenta, setErrorCuenta] = useState("");
@@ -127,6 +56,7 @@ export default function SuscripcionClient() {
 
         if (activo) {
           const estado = data as EstadoSuscripcion;
+          setPuedeElegirGratis(Boolean(estado.puedeElegirPaginaGratis));
 
           setTieneClienteStripe(
             Boolean(estado.tieneClienteStripe)
@@ -168,7 +98,7 @@ export default function SuscripcionClient() {
       revisandoCuenta ||
       Boolean(errorCuenta) ||
       tieneSuscripcionEnCurso ||
-      loadingPlan
+      loadingPlan || cambiandoGratis
     ) {
       return;
     }
@@ -220,31 +150,62 @@ export default function SuscripcionClient() {
     }
   };
 
+  async function elegirGratis() {
+    if (loadingPlan || cambiandoGratis || !puedeElegirGratis) return;
+    setCambiandoGratis(true);
+    setErrorCambio("");
+
+    try {
+      const response = await fetch("/api/checkout/elegir-pagina-gratis", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No pudimos cambiar a una página gratuita.");
+      router.replace("/dashboard/plantillas");
+      router.refresh();
+    } catch (error) {
+      setErrorCambio(error instanceof Error ? error.message : "No pudimos cambiar a una página gratuita.");
+      setCambiandoGratis(false);
+    }
+  }
+
   const deshabilitarPlanes =
     revisandoCuenta ||
     Boolean(errorCuenta) ||
     tieneSuscripcionEnCurso ||
-    loadingPlan !== "";
+    loadingPlan !== "" || cambiandoGratis;
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-white px-5 py-8 text-slate-900 md:px-8 md:py-12">
+    <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-emerald-50/60 via-white to-white px-5 py-8 text-slate-900 md:px-8 md:py-12">
       <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* Botón para volver */}
-        <div className="mb-10">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => router.back()}
+            disabled={cambiandoGratis}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50"
           >
             <ArrowLeft size={18} />
             Volver
           </button>
+          {puedeElegirGratis ? (
+            <button type="button" onClick={() => void elegirGratis()} disabled={Boolean(loadingPlan) || cambiandoGratis}
+              className="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">
+              {cambiandoGratis ? "Abriendo plantillas…" : "Elegir una página gratis"}
+            </button>
+          ) : !revisandoCuenta && (
+            <Link href="/crear-pagina-web/plantillas#paginas-web"
+              className="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+              Ver plantillas de páginas gratis
+            </Link>
+          )}
         </div>
 
+        {errorCambio && <p role="alert" className="mb-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{errorCambio}</p>}
+
         {/* Encabezado principal */}
-        <div className="mb-14 text-center md:mb-16">
-          <h1 className="mb-6 text-4xl font-black tracking-tight text-slate-900 md:text-6xl">
+        <div className="mb-10 text-center md:mb-12">
+          <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-slate-900 md:text-5xl">
             Lleva tu tienda online al{" "}
             <br className="hidden sm:block" />
             <span className="text-emerald-600">
@@ -278,8 +239,8 @@ export default function SuscripcionClient() {
         )}
 
         {/* Tarjetas de precios */}
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {PLANES.map((plan) => (
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {PLANES_TIENDA.map((plan) => (
             <PricingCard
               key={plan.key}
               title={plan.title}
@@ -330,36 +291,6 @@ export default function SuscripcionClient() {
         </p>
       </div>
 
-      {/* Se conservan los efectos que podrían utilizar las tarjetas */}
-      <style jsx>{`
-        @keyframes shine {
-          100% {
-            left: 125%;
-          }
-        }
-
-        .animate-shine {
-          animation: shine 1.5s infinite;
-        }
-
-        @keyframes tilt {
-          0%,
-          50%,
-          100% {
-            transform: rotate(0deg);
-          }
-          25% {
-            transform: rotate(0.5deg);
-          }
-          75% {
-            transform: rotate(-0.5deg);
-          }
-        }
-
-        .animate-tilt {
-          animation: tilt 10s infinite linear;
-        }
-      `}</style>
     </section>
   );
 }

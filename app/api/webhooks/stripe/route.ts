@@ -12,6 +12,7 @@ type CatalogoStripe = {
   plan_tipo: string | null;
   plan_intervalo: string | null;
   stripe_price_id: string | null;
+  pago_inicial_pendiente: boolean;
 };
 
 type ReferenciaStripe =
@@ -155,7 +156,7 @@ export async function POST(req: Request) {
   }
 
   const columnas =
-    "id, user_id, stripe_customer_id, stripe_subscription_id, plan_tipo, plan_intervalo, stripe_price_id";
+    "id, user_id, stripe_customer_id, stripe_subscription_id, plan_tipo, plan_intervalo, stripe_price_id, pago_inicial_pendiente";
 
   async function buscarCatalogo(
     subscriptionId: string,
@@ -236,6 +237,39 @@ export async function POST(req: Request) {
       throw new Error("La suscripción no tiene un cliente válido.");
     }
 
+    if (subscription.metadata?.productoCatalagox === "perfil_plus") {
+      const catalogoId = subscription.metadata.perfilCatalogoId;
+      const { data: perfil, error } = await supabaseAdmin.from("perfil_plus")
+        .select("stripe_subscription_id")
+        .eq("catalogo_id", catalogoId).eq("stripe_customer_id", customerId).maybeSingle();
+      if (error) throw error;
+      if (!perfil) throw new Error("Perfil Plus sin cliente asociado.");
+      const anterior = perfil.stripe_subscription_id;
+      if (anterior !== subscription.id && subscription.status !== "active") return;
+      if (anterior && anterior !== subscription.id) {
+        const vigente = await stripe.subscriptions.retrieve(anterior);
+        if (!esTerminal(vigente.status)) return;
+      }
+      const invoiceId = obtenerId(subscription.latest_invoice);
+      const factura = subscription.status === "active" && invoiceId ? await stripe.invoices.retrieve(invoiceId) : null;
+      const precios = [process.env.STRIPE_PRICE_ID_PERFIL_PLUS_MONTHLY, process.env.STRIPE_PRICE_ID_PERFIL_PLUS_ANNUAL];
+      const precioPermitido = subscription.items.data.some(({ price }) => precios.includes(price.id));
+      if (!precioPermitido) throw new Error("Precio de Perfil Plus desconocido.");
+
+      // Una renovación todavía pendiente conserva solo el tiempo que ya fue pagado.
+      if (subscription.status === "active" && (factura?.status !== "paid" || factura.amount_paid <= 0)) return;
+      const vence = factura ? obtenerVencimiento(subscription) : null;
+      if (factura && !vence) throw new Error("Perfil Plus sin fin de período.");
+
+      let actualizar = supabaseAdmin.from("perfil_plus")
+        .update({ stripe_subscription_id: subscription.id, vence_el: vence })
+        .eq("catalogo_id", catalogoId).eq("stripe_customer_id", customerId);
+      actualizar = anterior ? actualizar.eq("stripe_subscription_id", anterior) : actualizar.is("stripe_subscription_id", null);
+      const { error: errorActualizar } = await actualizar;
+      if (errorActualizar) throw errorActualizar;
+      return;
+    }
+
     const userId =
       opciones.userId || subscription.metadata?.supabaseUserId;
 
@@ -250,6 +284,13 @@ export async function POST(req: Request) {
       throw new Error(
         `No se encontró un catálogo para la suscripción ${subscription.id}.`
       );
+    }
+
+    if (catalogo.pago_inicial_pendiente) {
+      const invoiceId = obtenerId(subscription.latest_invoice);
+      if (subscription.status !== "active" || !invoiceId) return;
+      const factura = await stripe.invoices.retrieve(invoiceId);
+      if (factura.status !== "paid" || factura.amount_paid <= 0) return;
     }
 
     const subscriptionAnterior = catalogo.stripe_subscription_id;
@@ -320,6 +361,7 @@ export async function POST(req: Request) {
       plan_tipo: "basic" | "pro";
       plan_intervalo: "monthly" | "annual";
       stripe_price_id: string;
+      pago_inicial_pendiente?: false;
     } = {
       stripe_customer_id: customerId,
       stripe_subscription_id: subscription.id,
@@ -329,6 +371,8 @@ export async function POST(req: Request) {
       plan_intervalo: planIdentificado.plan_intervalo,
       stripe_price_id: stripePriceId,
     };
+
+    if (catalogo.pago_inicial_pendiente) updateData.pago_inicial_pendiente = false;
 
     if (planVenceEl) {
       updateData.plan_vence_el = planVenceEl;

@@ -1,38 +1,19 @@
 
+import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-function getSafeNext(value: string | null) {
-  if (!value) return "/dashboard";
-
-  if (!value.startsWith("/") || value.startsWith("//")) {
-    return "/dashboard";
-  }
-
-  return value;
+function responderRedireccion(ruta: string): NextResponse {
+  return new NextResponse(null, { status: 303, headers: { Location: ruta, "Cache-Control": "no-store" } });
 }
 
-function getAuthErrorUrl(
-  request: NextRequest,
-  message: string,
-) {
-  const url = request.nextUrl.clone();
-
-  // Forzar el dominio oficial con www
-  url.protocol = "https:";
-  url.hostname = "www.catalagox.com";
-  url.port = "";
-
-  url.pathname = "/auth";
-  url.search = "";
-  url.searchParams.set("error", message);
-
-  return url;
+function errorAutenticacion(mensaje: string): NextResponse {
+  return responderRedireccion(`/auth?${new URLSearchParams({ error: mensaje })}`);
 }
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const next = getSafeNext(
+  const next = rutaInterna(
     request.nextUrl.searchParams.get("next"),
   );
 
@@ -41,21 +22,11 @@ export async function GET(request: NextRequest) {
     request.nextUrl.searchParams.get("error");
 
   if (providerError) {
-    return NextResponse.redirect(
-      getAuthErrorUrl(
-        request,
-        "No se pudo completar la autenticación.",
-      ),
-    );
+    return errorAutenticacion("No se pudo completar la autenticación.");
   }
 
   if (!code) {
-    return NextResponse.redirect(
-      getAuthErrorUrl(
-        request,
-        "El enlace de autenticación no es válido o está incompleto.",
-      ),
-    );
+    return errorAutenticacion("El enlace de autenticación no es válido o está incompleto.");
   }
 
   const supabase = await createClient();
@@ -69,12 +40,7 @@ export async function GET(request: NextRequest) {
       exchangeError.message,
     );
 
-    return NextResponse.redirect(
-      getAuthErrorUrl(
-        request,
-        "El enlace expiró o ya fue utilizado. Inténtalo nuevamente.",
-      ),
-    );
+    return errorAutenticacion("El enlace expiró o ya fue utilizado. Inténtalo nuevamente.");
   }
 
   const {
@@ -83,15 +49,8 @@ export async function GET(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    return NextResponse.redirect(
-      getAuthErrorUrl(
-        request,
-        "No se pudo iniciar la sesión.",
-      ),
-    );
+    return errorAutenticacion("No se pudo iniciar la sesión.");
   }
 
-  return NextResponse.redirect(
-    new URL(next, "https://www.catalagox.com"),
-  );
+  return responderRedireccion(next);
 }

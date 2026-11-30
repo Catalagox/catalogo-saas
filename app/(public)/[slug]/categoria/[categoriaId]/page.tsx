@@ -44,7 +44,7 @@ function esDominioDeCatalagox(host: string): boolean {
 
 function obtenerLogoUrl(logoPath?: string | null): string {
   if (!logoPath) {
-    return "https://catalagox.com/default-share-image.png";
+    return "https://catalagox.com/og-image.png.png";
   }
 
   if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) {

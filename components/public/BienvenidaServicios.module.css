@@ -1,0 +1,41 @@
+.plantilla {
+  container: bienvenida / inline-size;
+}
+
+.titulo {
+  font-size: var(--titulo-escritorio);
+}
+
+@container bienvenida (max-width: 540px) {
+  .titulo {
+    font-size: var(--titulo-movil);
+  }
+
+  .tarjeta {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .textoTarjeta {
+    width: 100%;
+  }
+
+  .textoTarjeta button {
+    margin-inline: auto;
+  }
+}
+
+.tipografia {
+  font-size: var(--bloque-escritorio, inherit);
+}
+
+@container bienvenida (max-width: 540px) {
+  .tituloSeccion {
+    text-align: center;
+  }
+
+  .tipografia {
+    font-size: var(--bloque-movil, inherit);
+  }
+}

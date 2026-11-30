@@ -1,8 +1,11 @@
 "use client";
 
+import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { FaGlobeAmericas, FaStore } from "react-icons/fa";
+import GaleriaAlta, { type PlantillaAlta } from "./GaleriaAlta";
+import { obtenerPlantilla } from "@/lib/tienda-diseno/plantillas";
 import SelectorPaises from "@/components/ui/SelectorPaises";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -11,35 +14,20 @@ interface OnboardingFormProps {
   nextPath: string;
 }
 
-type AnalyticsWindow = Window & {
-  gtag?: (
-    command: "event",
-    eventName: string,
-    parameters: Record<string, string>,
-  ) => void;
-};
-
-function getSafeNext(value: string) {
-  if (!value.startsWith("/") || value.startsWith("//")) {
-    return "/dashboard";
-  }
-
-  return value;
-}
 
 function translateOnboardingError(message: string) {
   const normalizedMessage = message.toLowerCase();
 
   if (normalizedMessage.includes("duplicate key")) {
-    return "Ya existe una tienda asociada con esta cuenta.";
+    return "Ya existe un sitio asociado con esta cuenta.";
   }
 
   if (normalizedMessage.includes("al menos 3 caracteres")) {
-    return "El nombre de la tienda debe tener al menos 3 caracteres.";
+    return "El nombre debe tener al menos 3 caracteres.";
   }
 
   if (normalizedMessage.includes("superar 80 caracteres")) {
-    return "El nombre de la tienda no puede superar 80 caracteres.";
+    return "El nombre no puede superar 80 caracteres.";
   }
 
   if (normalizedMessage.includes("país seleccionado")) {
@@ -53,36 +41,10 @@ function translateOnboardingError(message: string) {
     return "Tu sesión expiró. Inicia sesión nuevamente.";
   }
 
-  return message || "No pudimos crear tu tienda.";
+  return message || "No pudimos crear tu sitio.";
 }
 
-async function trackStoreCreated(countryCode: string) {
-  // Enviar el evento a Google Analytics si está disponible.
-  const analyticsWindow = window as AnalyticsWindow;
 
-  if (typeof analyticsWindow.gtag === "function") {
-    analyticsWindow.gtag("event", "manual_event_SIGNUP", {
-      send_to: "G-181DBYJ8QZ",
-      country_code: countryCode,
-      registration_step: "store_created",
-    });
-  }
-
-  // Enviar a TikTok el evento cuando la tienda se creó correctamente.
-  const tiktokWindow = window as Window & {
-    ttq?: {
-      track?: (eventName: string, parameters?: Record<string, string>) => void;
-    };
-  };
-
-  if (typeof tiktokWindow.ttq?.track === "function") {
-    tiktokWindow.ttq.track("CompleteRegistration");
-  } else {
-    console.warn(
-      "TikTok Pixel todavía no está disponible para registrar el evento.",
-    );
-  }
-}
 
 export default function OnboardingForm({
   initialCountryCode,
@@ -91,6 +53,8 @@ export default function OnboardingForm({
   const router = useRouter();
   const submittingRef = useRef(false);
 
+  const [plantilla, setPlantilla] = useState<PlantillaAlta | null>(null);
+  const esPagina = plantilla === "bienvenida" || (plantilla !== null && typeof plantilla === "object");
   const [storeName, setStoreName] = useState("");
   const [countryCode, setCountryCode] = useState(initialCountryCode);
 
@@ -100,19 +64,22 @@ export default function OnboardingForm({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (submittingRef.current) return;
+    if (submittingRef.current || !plantilla) return;
 
     const normalizedName = storeName.trim();
     const normalizedCountry = countryCode.trim().toUpperCase();
-    const destination = getSafeNext(nextPath);
+    const destinoAnterior = rutaInterna(nextPath);
+    const destination = esPagina
+      ? plantilla === "bienvenida" ? "/dashboard/editor?alta=1&plantilla=bienvenida" : "/dashboard/editor?alta=1"
+      : "/suscripcion";
 
     if (normalizedName.length < 3) {
-      setErrorMsg("El nombre de la tienda debe tener al menos 3 caracteres.");
+      setErrorMsg("El nombre debe tener al menos 3 caracteres.");
       return;
     }
 
     if (normalizedName.length > 80) {
-      setErrorMsg("El nombre de la tienda no puede superar 80 caracteres.");
+      setErrorMsg("El nombre no puede superar 80 caracteres.");
       return;
     }
 
@@ -132,7 +99,7 @@ export default function OnboardingForm({
       } = await supabase.auth.getUser();
 
       if (userError || !user) {
-        const onboardingPath = `/onboarding?next=${encodeURIComponent(destination)}`;
+        const onboardingPath = `/onboarding?next=${encodeURIComponent(destinoAnterior)}`;
 
         router.replace(`/auth?redirect=${encodeURIComponent(onboardingPath)}`);
         return;
@@ -141,25 +108,37 @@ export default function OnboardingForm({
       // Si la tienda ya existe, entramos sin enviar otra conversión.
       const { data: existingStore, error: existingStoreError } = await supabase
         .from("catalogos")
-        .select("id")
+        .select("id, pago_inicial_pendiente")
         .eq("user_id", user.id)
         .maybeSingle();
 
       if (existingStoreError) throw existingStoreError;
 
       if (existingStore) {
-        router.replace(destination);
+        router.replace(existingStore.pago_inicial_pendiente ? "/suscripcion" : destinoAnterior);
         router.refresh();
         return;
       }
 
-      const { error: onboardingError } = await supabase.rpc(
-        "completar_onboarding",
-        {
-          p_nombre: normalizedName,
-          p_pais_code: normalizedCountry,
-        },
-      );
+      const datosSitio = {
+        p_nombre: normalizedName,
+        p_pais_code: normalizedCountry,
+      };
+
+      const temaTienda = typeof plantilla === "string" && plantilla !== "bienvenida"
+        ? obtenerPlantilla(plantilla)
+        : null;
+      const { error: onboardingError } =
+        typeof plantilla === "object"
+          ? await supabase.rpc("crear_pagina_con_plantilla", { ...datosSitio, p_plantilla: plantilla.id })
+          : !temaTienda
+            ? await supabase.rpc("crear_pagina_en_catalogos", datosSitio)
+            : await supabase.rpc("crear_tienda_con_plantilla", {
+              ...datosSitio,
+              p_plantilla: plantilla,
+              p_config: temaTienda.configInicial,
+              p_version_config: temaTienda.version_config,
+            });
 
       if (onboardingError) throw onboardingError;
 
@@ -173,17 +152,7 @@ export default function OnboardingForm({
       if (createdStoreError) throw createdStoreError;
 
       if (!createdStore) {
-        throw new Error("No pudimos confirmar la creación de tu tienda.");
-      }
-
-      // Analytics no debe impedir el acceso a una tienda creada.
-      try {
-        await trackStoreCreated(normalizedCountry);
-      } catch (analyticsError) {
-        console.warn(
-          "No se pudo enviar el evento de tienda creada:",
-          analyticsError,
-        );
+        throw new Error("No pudimos confirmar la creación de tu sitio.");
       }
 
       router.replace(destination);
@@ -197,7 +166,7 @@ export default function OnboardingForm({
               "message" in error &&
               typeof error.message === "string"
             ? error.message
-            : "No pudimos crear tu tienda.";
+            : "No pudimos crear tu sitio.";
 
       setErrorMsg(translateOnboardingError(message));
       submittingRef.current = false;
@@ -205,20 +174,35 @@ export default function OnboardingForm({
     }
   };
 
+  if (!plantilla) {
+    return <GaleriaAlta onElegir={setPlantilla} />;
+  }
+
   return (
     <div className="w-full max-w-lg rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8 md:p-10">
+      <button
+        type="button"
+        disabled={loading}
+        onClick={() => {
+          setErrorMsg("");
+          setPlantilla(null);
+        }}
+        className="mb-4 text-sm font-semibold text-green-700 hover:underline disabled:opacity-50"
+      >
+        ← Volver a las plantillas
+      </button>
       <div className="mb-8 text-center">
+        <p className="mb-3 text-sm font-semibold text-green-700">Paso 2 de 3</p>
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100 text-green-700">
-          <FaStore size={24} />
+          {esPagina ? <FaGlobeAmericas size={24} /> : <FaStore size={24} />}
         </div>
 
         <h1 className="text-3xl font-extrabold text-gray-900">
-          Prepara tu tienda
+          Crea tu sitio
         </h1>
 
         <p className="mt-3 text-gray-500">
-          Completa estos datos para configurar tu moneda y crear tu tienda
-          online.
+          {esPagina ? "Completa los datos de tu página." : "Completa los datos de tu tienda y elige un plan para activarla."}
         </p>
       </div>
 
@@ -234,7 +218,7 @@ export default function OnboardingForm({
       <form className="space-y-5" onSubmit={handleSubmit}>
         <label className="block">
           <span className="mb-2 block text-sm font-semibold text-gray-700">
-            Nombre de tu tienda
+            {esPagina ? "Nombre de tu página" : "Nombre de tu tienda"}
           </span>
 
           <div className="flex items-center rounded-xl border border-gray-300 bg-white px-4 py-3 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500">
@@ -245,7 +229,7 @@ export default function OnboardingForm({
               name="storeName"
               value={storeName}
               onChange={(event) => setStoreName(event.target.value)}
-              placeholder="Ej: Tienda Yelimar"
+              placeholder={esPagina ? "Ej: Mi negocio" : "Ej: Tienda Yelimar"}
               minLength={3}
               maxLength={80}
               autoComplete="organization"
@@ -278,10 +262,11 @@ export default function OnboardingForm({
             />
           </div>
 
-          <p className="mt-2 text-xs text-gray-500">
-            Usaremos el país para configurar precios, moneda y futuras opciones
-            de pago.
-          </p>
+          {!esPagina && (
+            <p className="mt-2 text-xs text-gray-500">
+              Usaremos el país para configurar la moneda de tu tienda.
+            </p>
+          )}
         </label>
 
         <button
@@ -289,7 +274,7 @@ export default function OnboardingForm({
           disabled={loading}
           className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {loading ? "Creando tu tienda..." : "Crear mi tienda"}
+          {loading ? "Creando tu sitio..." : esPagina ? "Crear mi página" : "Continuar al pago"}
         </button>
       </form>
     </div>

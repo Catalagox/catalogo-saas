@@ -195,7 +195,7 @@ export default function EstadisticasSection() {
                   lg:text-5xl
                 "
               >
-                Una plataforma creada para vender
+                Una plataforma para tu negocio
               </h2>
 
               <p
@@ -207,8 +207,7 @@ export default function EstadisticasSection() {
                   sm:text-lg
                 "
               >
-                Crea tu tienda, muestra tus productos y empieza a recibir
-                pedidos por Internet.
+                Presenta tus servicios, comparte tus enlaces o recibe pedidos con tu tienda online.
               </p>
             </div>
 
@@ -261,7 +260,7 @@ export default function EstadisticasSection() {
               "
             >
               <Link
-                href="/auth"
+                href="#planes"
                 className="
                   group
                   relative
@@ -295,7 +294,7 @@ export default function EstadisticasSection() {
                 "
               >
                 <span className="text-center leading-tight">
-                  ¡Crear mi tienda online gratis!
+                  Ver planes
                 </span>
 
                 <FaRocket

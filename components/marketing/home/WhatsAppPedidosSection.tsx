@@ -1,8 +1,8 @@
 const WHATSAPP_BENEFITS = [
-  "Detalle automático de productos y total del carrito",
-  "Pedidos claros y fáciles de interpretar",
-  "El cliente es tuyo: guarda su contacto para volver a venderle",
-  "Comparte tu tienda fácilmente desde redes sociales",
+  "Personaliza el nombre, la descripción y los colores",
+  "Reúne tus redes y datos de contacto",
+  "Agrega un enlace directo a WhatsApp",
+  "Comparte tu página desde tus redes sociales",
 ];
 
 export default function WhatsAppPedidosSection() {
@@ -50,31 +50,6 @@ export default function WhatsAppPedidosSection() {
             md:text-left
           "
         >
-          <span
-            className="
-              mx-auto
-              mb-5
-              inline-flex
-              w-fit
-              items-center
-              rounded-xl
-              border
-              border-[var(--marketing-primary)]
-              bg-[var(--marketing-bg-white)]
-              px-4
-              py-2
-              text-xs
-              font-bold
-              uppercase
-              tracking-widest
-              text-[var(--marketing-primary)]
-
-              md:mx-0
-            "
-          >
-            Cero comisiones por venta
-          </span>
-
           <h3
             className="
               mb-6
@@ -88,11 +63,11 @@ export default function WhatsAppPedidosSection() {
               lg:text-5xl
             "
           >
-            Tu tienda online.
+            Presenta tus servicios
             <br />
 
             <span className="text-[var(--marketing-primary)]">
-              Tus clientes. Tus ventas.
+              en tu página web.
             </span>
           </h3>
 
@@ -110,9 +85,7 @@ export default function WhatsAppPedidosSection() {
               md:mx-0
             "
           >
-            Recibe los pedidos de tu tienda virtual directamente en WhatsApp.
-            Mantén el control de tus ventas y construye una relación directa con
-            tus clientes.
+            Explica qué haces, a quién ayudas y cómo solicitar una cotización. Centraliza la información que tus clientes necesitan antes de contactarte.
           </p>
 
           {/* MENSAJE DESTACADO */}
@@ -142,10 +115,9 @@ export default function WhatsAppPedidosSection() {
               "
             >
               <span className="font-bold text-[var(--marketing-primary)]">
-                💡 Una tienda que vende:
+                Una página para compartir.
               </span>{" "}
-              tus clientes agregan productos al carrito, revisan su pedido y lo
-              envían directamente a tu WhatsApp.
+              Envía un solo enlace con la información que tus clientes necesitan.
             </p>
           </div>
         </div>
@@ -162,27 +134,6 @@ export default function WhatsAppPedidosSection() {
             md:text-left
           "
         >
-          <span
-            className="
-              mb-5
-              inline-flex
-              items-center
-              rounded-full
-              border
-              border-[var(--marketing-primary)]
-              bg-[var(--marketing-bg-white)]
-              px-4
-              py-2
-              text-xs
-              font-bold
-              uppercase
-              tracking-widest
-              text-[var(--marketing-primary)]
-            "
-          >
-            Ventas por WhatsApp
-          </span>
-
           <h2
             className="
               mb-6
@@ -196,12 +147,9 @@ export default function WhatsAppPedidosSection() {
               lg:text-5xl
             "
           >
-            Recibe pedidos
+            Crea tu perfil
             <br />
-            organizados en tu{" "}
-            <span className="text-[var(--marketing-primary)]">
-              WhatsApp
-            </span>
+            <span className="text-[var(--marketing-primary)]">de enlaces</span>
           </h2>
 
           <p
@@ -218,8 +166,7 @@ export default function WhatsAppPedidosSection() {
               md:mx-0
             "
           >
-            Tus clientes arman su carrito en tu tienda online y reciben un
-            proceso simple para enviarte el resumen detallado de su compra.
+            Comparte tus redes, tu WhatsApp y otros enlaces desde una sola página que puedes poner en tu biografía.
           </p>
 
           {/* LISTA DE BENEFICIOS */}

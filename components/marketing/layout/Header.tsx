@@ -400,7 +400,7 @@ export default function Header() {
               </Link>
 
               <Link
-                href="/auth"
+                href="/auth?modo=registro"
                 className="
                   flex
                   items-center
@@ -423,7 +423,7 @@ export default function Header() {
               >
                 <FaUserPlus aria-hidden="true" />
 
-                <span>Crear tienda</span>
+                <span>Crear página gratis</span>
               </Link>
             </>
           )}
@@ -786,7 +786,7 @@ export default function Header() {
                 </Link>
 
                 <Link
-                  href="/auth"
+                  href="/auth?modo=registro"
                   onClick={() => setMenuOpen(false)}
                   className="
                     flex
@@ -811,7 +811,7 @@ export default function Header() {
                 >
                   <FaUserPlus aria-hidden="true" />
 
-                  <span>Crear tienda gratis</span>
+                  <span>Crear página gratis</span>
                 </Link>
               </>
             )}

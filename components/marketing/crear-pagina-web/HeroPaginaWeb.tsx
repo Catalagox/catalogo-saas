@@ -148,7 +148,7 @@ export default function HeroPaginaWeb() {
             "
           >
             <Link
-              href="/auth"
+              href="/auth?modo=registro"
               className="
                 group inline-flex w-full sm:w-auto
                 items-center justify-center gap-3
@@ -169,7 +169,7 @@ export default function HeroPaginaWeb() {
             </Link>
 
             <Link
-              href="/prueba"
+              href="/crear-pagina-web/plantillas?demo=bienvenida"
               target="_blank"
               rel="noopener noreferrer"
               className="

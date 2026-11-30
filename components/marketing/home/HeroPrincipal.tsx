@@ -6,9 +6,9 @@ import { motion } from "framer-motion";
 import { FaRocket } from "react-icons/fa";
 
 const HERO_BENEFITS = [
-  "Publica productos, precios y stock",
-  "Recibe pedidos directamente en WhatsApp",
-  "Sin comisiones por cada venta",
+  "Edita tu sitio desde el celular",
+  "Comparte tu sitio con un enlace",
+  "Conecta con tus clientes por WhatsApp",
 ];
 
 export default function HeroPrincipal() {
@@ -240,8 +240,8 @@ export default function HeroPrincipal() {
               xl:text-[4.35rem]
             "
           >
-            <span className="block">Crea tu tienda online</span>
-            <span className="block">y empieza a vender</span>
+            <span className="block">Crea tu página web</span>
+            <span className="block">en minutos</span>
           </motion.h1>
 
           {/* SUBTÍTULO */}
@@ -273,8 +273,7 @@ export default function HeroPrincipal() {
               lg:text-xl
             "
           >
-            Lanza una tienda profesional en minutos, muestra tus productos y
-            convierte visitas en pedidos directamente por WhatsApp.
+            Elige una plantilla que se adapte a tu perfil o negocio. Personalízala y comparte tu sitio con tus clientes.
           </motion.p>
 
           {/* BENEFICIOS */}
@@ -364,7 +363,7 @@ export default function HeroPrincipal() {
           >
             {/* CTA PRINCIPAL */}
             <Link
-              href="/auth"
+              href="/auth?modo=registro"
               className="
                 group
                 inline-flex
@@ -395,7 +394,7 @@ export default function HeroPrincipal() {
                 sm:text-base
               "
             >
-              <span>Crear mi tienda gratis</span>
+              <span>Crear cuenta</span>
 
               <FaRocket
                 aria-hidden="true"
@@ -412,7 +411,7 @@ export default function HeroPrincipal() {
 
             {/* BOTÓN DEMO */}
             <Link
-              href="/prueba"
+              href="/crear-pagina-web/plantillas"
               target="_blank"
               rel="noopener noreferrer"
               className="
@@ -448,7 +447,7 @@ export default function HeroPrincipal() {
   sm:text-base
 "
             >
-              <span>Ver tienda demo</span>
+              <span>Ver demos</span>
 
               <svg
                 aria-hidden="true"
@@ -508,19 +507,19 @@ export default function HeroPrincipal() {
               md:text-sm
             "
           >
-            <span>✓ 7 días gratis</span>
+            <span>✓ Página gratis</span>
 
             <span aria-hidden="true" className="text-gray-300">
               •
             </span>
 
-            <span>✓ Sin tarjeta</span>
+            <span>✓ Sin programar</span>
 
             <span aria-hidden="true" className="text-gray-300">
               •
             </span>
 
-            <span>✓ Sin comisiones</span>
+            <span>✓ Planes de pago opcionales</span>
           </motion.div>
         </motion.div>
 

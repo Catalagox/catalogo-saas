@@ -1,5 +1,6 @@
 "use client";
 
+import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -12,16 +13,6 @@ import GoogleButton from "@/components/marketing/ui/GoogleButton";
 import { supabase } from "@/lib/supabaseClient";
 
 type AuthMode = "login" | "register" | "recovery" | "verify";
-
-function getSafeRedirect(value: string | null) {
-  if (!value) return "/dashboard";
-
-  if (!value.startsWith("/") || value.startsWith("//")) {
-    return "/dashboard";
-  }
-
-  return value;
-}
 
 function getOnboardingPath(next: string) {
   return `/onboarding?next=${encodeURIComponent(next)}`;
@@ -73,11 +64,11 @@ function AuthForm() {
   const searchParams = useSearchParams();
 
   const redirect = useMemo(
-    () => getSafeRedirect(searchParams.get("redirect")),
+    () => rutaInterna(searchParams.get("redirect")),
     [searchParams],
   );
 
-  const [mode, setMode] = useState<AuthMode>("login");
+  const [mode, setMode] = useState<AuthMode>(() => searchParams.get("modo") === "registro" ? "register" : "login");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -219,7 +210,7 @@ function AuthForm() {
     const normalizedEmail = email.trim().toLowerCase();
     const onboardingPath = getOnboardingPath(redirect);
 
-    const callbackUrl = new URL("/auth/callback", "https://www.catalagox.com");
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
 
     callbackUrl.searchParams.set("next", onboardingPath);
 
@@ -317,7 +308,7 @@ function AuthForm() {
   const handleRecovery = async () => {
     const normalizedEmail = email.trim().toLowerCase();
 
-    const callbackUrl = new URL("/auth/callback", "https://www.catalagox.com");
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
 
     callbackUrl.searchParams.set("next", "/auth/nueva-password");
 
@@ -380,7 +371,7 @@ function AuthForm() {
 
       const callbackUrl = new URL(
         "/auth/callback",
-        "https://www.catalagox.com",
+        window.location.origin,
       );
 
       callbackUrl.searchParams.set("next", onboardingPath);
@@ -424,9 +415,9 @@ function AuthForm() {
   const description = isVerify
     ? `Enviamos un código de 6 dígitos a ${email.trim().toLowerCase()}`
     : isLogin
-    ? "Accede al panel de tu tienda online"
+    ? "Accede al panel de Catalagox"
     : isRegister
-      ? "Crea tu cuenta y comienza a construir tu presencia en Internet"
+      ? "Regístrate con tu correo. Después podrás elegir una plantilla para tu sitio."
       : "Te enviaremos un enlace para crear una contraseña nueva";
 
   return (

@@ -3,39 +3,30 @@ import Hero from "@/components/marketing/Hero";
 import RedirectIfLoggedIn from "@/components/marketing/auth/RedirectIfLoggedIn";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
-export const metadata: Metadata = createPageMetadata({
-  title: "Crea tu Tienda Online Fácilmente | Catalagox",
+export const metadata: Metadata = {
+  ...createPageMetadata({
+    title: "Crea tu página web en minutos | Catalagox",
 
-  description:
-    "Crea una tienda online profesional sin programar. Publica tus productos, personaliza tu catálogo y recibe pedidos por WhatsApp con Catalagox.",
+    description:
+      "Crea una página web sin programar con Catalagox. Elige una plantilla para presentar tus servicios o reúne tus redes y contactos en un perfil de enlaces.",
 
-  path: "/",
+    path: "/",
 
-  keywords: [
-    "crear tienda online",
-    "tienda online profesional",
-    "crear tienda virtual",
-    "vender online",
-    "vender por internet",
-    "tienda online para emprendedores",
-    "tienda online para pequeños negocios",
-    "vender productos online",
-    "pedidos por WhatsApp",
-  ],
-
-  image: "/og-image.png",
-
-  imageAlt: "Catalagox - Plataforma para crear tiendas online",
-});
+    image: "/plantillas/perfil-enlaces-miniatura.webp",
+    imageDimensions: { width: 1100, height: 688 },
+    imageAlt: "Vista previa de un perfil de enlaces creado con Catalagox",
+  }),
+  keywords: ["crear página web gratis", "página web de servicios", "perfil de enlaces", "plantillas de páginas web", "crear sitio web para mi negocio"],
+};
 
 export default function Home() {
   return (
     <>
       <RedirectIfLoggedIn />
 
-      <main className="relative min-h-screen w-full overflow-hidden bg-white pb-0 mb-0">
+      <div className="relative min-h-screen w-full overflow-hidden bg-white">
         <Hero />
-      </main>
+      </div>
     </>
   );
 }

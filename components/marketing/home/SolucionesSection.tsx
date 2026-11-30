@@ -2,15 +2,15 @@ import Link from "next/link";
 import { FaMobileAlt, FaShoppingBag } from "react-icons/fa";
 
 const ONLINE_STORE_FEATURES = [
-  "Carrito de compra interactivo",
-  "Enlace único para redes sociales",
+  "Fotos, descripciones y precios visibles",
+  "Enlace para WhatsApp y redes sociales",
   "Categorías y productos organizados",
 ];
 
 const PHYSICAL_STORE_FEATURES = [
-  "Acceso inmediato sin descargar apps",
-  "Ahorro en impresión de cartas",
-  "Pedidos directo a WhatsApp",
+  "Catálogo disponible desde el navegador",
+  "Una colección que puedes actualizar",
+  "Acceso por enlace o código QR",
 ];
 
 export default function SolucionesSection() {
@@ -46,27 +46,6 @@ export default function SolucionesSection() {
             sm:mb-16
           "
         >
-          <span
-            className="
-              mb-5
-              inline-flex
-              items-center
-              rounded-full
-              border
-              border-[var(--marketing-primary)]
-              bg-[var(--marketing-bg-white)]
-              px-4
-              py-2
-              text-xs
-              font-bold
-              uppercase
-              tracking-widest
-              text-[var(--marketing-primary)]
-            "
-          >
-            Todo lo que necesitas para vender
-          </span>
-
           <h2
             className="
               text-3xl
@@ -78,9 +57,9 @@ export default function SolucionesSection() {
               lg:text-5xl
             "
           >
-            Una plataforma para{" "}
+            Catálogos digitales{" "}
             <span className="text-[var(--marketing-primary)]">
-              hacer crecer tu negocio
+              para tu negocio
             </span>
           </h2>
 
@@ -96,8 +75,7 @@ export default function SolucionesSection() {
               sm:text-lg
             "
           >
-            Crea una presencia profesional en Internet y dale a tus clientes una
-            forma sencilla de descubrir y comprar tus productos.
+            Organiza tus productos y comparte tu colección en un enlace que tus clientes puedan abrir desde cualquier dispositivo.
           </p>
         </div>
 
@@ -166,11 +144,11 @@ export default function SolucionesSection() {
                 sm:text-3xl
               "
             >
-              Tu Tienda Online
+              Tu colección
               <br />
 
               <span className="text-[var(--marketing-primary)]">
-                lista para vender
+                bien organizada
               </span>
             </h3>
 
@@ -185,8 +163,7 @@ export default function SolucionesSection() {
                 sm:text-lg
               "
             >
-              Muestra tus productos con fotos, categorías, descripciones,
-              precios y stock actualizado.
+              Agrupa tus productos por categorías para que tus clientes encuentren lo que buscan.
             </p>
 
             {/* CARACTERÍSTICAS */}
@@ -231,7 +208,7 @@ export default function SolucionesSection() {
 
             {/* BOTÓN */}
             <Link
-              href="/auth"
+              href="/suscripcion"
               className="
                 mt-auto
                 w-full
@@ -251,7 +228,7 @@ export default function SolucionesSection() {
                 sm:w-fit
               "
             >
-              Crear mi tienda
+              Ver planes
             </Link>
           </article>
 
@@ -308,11 +285,11 @@ export default function SolucionesSection() {
                 sm:text-3xl
               "
             >
-              También funciona
+              Tu catálogo
               <br />
 
               <span className="text-[var(--marketing-text-dark)]">
-                para tu local físico
+                siempre a mano
               </span>
             </h3>
 
@@ -327,8 +304,7 @@ export default function SolucionesSection() {
                 sm:text-lg
               "
             >
-              Comparte tus productos mediante código QR y permite que tus
-              clientes accedan rápidamente desde su celular.
+              Envía tu catálogo por WhatsApp, publícalo en tus redes o agrega un código QR a tu local.
             </p>
 
             {/* CARACTERÍSTICAS */}
@@ -373,7 +349,7 @@ export default function SolucionesSection() {
 
             {/* BOTÓN */}
             <Link
-              href="/prueba"
+              href="/crear-pagina-web/plantillas?demo=clasica"
               target="_blank"
               rel="noopener noreferrer"
               className="

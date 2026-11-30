@@ -123,10 +123,10 @@ export default function SobreNosotrosPage() {
 
           <div>
             <Link
-              href="/auth"
+              href="/auth?modo=registro"
               className="inline-flex items-center justify-center px-8 py-4 rounded-full font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/25 transition-all active:scale-95"
             >
-              Crear mi tienda online gratis
+              Crear página gratis
             </Link>
           </div>
         </div>

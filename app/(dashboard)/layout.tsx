@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
@@ -25,16 +26,18 @@ export default function DashboardLayout({
 }: DashboardLayoutProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const esEditor =
-    pathname === RUTA_EDITOR ||
-    pathname.startsWith(`${RUTA_EDITOR}/`);
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState("");
   const [open, setOpen] = useState(false);
   const [estadoPlan, setEstadoPlan] = useState<{ planVenceEl: string | null; subscriptionStatus: string | null; accesoGratisVenceEl: string | null } | null>(null);
+  const [perfilPlusActivo, setPerfilPlusActivo] = useState(false);
   const [catalogoId, setCatalogoId] = useState<string | null>(null);
   const [temaAplicado, setTemaAplicado] =
     useState<TemaAplicado>("light");
+  const esEditor =
+    pathname === "/dashboard/editor" ||
+    (Boolean(catalogoId) && (pathname === RUTA_EDITOR ||
+    pathname.startsWith(`${RUTA_EDITOR}/`)));
   // Mantiene el tema también durante la carga y dentro del editor.
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -97,7 +100,7 @@ export default function DashboardLayout({
   }, []);
   // En el editor se desplazan sus paneles, no la página de fondo.
   useEffect(() => {
-    if (!open && !esEditor) return;
+    if (!open && !(esEditor)) return;
     const overflowBodyAnterior = document.body.style.overflow;
     const overflowHtmlAnterior = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
@@ -111,7 +114,7 @@ export default function DashboardLayout({
       document.documentElement.style.overflow = overflowHtmlAnterior;
       window.removeEventListener("keydown", cerrarConEscape);
     };
-  }, [open, esEditor]);
+  }, [open, esEditor, catalogoId]);
   // Conserva la comprobación de usuario, tienda y suscripción.
   useEffect(() => {
     let active = true;
@@ -119,7 +122,8 @@ export default function DashboardLayout({
       try {
         setAccessError("");
         const params = new URLSearchParams(window.location.search);
-        if (params.get("success") === "true") {
+        const regresoDelPago = params.get("success") === "true";
+        if (regresoDelPago) {
           router.refresh();
           const url = new URL(window.location.href);
           url.searchParams.delete("success");
@@ -138,17 +142,41 @@ export default function DashboardLayout({
           router.replace("/auth?redirect=%2Fdashboard");
           return;
         }
-        const { data: catalogo, error: catalogoError } = await supabase
+        const consultarCatalogo = () => supabase
           .from("catalogos")
-          .select(
-            "id, suscripcion_activa, plan_vence_el, subscription_status",
-          )
+          .select("id, tipo_sitio, suscripcion_activa, plan_vence_el, subscription_status, pago_inicial_pendiente")
           .eq("user_id", user.id)
           .maybeSingle();
+        let resultado = await consultarCatalogo();
+        for (let intento = 0; active && regresoDelPago && resultado.data?.pago_inicial_pendiente && intento < 6; intento++) {
+          await new Promise<void>((resolver) => setTimeout(resolver, 1200));
+          if (!active) return;
+          resultado = await consultarCatalogo();
+        }
         if (!active) return;
+        const { data: catalogo, error: catalogoError } = resultado;
         if (catalogoError) throw catalogoError;
         if (!catalogo) {
           router.replace("/onboarding?next=%2Fdashboard");
+          return;
+        }
+        if (catalogo.pago_inicial_pendiente) {
+          if (regresoDelPago) {
+            setAccessError("Estamos esperando la confirmación de Stripe. Vuelve a comprobar el pago en unos segundos.");
+            setLoading(false);
+          } else {
+            router.replace("/suscripcion");
+          }
+          return;
+        }
+        if (catalogo.tipo_sitio === "pagina_web") {
+          const { data: plan } = await supabase.from("perfil_plus").select("vence_el")
+            .eq("catalogo_id", catalogo.id).maybeSingle();
+          if (!active) return;
+          setPerfilPlusActivo(Boolean(plan?.vence_el && Date.parse(plan.vence_el) > Date.now()));
+          setCatalogoId(null);
+          setEstadoPlan(null);
+          setLoading(false);
           return;
         }
         const { data: accesoGratis, error: accesoGratisError } =
@@ -186,7 +214,7 @@ export default function DashboardLayout({
         console.error("Error verificando el acceso al dashboard:", error);
         if (active) {
           setAccessError(
-            "No pudimos verificar el acceso a tu tienda. Revisa tu conexión e inténtalo nuevamente.",
+            "No pudimos verificar el acceso al panel. Revisa tu conexión e inténtalo nuevamente.",
           );
           setLoading(false);
         }
@@ -215,7 +243,7 @@ export default function DashboardLayout({
           </div>
           <div
             role="status"
-            aria-label="Cargando tu tienda"
+            aria-label="Cargando panel de control"
             className="h-1 w-32 overflow-hidden rounded-full bg-[var(--border-card)] sm:w-40"
           >
             <div className="h-full w-full animate-pulse bg-[var(--color-primary)]" />
@@ -232,7 +260,7 @@ export default function DashboardLayout({
       >
         <div className="w-full max-w-md rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-6 text-center shadow-2xl">
           <h1 className="text-xl font-bold">
-            No pudimos cargar tu tienda
+            No pudimos cargar el panel
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
             {accessError}
@@ -248,7 +276,102 @@ export default function DashboardLayout({
       </div>
     );
   }
-  if (!catalogoId) return null;
+  const contenido =
+    catalogoId ||
+    pathname === "/dashboard" ||
+    pathname === "/dashboard/" ||
+    pathname === "/dashboard/editor" ||
+    pathname === "/dashboard/qr" ||
+    pathname === "/dashboard/ajustes" ||
+    pathname === "/dashboard/plantillas" ||
+    pathname === "/dashboard/perfil-plus" ? (
+      children
+    ) : (
+      <div className="space-y-4">
+        <p>Esta sección requiere una tienda online.</p>
+        <Link href="/dashboard" className="font-semibold underline">
+          Volver al panel
+        </Link>
+      </div>
+    );
+
+  const interfaz = (
+    <>
+      {catalogoId && <NuevoEditorTiendaBanner />}
+      {esEditor ? (
+        <main className="h-full min-h-0 w-full flex-1 overflow-hidden">
+          {contenido}
+        </main>
+      ) : (
+        <div className="flex min-h-dvh">
+          {/* Sidebar de escritorio */}
+          <aside className="sticky top-0 hidden h-dvh min-h-0 w-64 shrink-0 overflow-hidden border-r border-[var(--border-card)] lg:flex">
+            <Sidebar estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} />
+          </aside>
+          {/* Menú móvil */}
+          <div
+            inert={!open}
+            className={`fixed inset-0 z-50 overflow-hidden transition-[visibility] duration-300 lg:hidden ${
+              open ? "visible" : "invisible"
+            }`}
+          >
+            <button
+              type="button"
+              aria-label="Cerrar menú"
+              className={`absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ${
+                open ? "opacity-100" : "opacity-0"
+              }`}
+              onClick={() => setOpen(false)}
+            />
+            <aside
+              id="dashboard-menu-movil"
+              aria-label="Menú móvil del dashboard"
+              className={`relative flex h-dvh min-h-0 w-72 max-w-[85vw] flex-col overflow-hidden border-r border-[var(--border-card)] bg-[var(--bg-secondary)] pb-[env(safe-area-inset-bottom)] shadow-2xl transition-transform duration-300 ease-in-out ${
+                open ? "translate-x-0" : "-translate-x-full"
+              }`}
+            >
+              {/* Cabecera fija del menú */}
+              <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-card)] px-4 py-4">
+                <Logo size="sm" variant="dashboard" />
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Cerrar menú"
+                  className="rounded-xl p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
+              {/* Solo el nav interno del sidebar tiene scroll */}
+              <div className="flex min-h-0 flex-1 overflow-hidden">
+                <Sidebar estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} closeMenu={() => setOpen(false)} />
+              </div>
+            </aside>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-main)] px-4 py-4 lg:hidden">
+              <Logo size="sm" variant="dashboard" />
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label="Abrir menú"
+                aria-expanded={open}
+                aria-controls="dashboard-menu-movil"
+                className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-secondary)] p-2 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-card-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+              >
+                <Menu size={20} aria-hidden="true" />
+              </button>
+            </header>
+            <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 md:p-6 lg:p-10">
+              {catalogoId && <InstalarAppBanner />}
+              {contenido}
+            </main>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div
       data-theme={temaAplicado}
@@ -258,80 +381,13 @@ export default function DashboardLayout({
           : "min-h-dvh"
       }`}
     >
-      <PedidosNotificacionesProvider catalogoId={catalogoId}>
-        <NuevoEditorTiendaBanner />
-        {esEditor ? (
-          <main className="h-full min-h-0 w-full flex-1 overflow-hidden">
-            {children}
-          </main>
-        ) : (
-          <div className="flex min-h-dvh">
-            {/* Sidebar de escritorio */}
-            <aside className="sticky top-0 hidden h-dvh min-h-0 w-64 shrink-0 overflow-hidden border-r border-[var(--border-card)] lg:flex">
-              <Sidebar estadoPlan={estadoPlan} />
-            </aside>
-            {/* Menú móvil */}
-            <div
-              inert={!open}
-              className={`fixed inset-0 z-50 overflow-hidden transition-[visibility] duration-300 lg:hidden ${
-                open ? "visible" : "invisible"
-              }`}
-            >
-              <button
-                type="button"
-                aria-label="Cerrar menú"
-                className={`absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ${
-                  open ? "opacity-100" : "opacity-0"
-                }`}
-                onClick={() => setOpen(false)}
-              />
-              <aside
-                id="dashboard-menu-movil"
-                aria-label="Menú móvil del dashboard"
-                className={`relative flex h-dvh min-h-0 w-72 max-w-[85vw] flex-col overflow-hidden border-r border-[var(--border-card)] bg-[var(--bg-secondary)] pb-[env(safe-area-inset-bottom)] shadow-2xl transition-transform duration-300 ease-in-out ${
-                  open ? "translate-x-0" : "-translate-x-full"
-                }`}
-              >
-                {/* Cabecera fija del menú */}
-                <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-card)] px-4 py-4">
-                  <Logo size="sm" variant="dashboard" />
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    aria-label="Cerrar menú"
-                    className="rounded-xl p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-                  >
-                    <X size={20} aria-hidden="true" />
-                  </button>
-                </div>
-                {/* Solo el nav interno del sidebar tiene scroll */}
-                <div className="flex min-h-0 flex-1 overflow-hidden">
-                  <Sidebar estadoPlan={estadoPlan} closeMenu={() => setOpen(false)} />
-                </div>
-              </aside>
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-main)] px-4 py-4 lg:hidden">
-                <Logo size="sm" variant="dashboard" />
-                <button
-                  type="button"
-                  onClick={() => setOpen(true)}
-                  aria-label="Abrir menú"
-                  aria-expanded={open}
-                  aria-controls="dashboard-menu-movil"
-                  className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-secondary)] p-2 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-card-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-                >
-                  <Menu size={20} aria-hidden="true" />
-                </button>
-              </header>
-              <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 md:p-6 lg:p-10">
-                <InstalarAppBanner />
-                {children}
-              </main>
-            </div>
-          </div>
-        )}
-      </PedidosNotificacionesProvider>
+      {catalogoId ? (
+        <PedidosNotificacionesProvider catalogoId={catalogoId}>
+          {interfaz}
+        </PedidosNotificacionesProvider>
+      ) : (
+        interfaz
+      )}
     </div>
   );
 }

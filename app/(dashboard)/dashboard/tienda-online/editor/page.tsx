@@ -35,7 +35,12 @@ type ProductoRegistro = {
   categoria_id: string | null;
 };
 
-export default async function EditorDisenoPage() {
+export default async function EditorDisenoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ alta?: string }>;
+}) {
+  const { alta } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -52,6 +57,7 @@ export default async function EditorDisenoPage() {
     .select(`
       id,
       user_id,
+      pago_inicial_pendiente,
       nombre,
       slug,
       logo,
@@ -75,6 +81,8 @@ export default async function EditorDisenoPage() {
  if (!catalogo) {
   redirect("/onboarding?next=%2Fdashboard%2Ftienda-online%2Feditor");
 }
+
+  if (catalogo.pago_inicial_pendiente) redirect("/suscripcion");
 
   const [
     resultadoBorrador,
@@ -258,6 +266,7 @@ export default async function EditorDisenoPage() {
   return (
     <div className="h-full min-h-0 w-full overflow-hidden">
       <EditorTienda
+        mostrarPasoAlta={alta === "1"}
         key={tienda.id}
         datosIniciales={datosIniciales}
         borradorUpdatedAt={borrador.updated_at}

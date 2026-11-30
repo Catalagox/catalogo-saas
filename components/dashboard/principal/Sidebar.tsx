@@ -8,6 +8,8 @@ import SelectorTema from "@/components/dashboard/principal/SelectorTema";
 import { usePedidosNotificaciones } from "@/components/dashboard/pedidos/PedidosNotificaciones";
 import {
   LayoutDashboard,
+  Sparkles,
+  PanelsTopLeft,
   Package,
   ShoppingBag,
   Settings,
@@ -29,7 +31,12 @@ type EstadoPlan = {
   subscriptionStatus: string | null;
   accesoGratisVenceEl: string | null;
 };
-type Props = { closeMenu?: () => void; estadoPlan?: EstadoPlan | null };
+type Props = {
+  closeMenu?: () => void;
+  estadoPlan?: EstadoPlan | null;
+  tieneTienda?: boolean;
+  perfilPlusActivo?: boolean;
+};
 const links = [
   { name: "Principal", href: "/dashboard", icon: LayoutDashboard },
   {
@@ -41,8 +48,10 @@ const links = [
   { name: "Pedidos", href: "/dashboard/pedidos", icon: ShoppingBag },
   { name: "Categorías", href: "/dashboard/categorias", icon: Tags },
   { name: "Tu enlace", href: "/dashboard/qr", icon: Link2 },
+  { name: "Plantillas", href: "/dashboard/plantillas", icon: PanelsTopLeft },
   { name: "Editor de tienda", href: "/dashboard/tienda-online", icon: Palette },
   { name: "Páginas", href: "/dashboard/paginas", icon: FileText },
+  { name: "Perfil Plus", href: "/dashboard/perfil-plus", icon: Sparkles },
   { name: "Estadísticas", href: "/dashboard/estadistica", icon: BarChart3 },
   { name: "Ajustes", href: "/dashboard/ajustes", icon: Settings },
   {
@@ -53,7 +62,20 @@ const links = [
   { name: "Ayuda", href: "/contacto", icon: HelpCircle },
   
 ];
-export default function Sidebar({ closeMenu, estadoPlan }: Props) {
+const rutasSoloTienda = new Set([
+  "/dashboard/agregar-producto",
+  "/dashboard/productos",
+  "/dashboard/pedidos",
+  "/dashboard/categorias",
+  "/dashboard/paginas",
+]);
+
+export default function Sidebar({
+  closeMenu,
+  estadoPlan,
+  tieneTienda = true,
+  perfilPlusActivo = false,
+}: Props) {
   const pathname = usePathname();
   const notificaciones = usePedidosNotificaciones();
   const [userEmail, setUserEmail] = useState("");
@@ -62,6 +84,7 @@ export default function Sidebar({ closeMenu, estadoPlan }: Props) {
   const [temaAbierto, setTemaAbierto] = useState(false);
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
   const [cerrando, setCerrando] = useState(false);
+  const [opcionDePago, setOpcionDePago] = useState<string | null>(null);
   const [errorSesion, setErrorSesion] = useState("");
   const cuentaRef = useRef<HTMLDivElement>(null);
   const botonRef = useRef<HTMLButtonElement>(null);
@@ -175,18 +198,52 @@ export default function Sidebar({ closeMenu, estadoPlan }: Props) {
         aria-label="Menú del dashboard"
         className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4 sm:px-4"
       >
-        {links.map((link) => {
+        {links
+          .filter((link) => tieneTienda ? link.href !== "/dashboard/perfil-plus" : !rutasSoloTienda.has(link.href))
+          .map((link) => {
           const Icon = link.icon;
-          const active = pathname === link.href;
+          const esEditorPagina = !tieneTienda && link.href === "/dashboard/tienda-online";
+          const href = esEditorPagina ? "/dashboard/editor"
+            : !tieneTienda && link.href === "/dashboard/estadistica" ? "/dashboard/perfil-plus#estadisticas"
+            : tieneTienda && link.href === "/dashboard/plantillas"
+              ? "/dashboard/tienda-online#plantillas-disponibles" : link.href;
+          const nombre = esEditorPagina ? "Editor de página" : link.name;
+          const bloqueada =
+            !tieneTienda &&
+            (link.href === "/dashboard/ajustes/dominios" ||
+              (link.href === "/dashboard/estadistica" && !perfilPlusActivo));
+
+          if (bloqueada) {
+            return (
+              <div key={link.href}>
+                <button
+                  type="button"
+                  aria-expanded={opcionDePago === link.href}
+                  onClick={() => setOpcionDePago(opcionDePago === link.href ? null : link.href)}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+                >
+                  <Icon size={19} className="shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 opacity-65">{nombre}</span>
+                </button>
+                {opcionDePago === link.href && (
+                  <p role="status" className="mb-1 ml-4 pl-8 pr-2 text-xs text-[var(--text-secondary)]">
+                    Disponible solo en la versión de pago.
+                  </p>
+                )}
+              </div>
+            );
+          }
+
+          const active = pathname === href;
           return (
             
 
 <Link
   key={link.href}
-  href={link.href}
+  href={href}
   onClick={navegar}
   aria-current={active ? "page" : undefined}
-  title={link.name}
+  title={nombre}
   className={`flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary)] ${
     active
       ? "bg-[var(--color-primary)] font-semibold text-[var(--color-text-inverse)]"
@@ -202,7 +259,7 @@ export default function Sidebar({ closeMenu, estadoPlan }: Props) {
   <span
     className="min-w-0 truncate"
   >
-    {link.name}
+    {nombre}
   </span>
 
   {link.href === "/dashboard/pedidos" && pedidosNuevos > 0 && (
@@ -237,14 +294,16 @@ export default function Sidebar({ closeMenu, estadoPlan }: Props) {
             inert={!cuentaAbierta}
             className={`cuenta-dropdown absolute bottom-full left-0 right-0 z-20 mb-2 max-h-[min(65dvh,360px)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-card)] p-2 ${cuentaAbierta ? "cuenta-dropdown-abierto" : ""}`}
           >
-            <Link
-              href="/dashboard/ajustes#suscripcion"
-              onClick={navegar}
-              className={itemClass}
-            >
-              <CreditCard size={17} aria-hidden="true" />
-              Gestionar plan
-            </Link>
+            {tieneTienda && (
+              <Link
+                href="/dashboard/ajustes#suscripcion"
+                onClick={navegar}
+                className={itemClass}
+              >
+                <CreditCard size={17} aria-hidden="true" />
+                Gestionar plan
+              </Link>
+            )}
             <button
               type="button"
               aria-expanded={temaAbierto}
@@ -298,7 +357,7 @@ export default function Sidebar({ closeMenu, estadoPlan }: Props) {
                 {userEmail || userName || "Mi cuenta"}
               </span>
               <span className="truncate text-xs text-[var(--text-secondary)]">
-                {nombrePlan}
+                {tieneTienda ? nombrePlan : "Página gratuita"}
               </span>
             </span>
             <ChevronUp

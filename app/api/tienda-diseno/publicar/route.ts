@@ -66,7 +66,7 @@ export async function POST(request: Request) {
 
     const { data: catalogo, error: errorCatalogo } = await supabase
       .from("catalogos")
-      .select("id, plan_vence_el, subscription_status")
+      .select("id, plan_vence_el, subscription_status, pago_inicial_pendiente")
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -87,6 +87,10 @@ export async function POST(request: Request) {
         .maybeSingle();
 
     if (errorAccesoGratis) throw errorAccesoGratis;
+
+    if (catalogo.pago_inicial_pendiente) {
+      return NextResponse.json({ error: "El pago inicial de la tienda sigue pendiente." }, { status: 403 });
+    }
 
     const ahora = Date.now();
 

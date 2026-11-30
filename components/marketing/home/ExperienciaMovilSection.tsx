@@ -3,9 +3,9 @@ import Link from "next/link";
 import { FaRocket } from "react-icons/fa";
 
 const MOBILE_BENEFITS = [
-  "Carga rápida optimizada para celulares",
-  "Actualiza precios, productos y stock al instante",
-  "Diseño moderno que genera confianza",
+  "Consulta la carta desde el navegador",
+  "Organiza platos, bebidas y precios por categoría",
+  "Comparte el menú con un código QR en cada mesa",
 ];
 
 export default function ExperienciaMovilSection() {
@@ -53,27 +53,6 @@ export default function ExperienciaMovilSection() {
             md:text-left
           "
         >
-          <span
-            className="
-              mb-5
-              inline-flex
-              items-center
-              rounded-full
-              border
-              border-gray-200
-              bg-[var(--marketing-bg-white)]
-              px-4
-              py-2
-              text-xs
-              font-bold
-              uppercase
-              tracking-widest
-              text-[var(--marketing-primary)]
-            "
-          >
-            Experiencia móvil perfecta
-          </span>
-
           <h2
             className="
               mb-6
@@ -87,11 +66,11 @@ export default function ExperienciaMovilSection() {
               lg:text-5xl
             "
           >
-            Tu tienda online
+            Menú QR
             <br />
 
             <span className="text-[var(--marketing-primary)]">
-              siempre accesible
+              para tu restaurante
             </span>
           </h2>
 
@@ -109,9 +88,7 @@ export default function ExperienciaMovilSection() {
               md:mx-0
             "
           >
-            Tus clientes compran desde cualquier navegador sin instalar
-            aplicaciones. Comparte tu tienda por enlace, redes sociales o código
-            QR.
+            Tus comensales escanean el código de la mesa y consultan los platos, las bebidas y los precios desde su celular.
           </p>
 
           {/* BENEFICIOS */}
@@ -170,7 +147,7 @@ export default function ExperienciaMovilSection() {
           {/* BOTÓN */}
           <div className="flex justify-center md:justify-start">
             <Link
-              href="/auth"
+              href="/auth?modo=registro"
               className="
                 group
                 inline-flex
@@ -191,7 +168,7 @@ export default function ExperienciaMovilSection() {
                 hover:bg-[var(--marketing-primary)]
               "
             >
-              <span>Crear mi tienda ahora</span>
+              <span>Crear cuenta</span>
 
               <FaRocket
                 aria-hidden="true"
@@ -253,7 +230,7 @@ export default function ExperienciaMovilSection() {
           >
             <Image
               src="/Imagen-telefono.png"
-              alt="Tienda Online Catalagox en celular"
+              alt="Teléfono con código QR"
               width={380}
               height={760}
               sizes="

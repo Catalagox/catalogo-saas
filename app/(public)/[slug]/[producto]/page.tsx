@@ -216,7 +216,7 @@ export async function generateMetadata({
     : `Mira nuestro producto ${producto.nombre} en ${catalogo.nombre}.`;
 
   const imagenUrl =
-    producto.imagen_url || "https://catalagox.com/default-share-image.png";
+    producto.imagen_url || "https://catalagox.com/og-image.png.png";
 
   const urlProducto = obtenerUrlProducto(
     host,

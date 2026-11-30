@@ -11,6 +11,8 @@ import FormContacto from "@/components/dashboard/ajustes/FormContacto";
 import FormPassword from "@/components/dashboard/ajustes/FormPassword";
 import BotonSuscripcionPortal from "@/components/dashboard/ajustes/BotonSuscripcionPortal";
 export default function AjustesPage() {
+  const [esPagina, setEsPagina] = useState(false);
+  const [errorCarga, setErrorCarga] = useState(false);
   const [email, setEmail] = useState("");
   const [nombreMenu, setNombreMenu] = useState("");
   const [password, setPassword] = useState("");
@@ -26,21 +28,24 @@ export default function AjustesPage() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) { setErrorCarga(true); setLoading(false); return; }
     setEmail(user.email || "");
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("catalogos")
       .select(
         `
         nombre,
         slug,
         whatsapp,
+        tipo_sitio,
         pais_code  
       `,
       )
       .eq("user_id", user.id)
       .single();
+    if (error || !data) setErrorCarga(true);
     if (data) {
+      setEsPagina(data.tipo_sitio === "pagina_web");
       setNombreMenu(data.nombre || "");
       setWhatsapp(data.whatsapp || "");
       setPaisCode(data.pais_code || "PE");
@@ -115,6 +120,9 @@ export default function AjustesPage() {
       setPassword("");
     }
   };
+  if (errorCarga) {
+    return <p role="alert" className="mx-auto max-w-2xl p-6">No pudimos cargar los ajustes. Recarga la página para intentarlo de nuevo.</p>;
+  }
   // 🔄 LOADING (SKELETON PÁGINA AJUSTES)
   if (loading) {
     return (
@@ -185,6 +193,7 @@ export default function AjustesPage() {
           <p className="mt-2 mb-5 text-sm text-[var(--text-secondary)]">Elige cómo quieres ver tu panel de control.</p>
           <div className="max-w-sm"><SelectorTema /></div>
         </section>
+        {!esPagina && (<>
         {/* DOMINIO PERSONALIZADO */}
         <Link
           href="/dashboard/ajustes/dominios"
@@ -221,6 +230,7 @@ export default function AjustesPage() {
           setWhatsapp={setWhatsapp}
           guardarContacto={guardarContacto}
         />
+        </>)}
         {/* PASSWORD */}
         <FormPassword
           password={password}
@@ -241,12 +251,12 @@ export default function AjustesPage() {
                 {email}
               </div>
             </div>
-            <div id="suscripcion" className="scroll-mt-24 border-t border-[var(--border-card)] pt-4">
+            {!esPagina && <div id="suscripcion" className="scroll-mt-24 border-t border-[var(--border-card)] pt-4">
               <p className="text-sm font-medium text-[var(--text-primary)] mb-2">
                 Suscripción y Facturación
               </p>
               <BotonSuscripcionPortal />
-            </div>
+            </div>}
           </div>
         </div>
       </div>

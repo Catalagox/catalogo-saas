@@ -5,7 +5,7 @@ const BENEFITS = [
     Icon: FaRocket,
     title: "Creación rápida",
     description:
-      "Publica tus productos y ten tu tienda online lista en cuestión de minutos.",
+      "Personaliza una plantilla y publica tu sitio en cuestión de minutos.",
   },
   {
     Icon: FaPalette,
@@ -88,7 +88,7 @@ export default function BeneficiosSection() {
           >
             Todo lo necesario para hacer crecer tu{" "}
             <span className="text-[var(--marketing-primary)]">
-              tienda online
+              presencia en Internet
             </span>
           </h2>
 

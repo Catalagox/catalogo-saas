@@ -24,9 +24,11 @@ type Catalogo = {
   slug: string;
   created_at: string;
   plan_vence_el: string | null;
+  tipo_sitio: "tienda" | "pagina_web";
 };
 export default function DashboardPage() {
   const router = useRouter();
+  const [paginaPublicada, setPaginaPublicada] = useState(false);
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [productosCount, setProductosCount] = useState(0);
   const [categoriasCount, setCategoriasCount] = useState(0);
@@ -49,15 +51,26 @@ export default function DashboardPage() {
       }
       const { data: catalogoData, error: catalogoError } = await supabase
         .from("catalogos")
-        .select("id, nombre, slug, created_at, plan_vence_el")
+        .select("id, nombre, slug, created_at, plan_vence_el, tipo_sitio")
         .eq("user_id", user.id)
         .maybeSingle();
+
       if (catalogoError) throw catalogoError;
       if (!catalogoData) {
         router.replace("/onboarding?next=%2Fdashboard");
         return;
       }
+
       setCatalogo(catalogoData);
+      if (catalogoData.tipo_sitio === "pagina_web") {
+        const { data: publicacion } = catalogoData.slug
+          ? await supabase.rpc("obtener_bloques_publicados", { p_slug: catalogoData.slug }).maybeSingle()
+          : { data: null };
+        setPaginaPublicada(Boolean(publicacion));
+        setLoading(false);
+        return;
+      }
+
       const [productosResult, categoriasResult] = await Promise.all([
         supabase
           .from("productos")
@@ -76,7 +89,7 @@ export default function DashboardPage() {
     } catch (error) {
       console.error("Error al cargar el dashboard:", error);
       setErrorMsg(
-        "No pudimos cargar la información de tu tienda. Inténtalo nuevamente.",
+        "No pudimos cargar la información del panel. Inténtalo nuevamente.",
       );
       setLoading(false);
     }
@@ -97,7 +110,7 @@ export default function DashboardPage() {
     return (
       <div
         role="status"
-        aria-label="Cargando información de tu tienda"
+        aria-label="Cargando panel de control"
         className="w-full animate-pulse px-4 sm:px-6 lg:px-8"
       >
         <div className="mx-auto max-w-6xl space-y-6 md:space-y-10">
@@ -131,7 +144,7 @@ export default function DashboardPage() {
             <AlertCircle className="h-6 w-6" />
           </div>
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            No pudimos cargar tu tienda
+            No pudimos cargar el panel
           </h2>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {errorMsg}
@@ -149,7 +162,9 @@ export default function DashboardPage() {
     );
   }
   if (!catalogo) return null;
-  const dashboardCards = [
+
+  const esTienda = catalogo.tipo_sitio === "tienda";
+  const dashboardCards = esTienda ? [
     {
       icon: <PlusCircle className="h-5 w-5" />,
       label: "Acción",
@@ -198,7 +213,7 @@ export default function DashboardPage() {
       highlight: false,
       action: () => irA("/dashboard/tienda-online"),
     },
-  ];
+  ] : [];
   const cardClass =
     "group relative flex w-full cursor-pointer flex-col justify-between space-y-4 rounded-2xl p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]";
   const labelClass =
@@ -213,6 +228,7 @@ export default function DashboardPage() {
             icon={MenuSquare}
             showBackButton={false}
           />
+          {esTienda && (
           <Link
             href="/suscripcion"
             className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 sm:absolute sm:right-0 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2"
@@ -220,7 +236,27 @@ export default function DashboardPage() {
             <Crown className="h-[18px] w-[18px]" aria-hidden="true" />
             Ver planes y precios
           </Link>
+          )}
         </div>
+        {!esTienda && (
+          <section aria-labelledby="mi-pagina-titulo" className="card-dashboard rounded-2xl p-5">
+            <h2 id="mi-pagina-titulo" className="text-xl font-bold">
+              Mi página web
+            </h2>
+            <p className="mt-2 font-semibold">{catalogo.nombre}</p>
+            {paginaPublicada && catalogo.slug && (
+              <a href={`/${encodeURIComponent(catalogo.slug)}`} target="_blank" rel="noopener noreferrer"
+                className="mt-3 inline-flex rounded-xl border border-[var(--border-card)] px-4 py-2 text-sm font-semibold hover:bg-[var(--bg-card-hover)]">
+                Ver página
+              </a>
+            )}
+            {catalogo.slug && (
+              <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
+                catalagox.com/{catalogo.slug}
+              </p>
+            )}
+          </section>
+        )}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {dashboardCards.map((card) => (
             <button
@@ -253,6 +289,20 @@ export default function DashboardPage() {
               </div>
             </button>
           ))}
+          {!esTienda && (
+            <Link href="/dashboard/plantillas" className={`${cardClass} card-dashboard`}>
+              <div className="flex w-full items-center justify-between gap-3">
+                <div className="rounded-xl bg-[var(--bg-tertiary)] p-2.5 text-[var(--text-secondary)]">
+                  <PanelsTopLeft className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <span className={labelClass}>Diseño</span>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-[var(--text-primary)]">Ver plantillas</h3>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">Explora otros diseños para tu página.</p>
+              </div>
+            </Link>
+          )}
           {/* Tutorial de YouTube */}
 
           <a
@@ -272,13 +322,12 @@ export default function DashboardPage() {
                 Ver videos
               </h3>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Aprende a crear y configurar tu tienda online con nuestros
-                tutoriales
+                Aprende a configurar tu sitio con nuestros tutoriales
               </p>
             </div>
           </a>
 
-          {/* Tienda pública */}
+          {esTienda && (
           <a
             href={`/${catalogo.slug}`}
             target="_blank"
@@ -300,6 +349,7 @@ export default function DashboardPage() {
               </p>
             </div>
           </a>
+          )}
         </div>
       </div>
     </div>

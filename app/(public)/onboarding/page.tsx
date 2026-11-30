@@ -1,3 +1,4 @@
+import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { redirect } from "next/navigation";
 import OnboardingForm from "@/components/auth/OnboardingForm";
 import { createClient } from "@/lib/supabase/server";
@@ -9,21 +10,11 @@ interface OnboardingPageProps {
   }>;
 }
 
-function getSafeNext(value: string | undefined) {
-  if (!value) return "/dashboard";
-
-  if (!value.startsWith("/") || value.startsWith("//")) {
-    return "/dashboard";
-  }
-
-  return value;
-}
-
 export default async function OnboardingPage({
   searchParams,
 }: OnboardingPageProps) {
   const params = await searchParams;
-  const nextPath = getSafeNext(params.next);
+  const nextPath = rutaInterna(params.next);
 
   const supabase = await createClient();
 
@@ -41,12 +32,12 @@ export default async function OnboardingPage({
 
   const { data: catalogo } = await supabase
     .from("catalogos")
-    .select("id")
+    .select("id, pago_inicial_pendiente")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (catalogo) {
-    redirect(nextPath);
+    redirect(catalogo.pago_inicial_pendiente ? "/suscripcion" : nextPath);
   }
 
   const metadataCountry =

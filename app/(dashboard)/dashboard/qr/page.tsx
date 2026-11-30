@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import QRCode from "react-qr-code";
 import { toPng } from "html-to-image";
@@ -15,8 +15,25 @@ import {
   QrCode,
 } from "lucide-react";
 
+const rutasReservadas = new Set([
+  "api", "auth", "categorias", "contacto", "crear-pagina-web", "dashboard",
+  "demo-plantillas", "elegir-plantilla", "onboarding", "panel-web", "plantilla-demo",
+  "preview-catalogo", "preview-editor", "privacidad", "sobre-nosotros", "suscripcion", "terminos",
+]);
+
+function normalizarDireccion(valor: string) {
+  return valor.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 export default function QRPage() {
+  const [esPagina, setEsPagina] = useState(false);
+  const [publicada, setPublicada] = useState(false);
+  const [errorCarga, setErrorCarga] = useState(false);
   const [slug, setSlug] = useState<string | null>(null);
+  const [nuevoSlug, setNuevoSlug] = useState("");
+  const [guardandoSlug, setGuardandoSlug] = useState(false);
+  const [avisoSlug, setAvisoSlug] = useState<{ texto: string; error: boolean } | null>(null);
   const [copiado, setCopiado] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
 
@@ -31,21 +48,97 @@ export default function QRPage() {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) return;
+    if (!user) { setErrorCarga(true); return; }
 
     const { data, error } = await supabase
       .from("catalogos")
-      .select("slug")
+      .select("slug, tipo_sitio")
       .eq("user_id", user.id)
       .single();
 
-    if (error) {
-      console.error("ERROR CARGANDO QR:", error);
+    if (error || !data?.slug) {
+      setErrorCarga(true);
       return;
     }
 
+    const pagina = data.tipo_sitio === "pagina_web";
+    if (pagina) {
+      const { data: publicacion, error: errorPublicacion } = await supabase
+        .rpc("obtener_bloques_publicados", { p_slug: data.slug }).maybeSingle();
+      if (errorPublicacion) { setErrorCarga(true); return; }
+      setPublicada(Boolean(publicacion));
+    }
+    setEsPagina(pagina);
     setSlug(data.slug);
+    setNuevoSlug(data.slug);
   };
+
+  async function guardarDireccion(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (!esPagina || !slug || guardandoSlug) return;
+    const direccion = normalizarDireccion(nuevoSlug);
+    if (direccion.length < 3 || direccion.length > 60 || rutasReservadas.has(direccion)) {
+      setAvisoSlug({ texto: "Usa entre 3 y 60 caracteres y elige una dirección que no esté reservada.", error: true });
+      return;
+    }
+    if (direccion === slug) {
+      setNuevoSlug(slug);
+      return;
+    }
+    if (publicada && !window.confirm("La dirección anterior y los códigos QR que apuntan a ella dejarán de llevar a tu página. ¿Cambiar la dirección?")) return;
+
+    setGuardandoSlug(true);
+    setAvisoSlug(null);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Tu sesión expiró. Inicia sesión nuevamente.");
+      const { data, error } = await supabase.from("catalogos")
+        .update({ slug: direccion })
+        .eq("user_id", user.id)
+        .eq("tipo_sitio", "pagina_web")
+        .eq("slug", slug)
+        .select("slug").maybeSingle();
+      if (error?.code === "23505") throw new Error("Esa dirección ya está en uso. Prueba otra.");
+      if (error || !data?.slug) throw new Error("No pudimos cambiar la dirección. Recarga la página e inténtalo de nuevo.");
+      setSlug(data.slug);
+      setNuevoSlug(data.slug);
+      setCopiado(false);
+      setAvisoSlug({ texto: "Dirección actualizada.", error: false });
+    } catch (error) {
+      setAvisoSlug({ texto: error instanceof Error ? error.message : "No pudimos cambiar la dirección.", error: true });
+    } finally {
+      setGuardandoSlug(false);
+    }
+  }
+
+  const formularioDireccion = esPagina && slug && (
+    <form onSubmit={guardarDireccion} className="mx-auto mb-6 mt-5 max-w-md space-y-3 rounded-xl border border-[var(--border-card)] p-4 text-left">
+      <label htmlFor="direccion-pagina" className="block font-semibold">Cambiar dirección pública</label>
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="text-sm text-[var(--text-secondary)]">www.catalagox.com/</span>
+        <input id="direccion-pagina" value={nuevoSlug} onChange={(evento) => { setNuevoSlug(evento.target.value); setAvisoSlug(null); }}
+          maxLength={60} placeholder="mi-pagina" required disabled={guardandoSlug}
+          className="min-w-0 flex-1 rounded-lg border border-[var(--border-card)] bg-[var(--bg-tertiary)] p-2" />
+      </div>
+      <p className="text-xs text-[var(--text-secondary)]">Puedes usar letras, números y guiones.</p>
+      <button type="submit" disabled={guardandoSlug || normalizarDireccion(nuevoSlug) === slug}
+        className="rounded-lg border border-[var(--border-card)] px-3 py-2 text-sm font-semibold disabled:opacity-50">
+        {guardandoSlug ? "Guardando…" : "Guardar dirección"}
+      </button>
+      {avisoSlug && <p role={avisoSlug.error ? "alert" : "status"} className="text-sm">{avisoSlug.texto}</p>}
+    </form>
+  );
+
+  if (errorCarga || (slug && esPagina && !publicada)) {
+    return (
+      <div className="mx-auto max-w-2xl px-4">
+        <PageHeader title="Tu enlace" category="Difusión" icon={QrCode} showBackButton />
+        <p>{errorCarga ? "No pudimos cargar tu enlace. Recarga la página para intentarlo de nuevo." : "Publica tu página para compartir el enlace y descargar su código QR."}</p>
+        {!errorCarga && formularioDireccion}
+        {!errorCarga && <a href="/dashboard/editor" className="mt-3 inline-block font-semibold underline">Abrir editor</a>}
+      </div>
+    );
+  }
 
   // 🔄 LOADING (SKELETON PÁGINA QR)
   if (!slug) {
@@ -90,10 +183,12 @@ export default function QRPage() {
   }
 
   // ✅ URL LIMPIA DEL CATÁLOGO
-  const urlMenu = `https://catalagox.com/${slug}`;
+  const urlMenu = esPagina
+    ? new URL(`/${encodeURIComponent(slug)}`, window.location.origin).href
+    : `https://catalagox.com/${slug}`;
 
   const textoCompartir =
-    "¡Hola! Te invito a ver nuestro catálogo digital actualizado aquí:";
+    esPagina ? "¡Hola! Te invito a visitar mi página:" : "¡Hola! Te invito a ver nuestro catálogo digital actualizado aquí:";
 
   // 🛠️ CONTROL DE COMPARTIR PROFESIONAL (NATIVO EN MÓVIL / MODAL EN PC)
   const handleShare = async () => {
@@ -104,7 +199,7 @@ export default function QRPage() {
     ) {
       try {
         await navigator.share({
-          title: "Mi Catálogo Digital",
+          title: esPagina ? "Mi página" : "Mi Catálogo Digital",
           text: textoCompartir, // El mensaje va aquí
           url: urlMenu, // ✅ Forzamos la URL en su propiedad nativa para que WhatsApp genere la imagen
         });
@@ -162,7 +257,7 @@ export default function QRPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 relative">
       <PageHeader
-        title="Código QR y Enlace"
+        title={esPagina ? "Tu enlace" : "Código QR y Enlace"}
         category="Difusión"
         icon={QrCode}
         showBackButton={true}
@@ -181,9 +276,11 @@ export default function QRPage() {
           </div>
         </div>
 
+        {formularioDireccion}
+
         {/* LINK */}
         <p className="text-sm text-[var(--text-secondary)] mb-2">
-          Link de tu catálogo
+          {esPagina ? "Enlace de tu página" : "Link de tu catálogo"}
         </p>
 
         <p className="text-xs break-all bg-[var(--bg-tertiary)] border border-[var(--border-card)] text-[var(--text-secondary)] p-3 rounded-lg mb-6 max-w-md mx-auto">
@@ -191,6 +288,13 @@ export default function QRPage() {
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto w-full">
+          {esPagina && (
+            <button type="button" onClick={copiarLink}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-tertiary)] px-4 py-3 font-medium hover:bg-[var(--bg-card-hover)] sm:col-span-3">
+              {copiado ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+              <span role="status">{copiado ? "Enlace copiado" : "Copiar enlace"}</span>
+            </button>
+          )}
           <button
             onClick={handleShare}
             className="flex items-center justify-center gap-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-text-inverse)] px-4 py-3 rounded-xl font-semibold transition shadow-sm w-full"
@@ -214,7 +318,7 @@ export default function QRPage() {
             className="flex items-center justify-center gap-2 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] border border-[var(--border-card)] px-4 py-3 rounded-xl font-medium transition w-full"
           >
             <ExternalLink size={18} />
-            <span>Ver catálogo</span>
+            <span>{esPagina ? "Ver mi página" : "Ver catálogo"}</span>
           </a>
         </div>
       </div>
@@ -231,7 +335,7 @@ export default function QRPage() {
             </button>
 
             <h3 className="text-lg font-bold text-[var(--text-primary)] mb-5">
-              Compartir catálogo
+              {esPagina ? "Compartir página" : "Compartir catálogo"}
             </h3>
 
             <div className="grid grid-cols-2 gap-3 mb-6">

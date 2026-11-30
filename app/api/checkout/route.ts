@@ -1,3 +1,4 @@
+import { bloquearAltaTienda } from "@/lib/stripe/bloqueo-alta-tienda";
 
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
@@ -101,7 +102,7 @@ async function obtenerCuenta() {
   const { data: catalogo, error: catalogoError } =
     await supabase
       .from("catalogos")
-      .select("id, stripe_customer_id")
+      .select("id, stripe_customer_id, tipo_sitio, pago_inicial_pendiente")
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -165,6 +166,7 @@ export async function GET() {
     if (!user || !catalogo?.stripe_customer_id) {
       return NextResponse.json(
         {
+          puedeElegirPaginaGratis: Boolean(catalogo?.pago_inicial_pendiente),
           tieneClienteStripe: false,
           tieneSuscripcionEnCurso: false,
         },
@@ -184,6 +186,7 @@ export async function GET() {
 
     return NextResponse.json(
       {
+        puedeElegirPaginaGratis: Boolean(catalogo.pago_inicial_pendiente) && !tieneSuscripcion,
         tieneClienteStripe: true,
         tieneSuscripcionEnCurso: tieneSuscripcion,
       },
@@ -208,6 +211,7 @@ export async function GET() {
 
 // POST: crear sesión de Checkout.
 export async function POST(req: Request) {
+  let bloqueo: Awaited<ReturnType<typeof bloquearAltaTienda>> = null;
   try {
     const { supabase, user, catalogo } =
       await obtenerCuenta();
@@ -317,10 +321,22 @@ export async function POST(req: Request) {
       );
     }
 
+    if (catalogo.tipo_sitio === "pagina_web") {
+      return NextResponse.json({ error: "Elige una tienda antes de iniciar el pago." }, { status: 409 });
+    }
+
+    if (catalogo.pago_inicial_pendiente) {
+      bloqueo = await bloquearAltaTienda(catalogo.id, user.id);
+      if (!bloqueo) {
+        return NextResponse.json({ error: "Hay otra operación de pago en curso. Inténtalo de nuevo." }, { status: 423 });
+      }
+    }
+
     let customerId: string;
 
-    if (catalogo.stripe_customer_id) {
-      customerId = catalogo.stripe_customer_id;
+    const clienteExistente = bloqueo ? bloqueo.customerId : catalogo.stripe_customer_id;
+    if (clienteExistente) {
+      customerId = clienteExistente;
     } else {
       const customer = await stripe.customers.create(
         {
@@ -479,5 +495,7 @@ export async function POST(req: Request) {
       },
       { status: 500 },
     );
+  } finally {
+    await bloqueo?.liberar();
   }
 }

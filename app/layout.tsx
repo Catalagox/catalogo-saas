@@ -1,11 +1,12 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import Script from "next/script";
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Crea tu pagina web, catálogos digitales y menús QR para tu negocio en minutos. Diseño profesional, fácil de usar y 7 días gratis. Ideal para restaurantes, tiendas y emprendedores en el mundo.",
+    "Crea tu pagina web, catálogos digitales y menús QR para tu negocio en minutos. Crea una página gratis o elige un plan para tu tienda online. Ideal para restaurantes, tiendas y emprendedores en el mundo.",
 
   keywords: [
     "crear catálogo digital",
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Catalagox | Crea tu pagina web, Catálogo Digital y Menú QR",
     description:
-      "Crea tu pagina web, catálogo digital o menú QR profesional en minutos. 7 días gratis.",
+      "Crea tu pagina web, catálogo digital o menú QR profesional en minutos.",
     url: "https://catalagox.com",
     siteName: "Catalagox",
     locale: "es_AR",

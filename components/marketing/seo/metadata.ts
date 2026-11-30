@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 const SITE_URL = "https://www.catalagox.com";
 const SITE_NAME = "Catalagox";
-const DEFAULT_IMAGE = "/og-image.png";
+const DEFAULT_IMAGE = "/og-image.png.png";
 
 interface MetadataOptions {
   title: string;
@@ -12,6 +12,7 @@ interface MetadataOptions {
   keywords?: string[];
   image?: string;
   imageAlt?: string;
+  imageDimensions?: { width: number; height: number };
   index?: boolean;
 }
 
@@ -22,6 +23,7 @@ export function createPageMetadata({
   keywords = [],
   image = DEFAULT_IMAGE,
   imageAlt = "Catalagox - Plataforma para crear páginas web para negocios",
+  imageDimensions = { width: 1200, height: 630 },
   index = true,
 }: MetadataOptions): Metadata {
   const url = new URL(path, SITE_URL).toString();
@@ -32,14 +34,7 @@ export function createPageMetadata({
     title,
     description,
 
-    keywords: [
-  "Catalagox",
-  "crear página web",
-  "crear tienda online",
-  "catálogo digital",
-  "menú digital",
-  ...keywords,
-],
+    keywords: ["Catalagox", "crear página web", "crear tienda online", "catálogo digital", "menú digital", ...keywords],
 
     authors: [{ name: SITE_NAME }],
     creator: SITE_NAME,
@@ -77,8 +72,7 @@ export function createPageMetadata({
       images: [
         {
           url: image,
-          width: 1200,
-          height: 630,
+          ...imageDimensions,
           alt: imageAlt,
         },
       ],

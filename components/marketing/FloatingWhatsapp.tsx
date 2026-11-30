@@ -10,7 +10,7 @@ import {
 import { FaWhatsapp } from "react-icons/fa";
 
 const WHATSAPP_URL =
-  "https://wa.me/5491176617374?text=Hola!%20Me%20gustar%C3%ADa%20que%20me%20ayudes%20a%20crear%20mi%20tienda%20online%20en%20Catalagox.";
+  "https://wa.me/5491176617374?text=Hola!%20Me%20gustar%C3%ADa%20que%20me%20ayudes%20a%20crear%20mi%20sitio%20en%20Catalagox.";
 
 export default function FloatingWhatsapp() {
   const controls = useAnimationControls();
@@ -166,7 +166,7 @@ export default function FloatingWhatsapp() {
                 sm:text-sm
               "
             >
-              ¿Te ayudo a crear tu tienda?
+              ¿Te ayudo a crear tu sitio?
             </motion.span>
           )}
         </AnimatePresence>

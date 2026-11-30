@@ -1,3 +1,6 @@
+import BloquesPagina from "@/components/public/BloquesPagina";
+import { cargarBloques, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, obtenerFotoPerfil } from "@/lib/sitios/bloques";
+import { imagenPortadaBienvenida } from "@/lib/sitios/bienvenida";
 import { cache } from "react";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
@@ -22,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 function getLogoUrl(logoPath?: string | null): string {
   if (!logoPath) {
-    return "https://catalagox.com/default-share-image.png";
+    return "https://catalagox.com/og-image.png.png";
   }
 
   if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) {
@@ -112,6 +115,7 @@ const getCatalogo = cache(async (slug: string) => {
     `,
     )
     .eq("slug", slug)
+    .or("tipo_sitio.eq.tienda,tipo_sitio.is.null")
     .maybeSingle();
 
   if (error) {
@@ -220,12 +224,53 @@ async function registrarEstadistica(userId: string, isQr: boolean) {
   }
 }
 
+const obtenerPaginaPublicada = cache(async (slug: string) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("obtener_bloques_publicados", { p_slug: slug })
+    .maybeSingle<{ titulo: string; texto_boton: string; url_boton: string; bloques: unknown }>();
+
+  if (error) console.error("No se pudo consultar la página publicada:", error.message);
+  return error ? null : data;
+});
+
+const obtenerPerfilPlusPublico = cache(async (slug: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("perfil_plus_publico", { p_slug: slug });
+  return data === true;
+});
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const [{ slug }, host] = await Promise.all([params, obtenerHostActual()]);
 
   if (!slug) return {};
+
+  const pagina = await obtenerPaginaPublicada(slug);
+  if (pagina) {
+    const bloques = cargarBloques(pagina);
+    const perfil = esPerfilEnlaces(bloques);
+    const titulo = bloques.find((bloque) => bloque.tipo === "titulo" && !bloque.rol && bloque.texto.trim())?.texto.trim() || pagina.titulo;
+    const descripcion = bloques.find((bloque) => bloque.tipo === "texto" && bloque.texto.trim())
+      ?.texto.trim().replace(/\s+/g, " ").slice(0, 160)
+      || (perfil ? `Encuentra los enlaces y las formas de contacto de ${titulo}.` : `Conoce más sobre ${titulo} en su página web.`);
+    const url = obtenerUrlTienda(host, slug);
+    const diseno = leerDisenoPerfil(bloques);
+    const bienvenida = esBienvenidaServicios(bloques);
+    const plusActivo = (perfil || bienvenida) && Boolean(diseno.fotoPlus) && await obtenerPerfilPlusPublico(slug);
+    const foto = bienvenida ? imagenPortadaBienvenida(diseno, plusActivo)
+      : perfil ? obtenerFotoPerfil(diseno, plusActivo) : undefined;
+    const imagen = new URL(foto ?? "/Logotipo/logo-verde.png", url).href;
+
+    return {
+      title: titulo,
+      description: descripcion,
+      alternates: { canonical: url },
+      openGraph: { type: "website", title: titulo, description: descripcion, url, siteName: titulo, images: [imagen] },
+      twitter: { card: bienvenida ? "summary_large_image" : "summary", title: titulo, description: descripcion, images: [imagen] },
+    };
+  }
 
   const catalogo = await getCatalogo(slug);
 
@@ -306,6 +351,16 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
 
   if (!slug) {
     return <div className="p-10 text-center">Enlace de tienda inválido</div>;
+  }
+
+  const pagina = await obtenerPaginaPublicada(slug);
+  if (pagina) {
+    const plus = await obtenerPerfilPlusPublico(slug);
+    return (
+      <main className="flex min-h-dvh flex-col bg-white text-gray-900">
+        <BloquesPagina bloques={cargarBloques(pagina)} plusActivo={plus} slugEstadisticas={slug} />
+      </main>
+    );
   }
 
   const catalogoDB = await getCatalogo(slug);
