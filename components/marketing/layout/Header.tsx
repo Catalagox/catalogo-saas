@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import Logo from "@/components/marketing/ui/Logo";
+import LucesHeader from "@/components/navidad/LucesHeader";
+import useTemporadaNavidena from "@/components/navidad/useTemporadaNavidena";
 
 import {
   FaBars,
@@ -37,6 +39,7 @@ const NAVIGATION_ITEMS = [
 ];
 
 export default function Header() {
+  const navideno = useTemporadaNavidena();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -818,6 +821,7 @@ export default function Header() {
           </div>
         </div>
       </aside>
+      {navideno && <LucesHeader />}
     </header>
   );
 }

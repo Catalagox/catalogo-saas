@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import SantaVolando from "@/components/navidad/SantaVolando";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -297,6 +298,7 @@ export default function DashboardLayout({
 
   const interfaz = (
     <>
+      {!esEditor && <SantaVolando />}
       {catalogoId && <NuevoEditorTiendaBanner />}
       {esEditor ? (
         <main className="h-full min-h-0 w-full flex-1 overflow-hidden">

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import Script from "next/script";
+import FaviconNavideno from "@/components/navidad/FaviconNavideno";
 
 const inter = localFont({
   src: "./fonts/inter-latin.woff2",
@@ -155,7 +156,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </Script>
       </head>
 
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <FaviconNavideno />
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,0 +1,108 @@
+.cielo {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  overflow: hidden;
+  pointer-events: none;
+  --ciclo: 30s;
+  --inicio: 2s;
+}
+
+.trayectoria {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(148px, 24vw, 260px);
+  opacity: 0;
+  animation: vuelo var(--ciclo) linear var(--inicio) infinite;
+}
+
+.trineo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.confeti {
+  position: absolute;
+  top: 0;
+  left: var(--posicion);
+  width: 5px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--color);
+  opacity: 0;
+  animation: caida var(--ciclo) linear calc(var(--inicio) + var(--demora)) infinite;
+}
+
+.confeti:nth-child(3n) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 5px var(--color);
+}
+
+/* El vuelo dura 5 segundos. El resto del ciclo transcurre fuera de pantalla. */
+@keyframes vuelo {
+  0% {
+    opacity: 1;
+    transform: translate3d(-104%, 70px, 0) rotate(-5deg);
+  }
+
+  5% {
+    transform: translate3d(23vw, 49px, 0) rotate(-3deg);
+  }
+
+  9% {
+    transform: translate3d(51vw, 54px, 0) rotate(-5deg);
+  }
+
+  16.6667% {
+    opacity: 1;
+    transform: translate3d(104vw, -55px, 0) rotate(-11deg);
+  }
+
+  16.67%,
+  100% {
+    opacity: 0;
+    transform: translate3d(104vw, -55px, 0) rotate(-11deg);
+  }
+}
+
+@keyframes caida {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) rotate(0deg);
+  }
+
+  2% {
+    opacity: 0.88;
+  }
+
+  10% {
+    opacity: 0.65;
+  }
+
+  13.3333%,
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--deriva), 103vh, 0) rotate(325deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .confeti:nth-child(even) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cielo {
+    display: none;
+  }
+
+  .trayectoria,
+  .confeti {
+    animation: none;
+  }
+}

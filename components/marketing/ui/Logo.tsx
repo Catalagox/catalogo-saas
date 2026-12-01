@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import useTemporadaNavidena from "@/components/navidad/useTemporadaNavidena";
 
 interface LogoProps {
   scrolled?: boolean;
@@ -35,6 +36,7 @@ export default function Logo({
   href = "/",
   variant = "marketing",
 }: LogoProps) {
+  const navideno = useTemporadaNavidena();
   const selectedSize = sizes[size];
 
   const position =
@@ -57,6 +59,16 @@ export default function Logo({
           className="object-contain object-left"
           priority
         />
+        {navideno && (
+          <Image
+            src="/navidad/gorro-santa.webp"
+            alt=""
+            width={112}
+            height={91}
+            unoptimized
+            className="pointer-events-none absolute -left-1 bottom-[58%] h-auto w-6 sm:w-7"
+          />
+        )}
       </div>
     </Link>
   );

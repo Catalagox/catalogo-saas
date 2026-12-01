@@ -1,3 +1,4 @@
+import SantaVolando from "@/components/navidad/SantaVolando";
 import Header from "@/components/marketing/layout/Header";
 import Footer from "@/components/marketing/layout/Footer";
 import Script from "next/script";
@@ -33,6 +34,7 @@ export default function PublicLayout({
           to-gray-100
         "
       >
+        <SantaVolando />
         <Header />
         <main className="flex-1">
           {children}

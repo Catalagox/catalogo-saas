@@ -643,14 +643,7 @@ export default function HeroPrincipal() {
               width={720}
               height={1440}
               priority
-              sizes="
-                (max-width: 640px) 245px,
-                (max-width: 768px) 260px,
-                (max-width: 1024px) 285px,
-                (max-width: 1280px) 305px,
-                (max-width: 1536px) 380px,
-                410px
-              "
+              sizes="(max-width: 640px) 245px, (max-width: 768px) 260px, (max-width: 1024px) 285px, (max-width: 1280px) 305px, (max-width: 1536px) 380px, 410px"
               className="
                 h-auto
                 w-full
