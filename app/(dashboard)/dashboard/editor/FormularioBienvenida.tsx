@@ -8,6 +8,7 @@ import { accesosPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, lee
 import { serviciosEjemploBienvenida } from "@/lib/sitios/bienvenida";
 import { galeriaPlantillas, imagenBienvenida } from "@/lib/sitios/galeria";
 import GaleriaIconos from "./GaleriaIconos";
+import RecortarFoto from "./RecortarFoto";
 import { supabase } from "@/lib/supabaseClient";
 
 const vistasPanel = [
@@ -62,6 +63,7 @@ export default function FormularioBienvenida({
   const guardandoRef = useRef(false);
   const subiendoRef = useRef(false);
   const [subiendo, setSubiendo] = useState(false);
+  const [fotoParaRecortar, setFotoParaRecortar] = useState<File>();
   const panel = usePanelEditor(subiendoRef);
   const hayCambios = !borradorDisponible || JSON.stringify(datos) !== JSON.stringify(guardado)
     || JSON.stringify(diseno) !== JSON.stringify(leerDisenoPerfil(guardado));
@@ -280,6 +282,7 @@ export default function FormularioBienvenida({
   const inputClass = "mt-2 block w-full rounded-xl border border-[var(--border-card)] bg-[var(--bg-main)] px-3 py-2";
 
   return (
+    <>
     <EditorSitio
       rutaPaginaPublicada={rutaPublica}
       nombre={nombre}
@@ -393,7 +396,7 @@ export default function FormularioBienvenida({
                   onChange={(evento) => {
                     const foto = evento.currentTarget.files?.[0];
                     evento.currentTarget.value = "";
-                    if (foto) void subirFoto(foto);
+                    if (foto) setFotoParaRecortar(foto);
                   }} />
               </label>
             </fieldset>
@@ -439,7 +442,7 @@ export default function FormularioBienvenida({
                       onChange={(evento) => {
                         const foto = evento.currentTarget.files?.[0];
                         evento.currentTarget.value = "";
-                        if (foto) void subirFoto(foto);
+                        if (foto) setFotoParaRecortar(foto);
                       }} />
                     <span className="mt-1 block text-xs">JPG, PNG o WebP · Hasta 2 MB</span>
                   </label>
@@ -573,6 +576,14 @@ export default function FormularioBienvenida({
         </div>
       }
     />
+    {fotoParaRecortar && (
+      <RecortarFoto archivo={fotoParaRecortar} cerrar={() => setFotoParaRecortar(undefined)}
+        confirmar={(foto) => {
+          setFotoParaRecortar(undefined);
+          void subirFoto(foto);
+        }} />
+    )}
+    </>
   );
 }
 
