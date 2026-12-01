@@ -258,9 +258,8 @@ export async function generateMetadata({
     const url = obtenerUrlTienda(host, slug);
     const diseno = leerDisenoPerfil(bloques);
     const bienvenida = esBienvenidaServicios(bloques);
-    const plusActivo = (perfil || bienvenida) && Boolean(diseno.fotoPlus) && await obtenerPerfilPlusPublico(slug);
-    const foto = bienvenida ? imagenPortadaBienvenida(diseno, plusActivo)
-      : perfil ? obtenerFotoPerfil(diseno, plusActivo) : undefined;
+    const foto = bienvenida ? imagenPortadaBienvenida(diseno)
+      : perfil ? obtenerFotoPerfil(diseno) : undefined;
     const imagen = new URL(foto ?? "/Logotipo/logo-verde.png", url).href;
 
     return {

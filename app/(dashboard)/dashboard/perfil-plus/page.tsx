@@ -20,7 +20,7 @@ export default async function PerfilPlusPage({ searchParams }: {
     <section className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
       <header className={cuenta.activo ? "" : "mx-auto max-w-2xl text-center"}>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Perfil Plus</h1>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">Personaliza tu plantilla Perfil de enlaces con tu foto o logo, oculta el crédito de Catalagox y consulta las visitas y los clics.</p>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">Oculta el crédito de Catalagox en tu Perfil de enlaces y consulta las visitas y los clics.</p>
       </header>
       {pago === "confirmando" && !cuenta.activo && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
         Estamos esperando la confirmación de Stripe. Recarga esta página en unos segundos.

@@ -1,8 +1,8 @@
 import { obtenerFotoPerfil, type BloqueSitio, type DisenoPerfil } from "./bloques";
 import { imagenBienvenida, obtenerImagenGaleria } from "./galeria";
 
-export function imagenPortadaBienvenida(diseno: DisenoPerfil, plusActivo: boolean) {
-  return obtenerFotoPerfil({ fotoPlus: diseno.fotoPlus }, plusActivo)
+export function imagenPortadaBienvenida(diseno: DisenoPerfil) {
+  return obtenerFotoPerfil({ fotoPlus: diseno.fotoPlus })
     ?? (obtenerImagenGaleria(diseno.imagenGaleria) ?? imagenBienvenida).archivo;
 }
 

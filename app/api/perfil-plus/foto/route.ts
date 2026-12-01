@@ -1,13 +1,13 @@
 import sharp from "sharp";
 import { NextResponse } from "next/server";
-import { adminPerfil, cuentaPerfil } from "@/lib/perfil-plus/servidor";
+import { adminPerfil, sitioPaginaDeSesion } from "@/lib/perfil-plus/servidor";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
-    const cuenta = await cuentaPerfil();
-    if (!cuenta?.activo) return NextResponse.json({ error: "La carga de fotos requiere Perfil Plus." }, { status: 403 });
+    const cuenta = await sitioPaginaDeSesion();
+    if (!cuenta) return NextResponse.json({ error: "Inicia sesión con una cuenta que tenga una página web." }, { status: 403 });
     if (Number(req.headers.get("content-length")) > 2150000) {
       return NextResponse.json({ error: "La foto debe pesar como máximo 2 MB." }, { status: 413 });
     }

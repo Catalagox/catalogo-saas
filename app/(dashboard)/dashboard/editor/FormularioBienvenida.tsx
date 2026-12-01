@@ -84,7 +84,7 @@ export default function FormularioBienvenida({
   }
 
   async function subirFoto(foto: File) {
-    if (!plusActivo || subiendoRef.current) return;
+    if (guardandoRef.current || subiendoRef.current) return;
     subiendoRef.current = true;
     setSubiendo(true);
     setAviso(null);
@@ -184,10 +184,9 @@ export default function FormularioBienvenida({
     setAviso(null);
 
     try {
-      const { data, error } = await supabase.rpc("publicar_bienvenida", {
-        p_catalogo_id: sitioId,
-      });
-      if (error) throw error;
+      const respuesta = await fetch("/api/sitios/publicar", { method: "POST" });
+      const { slug: data, error } = await respuesta.json();
+      if (!respuesta.ok) throw new Error(error);
       if (typeof data !== "string" || !data.trim()) {
         throw new Error("No se recibió el enlace de la página.");
       }
@@ -379,7 +378,7 @@ export default function FormularioBienvenida({
               <div className="grid grid-cols-2 gap-2">
                 {galeriaPlantillas.map((imagen) => (
                   <button key={imagen.id} type="button"
-                    aria-pressed={!(plusActivo && diseno.fotoPlus) && (diseno.imagenGaleria ?? imagenBienvenida.id) === imagen.id}
+                    aria-pressed={!(diseno.fotoPlus) && (diseno.imagenGaleria ?? imagenBienvenida.id) === imagen.id}
                     className="overflow-hidden rounded-lg border border-[var(--border-card)] text-left aria-pressed:ring-2 aria-pressed:ring-emerald-500"
                     onClick={() => cambiarDiseno({ imagenGaleria: imagen.id, fotoPlus: undefined })}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -388,17 +387,15 @@ export default function FormularioBienvenida({
                   </button>
                 ))}
               </div>
-              {plusActivo ? (
-                <label className="block text-sm font-semibold">
-                  {subiendo ? "Subiendo imagen…" : "Subir imagen propia"}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-xs"
-                    onChange={(evento) => {
-                      const foto = evento.currentTarget.files?.[0];
-                      evento.currentTarget.value = "";
-                      if (foto) void subirFoto(foto);
-                    }} />
-                </label>
-              ) : <a className="block text-sm font-semibold underline" href="/dashboard/perfil-plus">Desbloquear imágenes propias con Perfil Plus</a>}
+              <label className="block text-sm font-semibold">
+                {subiendo ? "Subiendo imagen…" : "Subir imagen propia"}
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-xs"
+                  onChange={(evento) => {
+                    const foto = evento.currentTarget.files?.[0];
+                    evento.currentTarget.value = "";
+                    if (foto) void subirFoto(foto);
+                  }} />
+              </label>
             </fieldset>
           )}
           {perfil && vistaPanel !== "secciones" && (
@@ -436,18 +433,16 @@ export default function FormularioBienvenida({
                       onChange={(evento) => cambiarDiseno({ foto: evento.target.value, fotoPlus: undefined })} />
                   </label>
                   <p className="text-xs">Pega la dirección HTTPS de una imagen pública de tu red social.</p>
-                  {plusActivo ? (
-                    <label className="block text-sm">
-                      {subiendo ? "Subiendo foto…" : "Subir foto o logo"}
-                      <input type="file" accept="image/jpeg,image/png,image/webp" disabled={subiendo} className={inputClass}
-                        onChange={(evento) => {
-                          const foto = evento.currentTarget.files?.[0];
-                          evento.currentTarget.value = "";
-                          if (foto) void subirFoto(foto);
-                        }} />
-                      <span className="mt-1 block text-xs">JPG, PNG o WebP · Hasta 2 MB</span>
-                    </label>
-                  ) : <a className="block text-sm underline" href="/dashboard/perfil-plus">Sube tu foto con Perfil Plus</a>}
+                  <label className="block text-sm">
+                    {subiendo ? "Subiendo foto…" : "Subir foto o logo"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" disabled={subiendo} className={inputClass}
+                      onChange={(evento) => {
+                        const foto = evento.currentTarget.files?.[0];
+                        evento.currentTarget.value = "";
+                        if (foto) void subirFoto(foto);
+                      }} />
+                    <span className="mt-1 block text-xs">JPG, PNG o WebP · Hasta 2 MB</span>
+                  </label>
                   {fotoCuenta && <button type="button" className="block text-sm underline" onClick={() => cambiarDiseno({ foto: fotoCuenta, fotoPlus: undefined })}>Usar mi foto de Google</button>}
                   <button type="button" className="block text-sm underline" onClick={() => cambiarDiseno({ foto: undefined, fotoPlus: undefined })}>Mostrar iniciales</button>
                 </fieldset>

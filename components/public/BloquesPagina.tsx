@@ -57,7 +57,7 @@ export default function BloquesPagina({
   }, [slugMedido]);
 
   if (esBienvenidaServicios(bloques)) {
-    return <BienvenidaServicios bloques={bloques} diseno={diseno} plusActivo={plusActivo} vistaPrevia={vistaPrevia} onEditar={onEditar} onAgregarServicio={onAgregarServicio} onEditarNombre={onEditarNombre} />;
+    return <BienvenidaServicios bloques={bloques} diseno={diseno} vistaPrevia={vistaPrevia} onEditar={onEditar} onAgregarServicio={onAgregarServicio} onEditarNombre={onEditarNombre} />;
   }
 
   if (perfil) {
@@ -66,7 +66,7 @@ export default function BloquesPagina({
       .map((palabra) => Array.from(palabra)[0]).join("").toUpperCase();
 
     const editable = "cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 hover:outline-1 hover:outline-offset-4";
-    const fotoUrl = obtenerFotoPerfil(diseno, plusActivo);
+    const fotoUrl = obtenerFotoPerfil(diseno);
     const foto = <FotoPerfil key={fotoUrl ?? ""} url={fotoUrl} iniciales={iniciales} />;
 
     return (

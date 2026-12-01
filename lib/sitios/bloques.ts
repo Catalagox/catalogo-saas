@@ -167,9 +167,9 @@ export function leerDisenoPerfil(bloques: BloqueSitio[]): DisenoPerfil {
 }
 
 
-export function obtenerFotoPerfil(diseno: DisenoPerfil, plusActivo: boolean) {
+export function obtenerFotoPerfil(diseno: DisenoPerfil) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (plusActivo && supabaseUrl && diseno.fotoPlus && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(diseno.fotoPlus)) {
+  if (supabaseUrl && diseno.fotoPlus && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(diseno.fotoPlus)) {
     return `${supabaseUrl}/storage/v1/object/public/perfil-plus-fotos/${diseno.fotoPlus}`;
   }
   return diseno.foto;

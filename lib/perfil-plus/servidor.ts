@@ -9,7 +9,7 @@ export function adminPerfil() {
   return crearAdmin(url, clave, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-export async function cuentaPerfil() {
+export async function sitioPaginaDeSesion() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
@@ -17,8 +17,15 @@ export async function cuentaPerfil() {
     .eq("user_id", user.id).eq("tipo_sitio", "pagina_web").maybeSingle();
   if (error) throw error;
   if (!sitio) return null;
+  return { supabase, user, sitio };
+}
+
+export async function cuentaPerfil() {
+  const cuenta = await sitioPaginaDeSesion();
+  if (!cuenta) return null;
+  const { supabase, sitio } = cuenta;
   const { data: plan, error: errorPlan } = await supabase.from("perfil_plus")
     .select("stripe_customer_id, vence_el").eq("catalogo_id", sitio.id).maybeSingle();
   if (errorPlan) throw errorPlan;
-  return { supabase, user, sitio, plan, activo: Boolean(plan?.vence_el && Date.parse(plan.vence_el) > Date.now()) };
+  return { ...cuenta, plan, activo: Boolean(plan?.vence_el && Date.parse(plan.vence_el) > Date.now()) };
 }

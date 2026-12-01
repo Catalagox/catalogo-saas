@@ -27,7 +27,6 @@ export default function AccionesPerfilPlus({ activo, tieneCliente }: { activo: b
   }
 
   const beneficios = [
-    "Sube tu propia foto o logo",
     "Oculta el crédito de Catalagox",
     "Consulta las visitas y los clics por enlace",
   ];

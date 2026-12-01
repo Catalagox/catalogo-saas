@@ -8,10 +8,9 @@ import { imagenPortadaBienvenida, obtenerContenidoBienvenida } from "@/lib/sitio
 
 const fuentes = { serif: 'Georgia, "Times New Roman", serif', verdana: "Verdana, Geneva, sans-serif" };
 
-export default function BienvenidaServicios({ bloques, diseno, plusActivo, vistaPrevia, onEditar, onAgregarServicio, onEditarNombre }: {
+export default function BienvenidaServicios({ bloques, diseno, vistaPrevia, onEditar, onAgregarServicio, onEditarNombre }: {
   bloques: BloqueSitio[];
   diseno: DisenoPerfil;
-  plusActivo: boolean;
   vistaPrevia: boolean;
   onEditar?: (seleccion: SeleccionPerfil) => void;
   onAgregarServicio?: () => void;
@@ -31,7 +30,7 @@ export default function BienvenidaServicios({ bloques, diseno, plusActivo, vista
     letterSpacing: tipografia?.espaciado === "amplio" ? "0.035em" : tipografia?.espaciado === "normal" ? "0" : "-0.025em",
     textAlign: tipografia?.alineacion === "izquierda" ? "left" : tipografia?.alineacion === "derecha" ? "right" : "center",
   } as CSSProperties;
-  const foto = imagenPortadaBienvenida(diseno, plusActivo);
+  const foto = imagenPortadaBienvenida(diseno);
   const interactivo = onEditar ? "cursor-pointer rounded focus-visible:outline-2 hover:underline" : "";
   const temas = {
     azul: { boton: "#234778", contacto: "#e4edf7" },

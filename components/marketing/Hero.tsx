@@ -32,7 +32,7 @@ type TarjetaPlan = {
   accion: string;
 };
 
-const beneficiosPerfilPlus = ["Foto o logo propios", "Estadísticas de visitas y clics", "Opción de ocultar el crédito de Catalagox"];
+const beneficiosPerfilPlus = ["Estadísticas de visitas y clics", "Opción de ocultar el crédito de Catalagox"];
 
 const planes: TarjetaPlan[] = [
   { titulo: "Página gratis", precio: "0", periodo: "", prestaciones: ["Página de bienvenida o perfil de enlaces", "Publicación con enlace de Catalagox"], href: registro, accion: "Crear cuenta" },
