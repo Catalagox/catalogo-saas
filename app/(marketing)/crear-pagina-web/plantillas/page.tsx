@@ -28,7 +28,7 @@ function DemosPlantillas() {
     : PLANTILLAS.find(({ id }) => id === demo)?.id ?? plantillasDemo.find(({ id }) => id === demo) ?? null;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <section className="w-full">
       <GaleriaAlta key={demo ?? "galeria"} onElegir={() => router.push("/auth?modo=registro")} plantillasDemo={plantillasDemo} vistaInicial={vistaInicial} />
     </section>
   );

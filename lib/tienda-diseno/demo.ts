@@ -18,7 +18,7 @@ function crearProductosDemo(): ProductoTienda[] {
       descripcion:
         "Una prenda cómoda y versátil para todos los días.",
       precio: 59,
-      imagen_url: `${RUTA_IMAGENES}/camiseta.png`,
+      imagen_url: `${RUTA_IMAGENES}/camiseta.webp`,
       disponible: true,
       stock: 20,
       slug: "camiseta-esencial",
@@ -29,7 +29,7 @@ function crearProductosDemo(): ProductoTienda[] {
       descripcion:
         "Diseño práctico para llevar tus accesorios favoritos.",
       precio: 129,
-      imagen_url: `${RUTA_IMAGENES}/bolso.png`,
+      imagen_url: `${RUTA_IMAGENES}/bolso.webp`,
       disponible: true,
       stock: 12,
       slug: "bolso-urbano",
@@ -40,7 +40,7 @@ function crearProductosDemo(): ProductoTienda[] {
       descripcion:
         "Comodidad y estilo para acompañarte a donde vayas.",
       precio: 189,
-      imagen_url: `${RUTA_IMAGENES}/zapatillas.png`,
+      imagen_url: `${RUTA_IMAGENES}/zapatillas.webp`,
       disponible: true,
       stock: 8,
       slug: "zapatillas-casuales",
@@ -51,7 +51,7 @@ function crearProductosDemo(): ProductoTienda[] {
       descripcion:
         "El complemento perfecto para tu colección.",
       precio: 45,
-      imagen_url: `${RUTA_IMAGENES}/gorra.png`,
+      imagen_url: `${RUTA_IMAGENES}/gorra.webp`,
       disponible: true,
       stock: 15,
       slug: "gorra-clasica",
@@ -105,7 +105,11 @@ export function obtenerDemoPlantilla(
         titulo: "Diseñado para tu día a día",
         descripcion:
           "Descubre una colección de prendas y accesorios que combinan comodidad y estilo.",
-        imagen_url: `${RUTA_IMAGENES}/portada.png`,
+        imagen_url: `${RUTA_IMAGENES}/portada.webp`,
+        color_titulo: "#ffffff",
+        color_descripcion: "#ffffff",
+        color_superposicion: "#0b1510",
+        opacidad_superposicion: 58,
       },
 
       destacados: {

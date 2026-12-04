@@ -1,0 +1,243 @@
+.galeria {
+  --fondo: #f3f6f4;
+  --superficie: #fff;
+  --texto: #14231e;
+  --secundario: #4d645a;
+  --borde: #d5e1da;
+  --acento: #08694c;
+  --seleccion: #ddf1e7;
+  --boton: #08694c;
+  --texto-boton: #fff;
+  color-scheme: light;
+  width: 100%;
+  padding: clamp(1rem, 4vw, 3.5rem) max(clamp(1rem, 4vw, 3rem), calc((100% - 72rem) / 2));
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+@media (prefers-color-scheme: dark) {
+  .galeria {
+    --fondo: #131917;
+    --superficie: #202925;
+    --texto: #f2f7f4;
+    --secundario: #b0c2b9;
+    --borde: #394b42;
+    --acento: #9ae5c0;
+    --seleccion: #263f33;
+    --boton: #9ae5c0;
+    --texto-boton: #11291e;
+    color-scheme: dark;
+  }
+}
+
+.encabezado h1 {
+  font-size: clamp(1.8rem, 4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+
+.encabezado p {
+  margin-block: .6rem;
+  color: var(--secundario);
+}
+
+.encabezado .paso {
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.filtros,
+.dispositivos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.filtros {
+  margin-block: 1.5rem .25rem;
+}
+
+.filtros button,
+.barra button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border: 1px solid var(--borde);
+  border-radius: .7rem;
+  padding: .45rem .75rem;
+  background: var(--superficie);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.galeria button:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
+.galeria button[aria-pressed="true"] {
+  background: var(--seleccion);
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: clamp(.65rem, 2vw, 1.3rem);
+  margin-top: 1.5rem;
+}
+
+.tarjeta {
+  position: relative;
+  min-width: 0;
+  padding: .5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+}
+
+.tarjeta:hover,
+.tarjeta:focus-within {
+  border-color: var(--acento);
+}
+
+.miniatura {
+  container-type: inline-size;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: .7rem;
+  background: #fff;
+  color: #15211b;
+  color-scheme: light;
+  pointer-events: none;
+}
+
+.miniatura > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.paginaMiniatura {
+  width: 390px;
+  zoom: calc(tan(atan2(100cqw, 390px)));
+}
+
+.detalle {
+  padding: .65rem .4rem .2rem;
+}
+
+.detalle h2 {
+  margin: .35rem 0 0;
+  font-size: clamp(.95rem, 2vw, 1.15rem);
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.tipo {
+  color: var(--acento);
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.abrir {
+  display: flex;
+  min-height: 44px;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: .25rem;
+  color: var(--secundario);
+  text-align: left;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.abrir::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+}
+
+.dialogo {
+  width: min(96vw, 74rem);
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  background: var(--superficie);
+}
+
+.dialogo::backdrop {
+  background: rgb(5 13 10 / 72%);
+}
+
+.dialogoContenido {
+  display: flex;
+  flex-direction: column;
+  height: 90dvh;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .65rem clamp(.65rem, 2vw, 1.25rem);
+  background: var(--superficie);
+}
+
+.barra h2 {
+  font-weight: 750;
+}
+
+.barra .elegir {
+  border-color: var(--boton);
+  background: var(--boton);
+  color: var(--texto-boton);
+}
+
+.vista {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: .5rem;
+  border-block: 1px solid var(--borde);
+  background: var(--fondo);
+}
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: .75rem;
+  color: #15211b;
+  color-scheme: light;
+  background: #fff;
+}
+
+.movil {
+  max-width: 390px;
+}
+
+@media (max-width: 500px) {
+  .cuadricula {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+}
