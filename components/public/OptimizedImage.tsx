@@ -3,6 +3,7 @@
 
 import { useState, type CSSProperties } from "react";
 import Image, { type ImageProps } from "next/image";
+import { obtenerUrlPublicaOriginal } from "@/supabase-image-loader.js";
 
 interface OptimizedImageProps
   extends Omit<ImageProps, "onLoad" | "onError"> {
@@ -37,9 +38,7 @@ function esImagenPublicaSupabase(src: ImageProps["src"]): boolean {
 
     const esSupabase = url.hostname.endsWith(".supabase.co");
 
-    const esRutaPublica =
-      url.pathname.startsWith("/storage/v1/object/public/") ||
-      url.pathname.startsWith("/storage/v1/render/image/public/");
+    const esRutaPublica = url.pathname.startsWith("/storage/v1/object/public/");
 
     return (
       (url.protocol === "https:" || url.protocol === "http:") &&
@@ -84,7 +83,8 @@ function ImagenConEstado({
   ...containerStyle,
 };
 
-  const usarOriginalSupabase = esImagenPublicaSupabase(src);
+  const srcOriginal = typeof src === "string" ? obtenerUrlPublicaOriginal(src) : src;
+  const usarOriginalSupabase = esImagenPublicaSupabase(srcOriginal);
 
   return (
     <div
@@ -114,7 +114,7 @@ function ImagenConEstado({
 
       <Image
         {...imageProps}
-        src={src}
+        src={srcOriginal}
         alt={alt}
         fill={fill}
         unoptimized={unoptimized ?? usarOriginalSupabase}
