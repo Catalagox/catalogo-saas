@@ -1,4 +1,5 @@
 "use client";
+import { urlPublica } from "@/lib/sitios/direccion-publica";
 import {
   useCallback,
   useEffect,
@@ -22,6 +23,7 @@ import type {
   ElementoPortada,
 } from "@/lib/tienda-diseno/types";
 interface EditorTiendaProps {
+  formatoEnlace?: string;
   datosIniciales: DatosRenderTienda;
   borradorUpdatedAt: string;
   mostrarPasoAlta?: boolean;
@@ -43,6 +45,7 @@ function firmaConfig(config: ConfigDiseno): string {
 }
 export default function EditorTienda({
   datosIniciales,
+  formatoEnlace,
   borradorUpdatedAt,
   mostrarPasoAlta,
 }: EditorTiendaProps) {
@@ -251,7 +254,7 @@ export default function EditorTienda({
         tipo: "exito",
         texto: "Tu tienda ya está publicada.",
         sitioPublicado: datosIniciales.tienda.slug
-          ? { ruta: `/${encodeURIComponent(datosIniciales.tienda.slug)}`, tipo: "tienda" }
+          ? { ruta: urlPublica(datosIniciales.tienda.slug, false, formatoEnlace), tipo: "tienda" }
           : undefined,
       });
     } catch (error) {

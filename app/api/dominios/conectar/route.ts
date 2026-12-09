@@ -66,6 +66,8 @@ function dominioReservado(dominio: string): boolean {
     dominio === "catalagox.com" ||
     dominio === "www.catalagox.com" ||
     dominio.endsWith(".catalagox.com") ||
+    dominio === "linkes.bio" ||
+    dominio.endsWith(".linkes.bio") ||
     dominio.endsWith(".vercel.app")
   );
 }

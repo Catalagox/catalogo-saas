@@ -1,3 +1,4 @@
+import { urlPublica } from "@/lib/sitios/direccion-publica";
 import { NextResponse } from "next/server";
 import { adminPerfil, sitioPaginaDeSesion } from "@/lib/perfil-plus/servidor";
 import { cargarBloques, leerDisenoPerfil } from "@/lib/sitios/bloques";
@@ -38,7 +39,9 @@ export async function POST() {
     } catch (error) {
       console.error("No se pudo retirar la foto anterior:", error);
     }
-    return NextResponse.json({ slug });
+    const { data: direccion } = await supabase.from("catalogos").select("formato_enlace_publico")
+      .eq("id", sitio.id).maybeSingle();
+    return NextResponse.json({ slug, url: urlPublica(slug, true, direccion?.formato_enlace_publico) });
   } catch (error) {
     console.error("No se pudo publicar la página:", error);
     return NextResponse.json({ error: "No se pudo publicar la página. Inténtalo de nuevo." }, { status: 500 });

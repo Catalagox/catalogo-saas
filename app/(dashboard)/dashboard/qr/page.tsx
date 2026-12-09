@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { esSlugSubdominio, rutasReservadas, urlPublica } from "@/lib/sitios/direccion-publica";
 import { supabase } from "@/lib/supabaseClient";
 import QRCode from "react-qr-code";
 import { toPng } from "html-to-image";
@@ -15,12 +16,6 @@ import {
   QrCode,
 } from "lucide-react";
 
-const rutasReservadas = new Set([
-  "api", "auth", "categorias", "contacto", "crear-pagina-web", "dashboard",
-  "demo-plantillas", "elegir-plantilla", "onboarding", "panel-web", "plantilla-demo",
-  "preview-catalogo", "preview-editor", "privacidad", "sobre-nosotros", "suscripcion", "terminos",
-]);
-
 function normalizarDireccion(valor: string) {
   return valor.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -31,6 +26,8 @@ export default function QRPage() {
   const [publicada, setPublicada] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
   const [slug, setSlug] = useState<string | null>(null);
+  const [formato, setFormato] = useState<"ruta" | "subdominio">("ruta");
+  const [nuevoFormato, setNuevoFormato] = useState<"ruta" | "subdominio">("ruta");
   const [nuevoSlug, setNuevoSlug] = useState("");
   const [guardandoSlug, setGuardandoSlug] = useState(false);
   const [avisoSlug, setAvisoSlug] = useState<{ texto: string; error: boolean } | null>(null);
@@ -52,7 +49,7 @@ export default function QRPage() {
 
     const { data, error } = await supabase
       .from("catalogos")
-      .select("slug, tipo_sitio")
+      .select("slug, tipo_sitio, formato_enlace_publico")
       .eq("user_id", user.id)
       .single();
 
@@ -70,22 +67,29 @@ export default function QRPage() {
     }
     setEsPagina(pagina);
     setSlug(data.slug);
+    const formatoGuardado = data.formato_enlace_publico === "subdominio" ? "subdominio" : "ruta";
+    setFormato(formatoGuardado);
+    setNuevoFormato(formatoGuardado);
     setNuevoSlug(data.slug);
   };
 
   async function guardarDireccion(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    if (!esPagina || !slug || guardandoSlug) return;
-    const direccion = normalizarDireccion(nuevoSlug);
-    if (direccion.length < 3 || direccion.length > 60 || rutasReservadas.has(direccion)) {
+    if (!slug || guardandoSlug) return;
+    const direccion = esPagina ? normalizarDireccion(nuevoSlug) : slug;
+    if (direccion !== slug && (direccion.length < 3 || direccion.length > 60 || rutasReservadas.has(direccion))) {
       setAvisoSlug({ texto: "Usa entre 3 y 60 caracteres y elige una dirección que no esté reservada.", error: true });
       return;
     }
-    if (direccion === slug) {
+    if (nuevoFormato === "subdominio" && !esSlugSubdominio(direccion)) {
+      setAvisoSlug({ texto: "Esta dirección no admite el formato de subdominio.", error: true });
+      return;
+    }
+    if (direccion === slug && nuevoFormato === formato) {
       setNuevoSlug(slug);
       return;
     }
-    if (publicada && !window.confirm("La dirección anterior y los códigos QR que apuntan a ella dejarán de llevar a tu página. ¿Cambiar la dirección?")) return;
+    if (direccion !== slug && publicada && !window.confirm("La dirección anterior y los códigos QR que apuntan a ella dejarán de llevar a tu página. ¿Cambiar la dirección?")) return;
 
     setGuardandoSlug(true);
     setAvisoSlug(null);
@@ -93,15 +97,16 @@ export default function QRPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Tu sesión expiró. Inicia sesión nuevamente.");
       const { data, error } = await supabase.from("catalogos")
-        .update({ slug: direccion })
+        .update({ ...(direccion === slug ? {} : { slug: direccion }), formato_enlace_publico: nuevoFormato })
         .eq("user_id", user.id)
-        .eq("tipo_sitio", "pagina_web")
         .eq("slug", slug)
-        .select("slug").maybeSingle();
+        .eq("formato_enlace_publico", formato)
+        .select("slug, formato_enlace_publico").maybeSingle();
       if (error?.code === "23505") throw new Error("Esa dirección ya está en uso. Prueba otra.");
       if (error || !data?.slug) throw new Error("No pudimos cambiar la dirección. Recarga la página e inténtalo de nuevo.");
       setSlug(data.slug);
       setNuevoSlug(data.slug);
+      setFormato(data.formato_enlace_publico === "subdominio" ? "subdominio" : "ruta");
       setCopiado(false);
       setAvisoSlug({ texto: "Dirección actualizada.", error: false });
     } catch (error) {
@@ -111,17 +116,33 @@ export default function QRPage() {
     }
   }
 
-  const formularioDireccion = esPagina && slug && (
+  const direccionPrevia = esPagina ? normalizarDireccion(nuevoSlug) || slug : slug;
+  const formularioDireccion = slug && direccionPrevia && (
     <form onSubmit={guardarDireccion} className="mx-auto mb-6 mt-5 max-w-md space-y-3 rounded-xl border border-[var(--border-card)] p-4 text-left">
-      <label htmlFor="direccion-pagina" className="block font-semibold">Cambiar dirección pública</label>
-      <div className="flex flex-wrap items-center gap-1">
-        <span className="text-sm text-[var(--text-secondary)]">www.catalagox.com/</span>
-        <input id="direccion-pagina" value={nuevoSlug} onChange={(evento) => { setNuevoSlug(evento.target.value); setAvisoSlug(null); }}
-          maxLength={60} placeholder="mi-pagina" required disabled={guardandoSlug}
-          className="min-w-0 flex-1 rounded-lg border border-[var(--border-card)] bg-[var(--bg-tertiary)] p-2" />
-      </div>
-      <p className="text-xs text-[var(--text-secondary)]">Puedes usar letras, números y guiones.</p>
-      <button type="submit" disabled={guardandoSlug || normalizarDireccion(nuevoSlug) === slug}
+      {esPagina && (
+        <label className="block font-semibold">
+          Tu dirección web
+          <input value={nuevoSlug} onChange={(evento) => { setNuevoSlug(evento.target.value); setAvisoSlug(null); }}
+            minLength={3} maxLength={60} placeholder="mi-pagina" required disabled={guardandoSlug}
+            className="mt-2 w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-tertiary)] p-2" />
+        </label>
+      )}
+      <fieldset className="space-y-2" disabled={guardandoSlug}>
+        <legend className="mb-2 font-semibold">Formato del enlace</legend>
+        {(["ruta", "subdominio"] as const).map((opcion) => (
+          <label key={opcion} className="flex items-center gap-2 rounded-lg border border-[var(--border-card)] p-2 text-sm">
+            <input type="radio" name="formato" checked={nuevoFormato === opcion}
+              disabled={opcion === "subdominio" && !esSlugSubdominio(direccionPrevia)}
+              onChange={() => { setNuevoFormato(opcion); setAvisoSlug(null); }} />
+            <span className="break-all">
+              {opcion === "subdominio" && !esSlugSubdominio(direccionPrevia)
+                ? "Subdominio no disponible para esta dirección"
+                : urlPublica(direccionPrevia, esPagina, opcion).replace("https://", "")}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <button type="submit" disabled={guardandoSlug || (direccionPrevia === slug && nuevoFormato === formato)}
         className="rounded-lg border border-[var(--border-card)] px-3 py-2 text-sm font-semibold disabled:opacity-50">
         {guardandoSlug ? "Guardando…" : "Guardar dirección"}
       </button>
@@ -183,9 +204,7 @@ export default function QRPage() {
   }
 
   // ✅ URL LIMPIA DEL CATÁLOGO
-  const urlMenu = esPagina
-    ? new URL(`/${encodeURIComponent(slug)}`, window.location.origin).href
-    : `https://catalagox.com/${slug}`;
+  const urlMenu = urlPublica(slug, esPagina, formato);
 
   const textoCompartir =
     esPagina ? "¡Hola! Te invito a visitar mi página:" : "¡Hola! Te invito a ver nuestro catálogo digital actualizado aquí:";

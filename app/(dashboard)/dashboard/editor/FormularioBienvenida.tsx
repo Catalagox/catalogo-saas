@@ -187,18 +187,18 @@ export default function FormularioBienvenida({
 
     try {
       const respuesta = await fetch("/api/sitios/publicar", { method: "POST" });
-      const { slug: data, error } = await respuesta.json();
+      const { slug: data, url, error } = await respuesta.json();
       if (!respuesta.ok) throw new Error(error);
       if (typeof data !== "string" || !data.trim()) {
         throw new Error("No se recibió el enlace de la página.");
       }
 
-      setRutaPublica(`/${encodeURIComponent(data)}`);
+      setRutaPublica(url);
       setPublicadoEnEstaSesion(true);
       setAviso({
         tipo: "exito",
         texto: "Tu página ya está publicada.",
-        sitioPublicado: { ruta: `/${encodeURIComponent(data)}`, tipo: "pagina" },
+        sitioPublicado: { ruta: url, tipo: "pagina" },
       });
     } catch (error) {
       console.error("No se pudo publicar la página:", error);

@@ -175,7 +175,9 @@ export default function OnboardingForm({
   };
 
   if (!plantilla) {
-    return <GaleriaAlta onElegir={setPlantilla} />;
+    const preferencia = new URL(nextPath, "https://catalagox.com").searchParams.get("plantillas");
+    const categoriaInicial = preferencia === "paginas" || preferencia === "tiendas" ? preferencia : "todas";
+    return <GaleriaAlta categoriaInicial={categoriaInicial} onElegir={setPlantilla} />;
   }
 
   return (
@@ -218,7 +220,7 @@ export default function OnboardingForm({
       <form className="space-y-5" onSubmit={handleSubmit}>
         <label className="block">
           <span className="mb-2 block text-sm font-semibold text-gray-700">
-            {esPagina ? "Nombre de tu página" : "Nombre de tu tienda"}
+            Nombre de tu página
           </span>
 
           <div className="flex items-center rounded-xl border border-gray-300 bg-white px-4 py-3 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500">

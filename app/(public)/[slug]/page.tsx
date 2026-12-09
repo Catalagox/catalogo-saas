@@ -2,6 +2,8 @@ import BloquesPagina from "@/components/public/BloquesPagina";
 import { cargarBloques, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, obtenerFotoPerfil } from "@/lib/sitios/bloques";
 import { imagenPortadaBienvenida } from "@/lib/sitios/bienvenida";
 import { cache } from "react";
+import { notFound } from "next/navigation";
+import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 
@@ -68,6 +70,8 @@ async function obtenerHostActual(): Promise<string> {
 }
 
 function obtenerUrlTienda(host: string, slug: string): string {
+  if (host === DOMINIO_LINKES) return `https://${host}/${encodeURIComponent(slug)}`;
+
   if (!esDominioDeCatalagox(host)) {
     return `https://${host}`;
   }
@@ -271,6 +275,7 @@ export async function generateMetadata({
     };
   }
 
+  if (host === DOMINIO_LINKES || host.endsWith(`.${DOMINIO_LINKES}`)) return { robots: { index: false, follow: false } };
   const catalogo = await getCatalogo(slug);
 
   if (!catalogo) {
@@ -362,6 +367,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
     );
   }
 
+  if (host === DOMINIO_LINKES || host.endsWith(`.${DOMINIO_LINKES}`)) notFound();
   const catalogoDB = await getCatalogo(slug);
 
   if (!catalogoDB) {

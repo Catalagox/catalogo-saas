@@ -2,12 +2,18 @@ import SantaVolando from "@/components/navidad/SantaVolando";
 import Header from "@/components/marketing/layout/Header";
 import Footer from "@/components/marketing/layout/Footer";
 import Script from "next/script";
+import { headers } from "next/headers";
+import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  if ((await headers()).get("host")?.toLowerCase().split(":")[0] === DOMINIO_LINKES) {
+    return children;
+  }
+
   return (
     <>
       <Script

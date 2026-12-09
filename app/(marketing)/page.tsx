@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import InicioLinkes, { metadataLinkes } from "@/components/marketing/InicioLinkes";
+import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
 import Hero from "@/components/marketing/Hero";
 import RedirectIfLoggedIn from "@/components/marketing/auth/RedirectIfLoggedIn";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
-export const metadata: Metadata = {
+const metadataCatalagox: Metadata = {
   ...createPageMetadata({
     title: "Crea tu página web en minutos | Catalagox",
 
@@ -19,7 +22,19 @@ export const metadata: Metadata = {
   keywords: ["crear página web gratis", "página web de servicios", "perfil de enlaces", "plantillas de páginas web", "crear sitio web para mi negocio"],
 };
 
-export default function Home() {
+async function esLinkes() {
+  const host = (await headers()).get("host");
+  return host?.toLowerCase().split(":")[0] === DOMINIO_LINKES;
+}
+
+export async function generateMetadata() {
+  return await esLinkes() ? metadataLinkes : metadataCatalagox;
+}
+
+export default async function Home() {
+  if (await esLinkes()) return <InicioLinkes />;
+
+
   return (
     <>
       <RedirectIfLoggedIn />

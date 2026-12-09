@@ -43,7 +43,7 @@ function VistaPagina({ seleccion }: { seleccion: "bienvenida" | PlantillaPagina 
 
 const categorias = [
   { id: "todas", titulo: "Todas", icono: LayoutGrid },
-  { id: "paginas", titulo: "Páginas web", icono: Monitor },
+  { id: "paginas", titulo: "Páginas y perfiles gratis", icono: Monitor },
   { id: "tiendas", titulo: "Tiendas online", icono: Store },
 ] as const;
 
@@ -52,7 +52,9 @@ export default function GaleriaAlta({
   soloPaginas = false,
   plantillasDemo,
   vistaInicial = null,
+  categoriaInicial = "todas",
 }: {
+  categoriaInicial?: (typeof categorias)[number]["id"];
   soloPaginas?: boolean;
   plantillasDemo?: PlantillaPagina[];
   vistaInicial?: PlantillaAlta | null;
@@ -62,7 +64,7 @@ export default function GaleriaAlta({
   const [plantillasPagina, setPlantillasPagina] = useState<PlantillaPagina[]>([]);
   const [errorPlantillas, setErrorPlantillas] = useState(false);
   const [dispositivo, setDispositivo] = useState<"escritorio" | "movil">("movil");
-  const [categoria, setCategoria] = useState<(typeof categorias)[number]["id"]>("todas");
+  const [categoria, setCategoria] = useState<(typeof categorias)[number]["id"]>(categoriaInicial);
   const dialog = useRef<HTMLDialogElement>(null);
   const paginas: PlantillaAlta[] = ["bienvenida", ...(plantillasDemo ?? plantillasPagina)];
   const plantilla = typeof vista === "object" ? vista : opciones.find((opcion) => opcion.id === vista);

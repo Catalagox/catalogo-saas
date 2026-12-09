@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { updateSession } from "@/lib/supabase/proxy";
+import { DOMINIO_CATALAGOX, DOMINIO_LINKES, esSlugSubdominio, rutasReservadas } from "@/lib/sitios/direccion-publica";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 function limpiarHost(host: string | null): string {
@@ -134,9 +135,45 @@ async function buscarSlugPorDominio(
   }
 }
 
+async function buscarSlugDePlataforma(host: string, pathname: string) {
+  const [slug, ...dominio] = host.split(".");
+  if (!esSlugSubdominio(slug)) return null;
+  const base = dominio.join(".");
+  if (base !== DOMINIO_LINKES && base !== DOMINIO_CATALAGOX) return null;
+
+  if (base === DOMINIO_LINKES && pathname !== "/") return null;
+
+  const consulta = createAdminClient().from("catalogos").select("slug").eq("slug", slug);
+  const { data } = await (base === DOMINIO_LINKES
+    ? consulta.eq("tipo_sitio", "pagina_web")
+    : consulta.or("tipo_sitio.eq.tienda,tipo_sitio.is.null")).maybeSingle();
+  return data?.slug ?? null;
+}
+
 export async function proxy(request: NextRequest) {
   const host = limpiarHost(request.headers.get("host"));
   const { pathname } = request.nextUrl;
+
+  if (host === `www.${DOMINIO_LINKES}`) {
+    const destino = new URL(`https://${DOMINIO_LINKES}`);
+    destino.pathname = pathname;
+    destino.search = request.nextUrl.search;
+    return NextResponse.redirect(destino);
+  }
+
+  if (host === DOMINIO_LINKES) {
+    if (esRutaInterna(pathname)) {
+      const destino = new URL(`https://${DOMINIO_CATALAGOX}`);
+      destino.pathname = pathname;
+      destino.search = request.nextUrl.search;
+      return NextResponse.redirect(destino);
+    }
+    if (pathname === "/") return NextResponse.next();
+    if (!/^\/[^/]+\/?$/.test(pathname) || rutasReservadas.has(pathname.split("/")[1])) {
+      return new NextResponse("Página no encontrada", { status: 404 });
+    }
+    return NextResponse.next();
+  }
 
   /*
    * Los dominios propios de Catalagox continúan usando
@@ -159,7 +196,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(urlCatalagox);
   }
 
-  const slug = await buscarSlugPorDominio(host);
+  const slug = await buscarSlugPorDominio(host) ?? await buscarSlugDePlataforma(host, pathname);
 
   /*
    * No mostramos otra tienda ni la página de marketing
@@ -239,6 +276,9 @@ export async function proxy(request: NextRequest) {
   }
 
   const rewriteUrl = request.nextUrl.clone();
+  const headers = new Headers(request.headers);
+  headers.set("x-forwarded-host", host);
+  const opcionesRewrite = { request: { headers } };
 
   /*
    * mitienda.com
@@ -248,7 +288,7 @@ export async function proxy(request: NextRequest) {
   if (pathname === "/") {
     rewriteUrl.pathname = `/${slug}`;
 
-    return NextResponse.rewrite(rewriteUrl);
+    return NextResponse.rewrite(rewriteUrl, opcionesRewrite);
   }
 
   /*
@@ -258,7 +298,7 @@ export async function proxy(request: NextRequest) {
    */
   rewriteUrl.pathname = `/${slug}${pathname}`;
 
-  return NextResponse.rewrite(rewriteUrl);
+  return NextResponse.rewrite(rewriteUrl, opcionesRewrite);
 }
 
 export const config = {

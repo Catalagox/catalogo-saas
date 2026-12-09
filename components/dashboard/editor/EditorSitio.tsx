@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, ChevronDown, ChevronLeft, ChevronUp, Link2, Loader2, Monitor, MousePointer2, Save, Settings2, Smartphone, Upload, X } from "lucide-react";
+import { ArrowLeft, Copy, ExternalLink, ChevronDown, ChevronLeft, ChevronUp, Link2, Loader2, Monitor, MousePointer2, Save, Settings2, Smartphone, Upload, X } from "lucide-react";
 
 export function usePanelEditor(subiendoImagenRef: { current: boolean }) {
   const [panelAbierto, setPanelAbierto] = useState(false);
@@ -144,6 +144,9 @@ function AccionesPublicacion({ ruta, tipo }: SitioPublicado) {
         <button type="button" onClick={() => void copiarEnlace()} className={claseSecundaria}>
           Copiar enlace
         </button>
+        <Link href="/dashboard/qr" className={claseSecundaria}>
+          Configurar enlace
+        </Link>
         <Link href="/dashboard" className={claseSecundaria}>
           Ir al dashboard
         </Link>
@@ -279,6 +282,12 @@ export default function EditorSitio({
             </div>
           </div>
           <div className="order-2 flex shrink-0 items-center justify-end gap-1.5 lg:order-3 lg:gap-3">
+            <a href="/dashboard/qr" target="_blank" rel="noopener noreferrer"
+              aria-label="Configurar enlace" title="Configurar enlace"
+              className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
+              <Link2 size={17} aria-hidden="true" />
+              <span className="hidden xl:inline">Configurar enlace</span>
+            </a>
             {rutaPaginaPublicada && (
               <>
               <a href={rutaPaginaPublicada} target="_blank" rel="noopener noreferrer"
@@ -290,7 +299,7 @@ export default function EditorSitio({
               <button type="button" onClick={() => void copiarEnlacePagina()}
                 aria-label="Copiar enlace" title="Copiar enlace"
                 className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
-                <Link2 size={17} aria-hidden="true" />
+                <Copy size={17} aria-hidden="true" />
                 <span className="hidden xl:inline">Copiar enlace</span>
               </button>
               </>
@@ -439,7 +448,10 @@ export default function EditorSitio({
       </header>
       {(avisoEnlace || aviso?.sitioPublicado?.tipo === "pagina") && (
         <div className="absolute right-3 top-24 z-30 flex max-w-[min(24rem,calc(100%-1.5rem))] items-start gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] px-4 py-3 shadow-lg lg:top-16">
-          <p role={avisoEnlace?.error ? "alert" : "status"} className="text-sm font-medium">{avisoEnlace?.texto ?? aviso?.texto}</p>
+          <div>
+            <p role={avisoEnlace?.error ? "alert" : "status"} className="text-sm font-medium">{avisoEnlace?.texto ?? aviso?.texto}</p>
+            {!avisoEnlace && <Link href="/dashboard/qr" className="mt-1 inline-block text-sm underline">Configurar enlace</Link>}
+          </div>
           <button type="button" aria-label="Cerrar mensaje" className="shrink-0 rounded focus-visible:outline-2"
             onClick={() => { if (avisoEnlace) setAvisoEnlace(null); else cerrarAviso(); }}>
             <X size={17} aria-hidden="true" />

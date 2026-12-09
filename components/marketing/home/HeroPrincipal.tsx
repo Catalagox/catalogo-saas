@@ -1,5 +1,6 @@
 "use client";
 
+import { inicioRegistro } from "@/lib/sitios/direccion-publica";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -363,7 +364,7 @@ export default function HeroPrincipal() {
           >
             {/* CTA PRINCIPAL */}
             <Link
-              href="/auth?modo=registro"
+              href={inicioRegistro("tiendas")}
               className="
                 group
                 inline-flex

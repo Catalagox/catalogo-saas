@@ -158,7 +158,11 @@ export default function DashboardLayout({
         const { data: catalogo, error: catalogoError } = resultado;
         if (catalogoError) throw catalogoError;
         if (!catalogo) {
-          router.replace("/onboarding?next=%2Fdashboard");
+          const plantillas = new URLSearchParams(window.location.search).get("plantillas");
+          const siguiente = plantillas === "paginas" || plantillas === "tiendas"
+            ? `/dashboard?plantillas=${plantillas}`
+            : "/dashboard";
+          router.replace(`/onboarding?next=${encodeURIComponent(siguiente)}`);
           return;
         }
         if (catalogo.pago_inicial_pendiente) {
