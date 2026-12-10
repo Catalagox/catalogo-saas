@@ -53,6 +53,7 @@ export const accesosPerfil = {
   tiktok: "TikTok",
   facebook: "Facebook",
   youtube: "YouTube",
+  linkedin: "LinkedIn",
   web: "Mi sitio web",
   mapa: "Cómo llegar",
 } as const;

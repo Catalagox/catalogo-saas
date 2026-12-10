@@ -7,6 +7,7 @@ import BloquesPagina from "@/components/public/BloquesPagina";
 import { accesosPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, leerFuenteBienvenida, tiposBloque, type BloqueSitio, type DisenoEnlace, type DisenoPerfil, type DisenoTarjetasBienvenida, type DisenoTituloBienvenida, type SeleccionPerfil, type TipoBloque } from "@/lib/sitios/bloques";
 import { serviciosEjemploBienvenida } from "@/lib/sitios/bienvenida";
 import { galeriaPlantillas, imagenBienvenida } from "@/lib/sitios/galeria";
+import { completarEnlace, mostrarEnlace, prefijoRed, prefijoWhatsApp } from "@/lib/sitios/enlaces-editor";
 import GaleriaIconos from "./GaleriaIconos";
 import RecortarFoto from "./RecortarFoto";
 import { supabase } from "@/lib/supabaseClient";
@@ -20,6 +21,7 @@ const vistasPanel = [
 export default function FormularioBienvenida({
   sitioId,
   nombre,
+  pais,
   inicial,
   borradorInicial = inicial,
   tieneBorrador,
@@ -30,6 +32,7 @@ export default function FormularioBienvenida({
 }: {
   sitioId: string;
   nombre: string;
+  pais: string | null;
   inicial: BloqueSitio[];
   borradorInicial?: BloqueSitio[];
   tieneBorrador: boolean;
@@ -38,6 +41,7 @@ export default function FormularioBienvenida({
   rutaPublicada?: string;
   plusActivo?: boolean;
 }) {
+  const codigoWhatsApp = prefijoWhatsApp(pais);
   const perfil = esPerfilEnlaces(inicial);
   const bienvenida = esBienvenidaServicios(inicial);
   const [datos, setDatos] = useState(() => {
@@ -279,7 +283,7 @@ export default function FormularioBienvenida({
   }
 
   const vistaDiseno = { ...diseno, foto: enlaceHttps(diseno.foto?.trim()) ?? undefined };
-  const inputClass = "mt-2 block w-full rounded-xl border border-[var(--border-card)] bg-[var(--bg-main)] px-3 py-2";
+  const inputClass = "mt-2 block w-full min-w-0 rounded-xl border border-[var(--border-card)] bg-[var(--bg-main)] px-3 py-2";
 
   return (
     <>
@@ -470,7 +474,7 @@ export default function FormularioBienvenida({
             if (!seleccionado) return null;
             return (
             <fieldset key={bloque.id} ref={seleccionado ? elementoSeleccionado : undefined} disabled={operacion !== null}
-              className={`space-y-2 rounded-xl border p-3 ${seleccionado ? "border-green-500" : "border-[var(--border-card)]"}`}>
+              className={`min-w-0 space-y-2 rounded-xl border p-3 ${seleccionado ? "border-green-500" : "border-[var(--border-card)]"}`}>
               <legend className="px-1 text-sm font-semibold">{bloque.rol === "marca" ? "Nombre debajo de la foto" : bloque.tipo === "enlace" && bloque.texto ? `Editar ${bloque.texto}` : tiposBloque[bloque.tipo].etiqueta}</legend>
               <label className="block text-sm">
                 Texto
@@ -497,15 +501,15 @@ export default function FormularioBienvenida({
                 </label>
               )}
               {bloque.tipo === "enlace" && (
-                <label className="block text-sm">
-                  {(perfil || bienvenida) ? "Dirección HTTPS (opcional)" : "Dirección HTTPS"}
-                  <input className={`${inputClass} placeholder:text-[var(--text-secondary)] placeholder:opacity-70`}
-                    placeholder={bloque.icono === "whatsapp" ? "https://wa.me/5491123456789"
-                      : bloque.icono === "instagram" ? "https://instagram.com/tuperfil"
-                      : "https://ejemplo.com/tu-enlace"}
-                    value={bloque.url ?? ""} type="url" maxLength={2048}
-                    onChange={(evento) => actualizar(indice, { url: evento.target.value })} />
-                </label>
+                <CampoEnlace
+                  key={bloque.icono}
+                  icono={bloque.icono ?? ""}
+                  url={bloque.url ?? ""}
+                  codigo={codigoWhatsApp}
+                  opcional={perfil || bienvenida}
+                  clase={inputClass}
+                  cambiar={(url) => actualizar(indice, { url })}
+                />
               )}
               {(perfil || bienvenida) && bloque.tipo === "enlace" && (
                 <AparienciaEnlace bloque={bloque} solicitudGaleria={seleccion.galeria ? seleccion : undefined} cambiar={(cambio) => actualizar(indice, cambio)} aplicarATodos={aplicarIconos} cantidadEnlaces={datos.filter((item) => item.tipo === "enlace").length} />
@@ -587,6 +591,58 @@ export default function FormularioBienvenida({
   );
 }
 
+function CampoEnlace({ icono, url, codigo, opcional, clase, cambiar }: {
+  icono: string;
+  url: string;
+  codigo: string;
+  opcional: boolean;
+  clase: string;
+  cambiar: (url: string) => void;
+}) {
+  const [entrada, setEntrada] = useState<string | null>(null);
+  const whatsapp = icono === "whatsapp";
+  const red = prefijoRed(icono);
+  const inteligente = whatsapp || Boolean(red);
+  const valor = entrada ?? mostrarEnlace(url, icono, codigo);
+  const titulo = whatsapp ? "Número de WhatsApp" : red ? "Usuario o enlace" : "Dirección HTTPS";
+
+  return (
+    <label className="block text-sm">
+      {titulo}{opcional && " (opcional)"}
+      {whatsapp && codigo && !valor.startsWith("+") && (
+        <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+          Código de tu país +{codigo}
+        </span>
+      )}
+      <input
+        className={clase}
+        type={inteligente ? "text" : "url"}
+        inputMode={whatsapp ? "tel" : "url"}
+        autoCapitalize="none"
+        spellCheck={false}
+        maxLength={2048}
+        placeholder={whatsapp ? (codigo ? "Número con código de área" : "+ Código de país y número") : red ? "@tuusuario o pega tu enlace" : "https://ejemplo.com/tu-enlace"}
+        value={valor}
+        onChange={(evento) => {
+          const texto = evento.target.value;
+          if (inteligente) setEntrada(texto);
+          cambiar(inteligente ? completarEnlace(texto, icono, codigo, url) : texto);
+        }}
+        onPaste={(evento) => {
+          if (!inteligente) return;
+          const texto = evento.clipboardData.getData("text");
+          const destino = completarEnlace(texto, icono, codigo);
+          if (!enlaceHttps(destino)) return;
+          evento.preventDefault();
+          cambiar(destino);
+          setEntrada(null);
+        }}
+        onBlur={() => setEntrada(null)}
+      />
+    </label>
+  );
+}
+
 function AjustesTituloBienvenida({ valor = {}, cambiar, secundario = false, tamanoBase = 42 }: {
   secundario?: boolean;
   tamanoBase?: number;
@@ -594,10 +650,10 @@ function AjustesTituloBienvenida({ valor = {}, cambiar, secundario = false, tama
   cambiar: (valor: DisenoTituloBienvenida) => void;
 }) {
   return (
-    <fieldset className="space-y-3 border-t border-[var(--border-card)] pt-3 text-sm">
+    <fieldset className="min-w-0 space-y-3 border-t border-[var(--border-card)] pt-3 text-sm [&_select]:max-w-full">
       <legend className="font-semibold">{secundario ? "Tipografía del bloque" : "Apariencia del título"}</legend>
       <ColorEditor nombre={secundario ? "Color del bloque" : "Color del título"} valor={valor.color} inicial={secundario ? "#122923" : "#c3ee86"} cambiar={(color) => cambiar({ ...valor, color })} />
-      <label className="flex items-center justify-between gap-2">Tipografía
+      <label className="flex flex-wrap items-center justify-between gap-2">Tipografía
         <select value={valor.fuente ?? "inter"} onChange={(evento) => {
           const fuente = evento.target.value;
           cambiar({ ...valor, fuente: fuente === "serif" || fuente === "verdana" ? fuente : undefined });
@@ -625,7 +681,7 @@ function AjustesTituloBienvenida({ valor = {}, cambiar, secundario = false, tama
           <option value="cerrado">Cerrado</option><option value="normal">Normal</option><option value="amplio">Amplio</option>
         </select>
       </label>
-      <label className="flex items-center justify-between gap-2">Alineación
+      <label className="flex flex-wrap items-center justify-between gap-2">Alineación
         <select value={valor.alineacion ?? (secundario ? "" : "centro")} onChange={(evento) => cambiar({ ...valor, alineacion: (evento.target.value || undefined) as DisenoTituloBienvenida["alineacion"] })}>
           {secundario && <option value="">Según el diseño</option>}
           <option value="izquierda">Izquierda</option><option value="centro">Centro</option><option value="derecha">Derecha</option>

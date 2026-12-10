@@ -238,8 +238,8 @@ export default function EditorSitio({
     <div className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)]">
       {/* Barra superior fija */}
       <header className="z-20 shrink-0 border-b border-[var(--border-card)] bg-[var(--bg-secondary)]">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 px-2 py-1.5 sm:px-3 lg:flex lg:gap-5 lg:px-4 lg:py-2.5">
-          <div className="order-1 flex min-w-0 items-center gap-2 lg:w-44 lg:shrink lg:flex-none">
+        <div className="grid grid-cols-1 items-center gap-1.5 px-2 py-1.5 sm:px-3 lg:flex lg:gap-5 lg:px-4 lg:py-2.5">
+          <div className="order-1 flex min-w-0 items-center gap-2 lg:w-44 lg:flex-none">
             <Link
               href={volver}
               aria-label="Volver"
@@ -280,13 +280,14 @@ export default function EditorSitio({
               </h1>
               <p
                 role="status"
-                className="text-xs text-[var(--text-secondary)]"
+                className="truncate text-xs text-[var(--text-secondary)]"
+                title={textoEstado}
               >
                 {textoEstado}
               </p>
             </div>
           </div>
-          <div className="order-2 flex shrink-0 items-center justify-end gap-1.5 lg:order-3 lg:gap-3">
+          <div className="order-2 flex min-w-0 flex-wrap items-center justify-end gap-1.5 lg:order-3 lg:flex-nowrap lg:gap-3">
             <a href="/dashboard/qr" target="_blank" rel="noopener noreferrer"
               aria-label="Configurar enlace" title="Configurar enlace"
               className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
@@ -374,7 +375,7 @@ export default function EditorSitio({
             </button>
             )}
           </div>
-          <div className="order-3 col-span-2 flex min-w-0 items-center justify-center gap-2 lg:order-2 lg:ml-auto lg:shrink-0 lg:justify-end">
+          <div className="order-3 flex min-w-0 items-center justify-center gap-2 lg:order-2 lg:ml-auto lg:shrink-0 lg:justify-end">
           <button
             type="button"
             aria-controls="editor-panel-configuracion"
