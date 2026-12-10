@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, LayoutGrid, Monitor, Smartphone, Store, X } from "lucide-react";
+import { LayoutGrid, Monitor, Smartphone, Store, X } from "lucide-react";
 import EditorPreview from "@/components/dashboard/editor/EditorPreview";
 import { obtenerDemoPlantilla } from "@/lib/tienda-diseno/demo";
 import { PLANTILLAS } from "@/lib/tienda-diseno/plantillas";
@@ -96,13 +96,13 @@ export default function GaleriaAlta({
   }, [vista]);
 
   return (
-    <div className={estilos.galeria}>
+    <div className={`${estilos.galeria}${!soloPaginas && !plantillasDemo ? ` ${estilos.galeriaRegistro}` : ""}`}>
       <header className={estilos.encabezado}>
         {!soloPaginas && !plantillasDemo && <p className={estilos.paso}>Paso 1 de 3</p>}
         <h1>{plantillasDemo ? "Explora las plantillas" : "Elige tu plantilla"}</h1>
         <p>{soloPaginas
           ? "Prueba otro diseño con tu contenido y revísalo antes de publicar."
-          : "Ve cómo quedaría tu página antes de elegir un diseño."}</p>
+          : "Toca una tarjeta para ver la plantilla y elegirla."}</p>
       </header>
 
       {!soloPaginas && (
@@ -139,18 +139,16 @@ export default function GaleriaAlta({
                   <img src={seleccion === "clasica" ? "/plantillas/clasica-movil.webp" : "/plantillas/moderna-movil.webp"} alt="" loading="lazy" />
                 )}
               </div>
-              <div className={estilos.detalle}>
-                <span className={estilos.tipo}>{pagina ? "Gratis" : "De pago"}</span>
-                <h2>{opcion.nombre}</h2>
-                <button
-                  type="button"
-                  className={estilos.abrir}
-                  aria-label={`Vista previa de ${opcion.nombre}`}
-                  onClick={() => { setDispositivo("movil"); setVista(seleccion); }}
-                >
-                  Vista previa <ArrowUpRight size={17} aria-hidden="true" />
-                </button>
-              </div>
+              <button
+                type="button"
+                className={estilos.abrir}
+                aria-label={`Vista previa de ${opcion.nombre}, ${pagina ? "gratis" : "de pago"}`}
+                onClick={() => { setDispositivo("movil"); setVista(seleccion); }}
+              >
+                <span className={`${estilos.tipo} ${pagina ? estilos.gratis : estilos.dePago}`}>
+                  {pagina ? "Gratis" : "De pago"}
+                </span>
+              </button>
             </article>
           );
         })}

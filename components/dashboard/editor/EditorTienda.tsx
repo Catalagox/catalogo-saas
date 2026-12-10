@@ -23,6 +23,7 @@ import type {
   ElementoPortada,
 } from "@/lib/tienda-diseno/types";
 interface EditorTiendaProps {
+  dominioEnlace?: string | null;
   formatoEnlace?: string;
   datosIniciales: DatosRenderTienda;
   borradorUpdatedAt: string;
@@ -46,6 +47,7 @@ function firmaConfig(config: ConfigDiseno): string {
 export default function EditorTienda({
   datosIniciales,
   formatoEnlace,
+  dominioEnlace,
   borradorUpdatedAt,
   mostrarPasoAlta,
 }: EditorTiendaProps) {
@@ -254,7 +256,7 @@ export default function EditorTienda({
         tipo: "exito",
         texto: "Tu tienda ya está publicada.",
         sitioPublicado: datosIniciales.tienda.slug
-          ? { ruta: urlPublica(datosIniciales.tienda.slug, false, formatoEnlace), tipo: "tienda" }
+          ? { ruta: urlPublica(datosIniciales.tienda.slug, false, formatoEnlace, dominioEnlace), tipo: "tienda" }
           : undefined,
       });
     } catch (error) {

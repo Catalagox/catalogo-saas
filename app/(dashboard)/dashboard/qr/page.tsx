@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { esSlugSubdominio, rutasReservadas, urlPublica } from "@/lib/sitios/direccion-publica";
+import { esSlugSubdominio, normalizarDireccion, rutasReservadas, urlPublica } from "@/lib/sitios/direccion-publica";
 import { supabase } from "@/lib/supabaseClient";
 import QRCode from "react-qr-code";
 import { toPng } from "html-to-image";
@@ -16,17 +16,13 @@ import {
   QrCode,
 } from "lucide-react";
 
-function normalizarDireccion(valor: string) {
-  return valor.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
 export default function QRPage() {
   const [esPagina, setEsPagina] = useState(false);
   const [publicada, setPublicada] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
   const [slug, setSlug] = useState<string | null>(null);
   const [formato, setFormato] = useState<"ruta" | "subdominio">("ruta");
+  const [dominio, setDominio] = useState<string | null>(null);
   const [nuevoFormato, setNuevoFormato] = useState<"ruta" | "subdominio">("ruta");
   const [nuevoSlug, setNuevoSlug] = useState("");
   const [guardandoSlug, setGuardandoSlug] = useState(false);
@@ -49,7 +45,7 @@ export default function QRPage() {
 
     const { data, error } = await supabase
       .from("catalogos")
-      .select("slug, tipo_sitio, formato_enlace_publico")
+      .select("slug, tipo_sitio, formato_enlace_publico, dominio_enlace_publico")
       .eq("user_id", user.id)
       .single();
 
@@ -66,6 +62,7 @@ export default function QRPage() {
       setPublicada(Boolean(publicacion));
     }
     setEsPagina(pagina);
+    setDominio(data.dominio_enlace_publico);
     setSlug(data.slug);
     const formatoGuardado = data.formato_enlace_publico === "subdominio" ? "subdominio" : "ruta";
     setFormato(formatoGuardado);
@@ -137,7 +134,7 @@ export default function QRPage() {
             <span className="break-all">
               {opcion === "subdominio" && !esSlugSubdominio(direccionPrevia)
                 ? "Subdominio no disponible para esta dirección"
-                : urlPublica(direccionPrevia, esPagina, opcion).replace("https://", "")}
+                : urlPublica(direccionPrevia, esPagina, opcion, dominio).replace("https://", "")}
             </span>
           </label>
         ))}
@@ -204,7 +201,7 @@ export default function QRPage() {
   }
 
   // ✅ URL LIMPIA DEL CATÁLOGO
-  const urlMenu = urlPublica(slug, esPagina, formato);
+  const urlMenu = urlPublica(slug, esPagina, formato, dominio);
 
   const textoCompartir =
     esPagina ? "¡Hola! Te invito a visitar mi página:" : "¡Hola! Te invito a ver nuestro catálogo digital actualizado aquí:";

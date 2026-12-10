@@ -33,6 +33,7 @@ type ProductoRegistro = {
   stock: number | null;
   slug: string | null;
   formato_enlace_publico: string;
+  dominio_enlace_publico: string | null;
   categoria_id: string | null;
 };
 
@@ -62,6 +63,7 @@ export default async function EditorDisenoPage({
       nombre,
       slug,
       formato_enlace_publico,
+      dominio_enlace_publico,
       logo,
       pais_code,
       whatsapp,
@@ -269,6 +271,7 @@ export default async function EditorDisenoPage({
     <div className="h-full min-h-0 w-full overflow-hidden">
       <EditorTienda
         mostrarPasoAlta={alta === "1"}
+        dominioEnlace={catalogo.dominio_enlace_publico}
         formatoEnlace={catalogo.formato_enlace_publico}
         key={tienda.id}
         datosIniciales={datosIniciales}

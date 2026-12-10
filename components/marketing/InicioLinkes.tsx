@@ -21,7 +21,7 @@ export default function InicioLinkes() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <a href="/" className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
           <span className="rounded-full bg-[#a9ef91] p-2"><Link2 size={23} aria-hidden="true" /></span>
-          Linkes
+          Linkes.bio
         </a>
         <a className="text-sm font-semibold underline-offset-4 hover:underline" href={`${catalagox}/auth`}>Iniciar sesión</a>
       </header>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import InicioLinkes, { metadataLinkes } from "@/components/marketing/InicioLinkes";
-import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import Hero from "@/components/marketing/Hero";
 import RedirectIfLoggedIn from "@/components/marketing/auth/RedirectIfLoggedIn";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
@@ -24,7 +24,7 @@ const metadataCatalagox: Metadata = {
 
 async function esLinkes() {
   const host = (await headers()).get("host");
-  return host?.toLowerCase().split(":")[0] === DOMINIO_LINKES;
+  return esHostLinkes(host);
 }
 
 export async function generateMetadata() {

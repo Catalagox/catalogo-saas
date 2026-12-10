@@ -1,15 +1,33 @@
 export const DOMINIO_LINKES = "linkes.bio";
 export const DOMINIO_CATALAGOX = "catalagox.com";
 
+export function esHostLinkes(host: string | null | undefined) {
+  const nombre = host?.toLowerCase().split(":")[0];
+
+  return (
+    nombre === DOMINIO_LINKES ||
+    (process.env.NODE_ENV === "development" && nombre === "linkes.localhost")
+  );
+}
+
+export function normalizarDireccion(valor: string) {
+  return valor.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 export const inicioRegistro = (categoria: "paginas" | "tiendas") =>
   `/auth?modo=registro&redirect=${encodeURIComponent(`/dashboard?plantillas=${categoria}`)}`;
 
-export function dominioPublico(esPagina: boolean) {
+export const DOMINIOS_PUBLICOS = [DOMINIO_LINKES, DOMINIO_CATALAGOX] as const;
+export type DominioPublico = (typeof DOMINIOS_PUBLICOS)[number];
+
+export function dominioPublico(esPagina: boolean, preferido?: string | null) {
+  if (preferido === DOMINIO_LINKES || preferido === DOMINIO_CATALAGOX) return preferido;
   return esPagina ? DOMINIO_LINKES : DOMINIO_CATALAGOX;
 }
 
-export function urlPublica(slug: string, esPagina: boolean, formato?: string | null) {
-  const dominio = dominioPublico(esPagina);
+export function urlPublica(slug: string, esPagina: boolean, formato?: string | null, preferido?: string | null) {
+  const dominio = dominioPublico(esPagina, preferido);
   return formato === "subdominio" && esSlugSubdominio(slug)
     ? `https://${slug}.${dominio}`
     : `https://${dominio}/${encodeURIComponent(slug)}`;

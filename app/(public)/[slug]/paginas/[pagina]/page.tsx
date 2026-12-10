@@ -1,3 +1,4 @@
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import { cache } from "react";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
@@ -32,9 +33,10 @@ function limpiarHost(valor: string | null): string {
     .split(":")[0]
     .replace(/\.$/, "");
 }
-function esDominioDeCatalagox(host: string): boolean {
+function usaRutaConSlug(host: string): boolean {
   return (
     !host ||
+    esHostLinkes(host) ||
     host === "catalagox.com" ||
     host === "www.catalagox.com" ||
     host === "localhost" ||
@@ -49,10 +51,10 @@ async function obtenerHostActual(): Promise<string> {
   );
 }
 function obtenerUrlTienda(host: string, slug: string): string {
-  if (!esDominioDeCatalagox(host)) {
+  if (!usaRutaConSlug(host)) {
     return `https://${host}`;
   }
-  return `https://catalagox.com/${slug}`;
+  return `https://${esHostLinkes(host) ? "linkes.bio" : "catalagox.com"}/${slug}`;
 }
 const getCatalogo = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -244,7 +246,7 @@ export default async function PaginaPublicaPage({ params }: PageProps) {
     logo: catalogoDB.logoUrl,
   };
   const slugTienda = catalogo.slug || slug;
-  const rutaBase = esDominioDeCatalagox(host) ? `/${slugTienda}` : "";
+  const rutaBase = usaRutaConSlug(host) ? `/${slugTienda}` : "";
 
   return (
     <div className="relative min-h-screen w-full" style={{ backgroundColor: diseno.config.color_fondo }}>

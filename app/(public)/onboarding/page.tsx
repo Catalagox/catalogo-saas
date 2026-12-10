@@ -50,11 +50,9 @@ export default async function OnboardingPage({
     : "";
 
   return (
-    <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-white via-gray-50 to-gray-200 px-4 py-10">
-      <OnboardingForm
-        initialCountryCode={initialCountryCode}
-        nextPath={nextPath}
-      />
-    </section>
+    <OnboardingForm
+      initialCountryCode={initialCountryCode}
+      nextPath={nextPath}
+    />
   );
 }

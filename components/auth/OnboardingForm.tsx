@@ -1,50 +1,60 @@
 "use client";
 
-import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { FaGlobeAmericas, FaStore } from "react-icons/fa";
-import GaleriaAlta, { type PlantillaAlta } from "./GaleriaAlta";
-import { obtenerPlantilla } from "@/lib/tienda-diseno/plantillas";
 import SelectorPaises from "@/components/ui/SelectorPaises";
+import { rutaInterna } from "@/lib/auth/ruta-interna";
+import {
+  DOMINIO_CATALAGOX,
+  DOMINIO_LINKES,
+  esSlugSubdominio,
+  normalizarDireccion,
+  urlPublica,
+} from "@/lib/sitios/direccion-publica";
 import { supabase } from "@/lib/supabaseClient";
+import { obtenerPlantilla } from "@/lib/tienda-diseno/plantillas";
+import GaleriaAlta, { type PlantillaAlta } from "./GaleriaAlta";
 
 interface OnboardingFormProps {
   initialCountryCode: string;
   nextPath: string;
 }
 
+const OPCIONES_DIRECCION = [
+  { dominio: DOMINIO_LINKES, formato: "subdominio" },
+  { dominio: DOMINIO_LINKES, formato: "ruta" },
+  { dominio: DOMINIO_CATALAGOX, formato: "ruta" },
+  { dominio: DOMINIO_CATALAGOX, formato: "subdominio" },
+] as const;
 
-function translateOnboardingError(message: string) {
-  const normalizedMessage = message.toLowerCase();
+type OpcionDireccion = (typeof OPCIONES_DIRECCION)[number];
 
-  if (normalizedMessage.includes("duplicate key")) {
-    return "Ya existe un sitio asociado con esta cuenta.";
+function traducirError(error: unknown) {
+  const mensaje =
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+      ? error.message
+      : "";
+
+  const normalizado = mensaje.toLowerCase();
+
+  if (normalizado.includes("duplicate key")) {
+    return "Ese nombre de usuario ya está en uso. Prueba otro.";
   }
 
-  if (normalizedMessage.includes("al menos 3 caracteres")) {
-    return "El nombre debe tener al menos 3 caracteres.";
-  }
-
-  if (normalizedMessage.includes("superar 80 caracteres")) {
-    return "El nombre no puede superar 80 caracteres.";
-  }
-
-  if (normalizedMessage.includes("país seleccionado")) {
+  if (normalizado.includes("país seleccionado")) {
     return "Selecciona un país válido.";
   }
 
-  if (
-    normalizedMessage.includes("jwt") ||
-    normalizedMessage.includes("iniciar sesión")
-  ) {
+  if (normalizado.includes("jwt") || normalizado.includes("iniciar sesión")) {
     return "Tu sesión expiró. Inicia sesión nuevamente.";
   }
 
-  return message || "No pudimos crear tu sitio.";
+  return mensaje || "No pudimos crear tu sitio.";
 }
-
-
 
 export default function OnboardingForm({
   initialCountryCode,
@@ -54,39 +64,51 @@ export default function OnboardingForm({
   const submittingRef = useRef(false);
 
   const [plantilla, setPlantilla] = useState<PlantillaAlta | null>(null);
-  const esPagina = plantilla === "bienvenida" || (plantilla !== null && typeof plantilla === "object");
-  const [storeName, setStoreName] = useState("");
+  const [nombreUsuario, setNombreUsuario] = useState("");
+  const [opcionDireccion, setOpcionDireccion] = useState<OpcionDireccion>(
+    OPCIONES_DIRECCION[0],
+  );
   const [countryCode, setCountryCode] = useState(initialCountryCode);
-
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const esPagina =
+    plantilla === "bienvenida" ||
+    (plantilla !== null && typeof plantilla === "object");
+
+  const direccion = normalizarDireccion(nombreUsuario);
+  const direccionValida = direccion.length >= 3 && esSlugSubdominio(direccion);
+  const direccionPrevia = direccionValida ? direccion : "tu-nombre";
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (submittingRef.current || !plantilla) return;
 
-    const normalizedName = storeName.trim();
-    const normalizedCountry = countryCode.trim().toUpperCase();
+    const nombre = nombreUsuario.trim();
+    const pais = countryCode.trim().toUpperCase();
+
+    if (nombre.length < 3 || nombre.length > 63) {
+      setErrorMsg("Ingresa un nombre de usuario de 3 a 63 caracteres.");
+      return;
+    }
+
+    if (!direccionValida) {
+      setErrorMsg("Elige un nombre que genere una dirección web válida.");
+      return;
+    }
+
+    if (!pais) {
+      setErrorMsg("Selecciona tu país.");
+      return;
+    }
+
     const destinoAnterior = rutaInterna(nextPath);
-    const destination = esPagina
-      ? plantilla === "bienvenida" ? "/dashboard/editor?alta=1&plantilla=bienvenida" : "/dashboard/editor?alta=1"
+    const destino = esPagina
+      ? plantilla === "bienvenida"
+        ? "/dashboard/editor?alta=1&plantilla=bienvenida"
+        : "/dashboard/editor?alta=1"
       : "/suscripcion";
-
-    if (normalizedName.length < 3) {
-      setErrorMsg("El nombre debe tener al menos 3 caracteres.");
-      return;
-    }
-
-    if (normalizedName.length > 80) {
-      setErrorMsg("El nombre no puede superar 80 caracteres.");
-      return;
-    }
-
-    if (!normalizedCountry) {
-      setErrorMsg("Selecciona el país de tu negocio.");
-      return;
-    }
 
     submittingRef.current = true;
     setLoading(true);
@@ -100,185 +122,245 @@ export default function OnboardingForm({
 
       if (userError || !user) {
         const onboardingPath = `/onboarding?next=${encodeURIComponent(destinoAnterior)}`;
-
         router.replace(`/auth?redirect=${encodeURIComponent(onboardingPath)}`);
         return;
       }
 
-      // Si la tienda ya existe, entramos sin enviar otra conversión.
-      const { data: existingStore, error: existingStoreError } = await supabase
+      const { data: sitioExistente, error: errorSitioExistente } = await supabase
         .from("catalogos")
         .select("id, pago_inicial_pendiente")
         .eq("user_id", user.id)
         .maybeSingle();
 
-      if (existingStoreError) throw existingStoreError;
+      if (errorSitioExistente) throw errorSitioExistente;
 
-      if (existingStore) {
-        router.replace(existingStore.pago_inicial_pendiente ? "/suscripcion" : destinoAnterior);
+      if (sitioExistente) {
+        router.replace(
+          sitioExistente.pago_inicial_pendiente ? "/suscripcion" : destinoAnterior,
+        );
         router.refresh();
         return;
       }
 
-      const datosSitio = {
-        p_nombre: normalizedName,
-        p_pais_code: normalizedCountry,
-      };
+      const temaTienda =
+        typeof plantilla === "string" && plantilla !== "bienvenida"
+          ? obtenerPlantilla(plantilla)
+          : null;
 
-      const temaTienda = typeof plantilla === "string" && plantilla !== "bienvenida"
-        ? obtenerPlantilla(plantilla)
-        : null;
-      const { error: onboardingError } =
-        typeof plantilla === "object"
-          ? await supabase.rpc("crear_pagina_con_plantilla", { ...datosSitio, p_plantilla: plantilla.id })
-          : !temaTienda
-            ? await supabase.rpc("crear_pagina_en_catalogos", datosSitio)
-            : await supabase.rpc("crear_tienda_con_plantilla", {
-              ...datosSitio,
-              p_plantilla: plantilla,
-              p_config: temaTienda.configInicial,
-              p_version_config: temaTienda.version_config,
-            });
+      const { error: errorAlta } = await supabase.rpc("crear_sitio_con_dominio", {
+        p_nombre: nombre,
+        p_pais_code: pais,
+        p_slug: direccion,
+        p_formato: opcionDireccion.formato,
+        p_dominio: opcionDireccion.dominio,
+        p_tipo: esPagina ? "pagina_web" : "tienda",
+        p_plantilla: typeof plantilla === "object" ? plantilla.id : plantilla,
+        p_config: temaTienda?.configInicial ?? null,
+        p_version_config: temaTienda?.version_config ?? null,
+      });
 
-      if (onboardingError) throw onboardingError;
+      if (errorAlta) throw errorAlta;
 
-      // Confirmamos que la tienda quedó guardada.
-      const { data: createdStore, error: createdStoreError } = await supabase
+      const { data: sitioCreado, error: errorSitioCreado } = await supabase
         .from("catalogos")
         .select("id")
         .eq("user_id", user.id)
         .single();
 
-      if (createdStoreError) throw createdStoreError;
+      if (errorSitioCreado) throw errorSitioCreado;
 
-      if (!createdStore) {
+      if (!sitioCreado) {
         throw new Error("No pudimos confirmar la creación de tu sitio.");
       }
 
-      router.replace(destination);
+      router.replace(destino);
       router.refresh();
     } catch (error: unknown) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : typeof error === "object" &&
-              error !== null &&
-              "message" in error &&
-              typeof error.message === "string"
-            ? error.message
-            : "No pudimos crear tu sitio.";
-
-      setErrorMsg(translateOnboardingError(message));
+      setErrorMsg(traducirError(error));
       submittingRef.current = false;
       setLoading(false);
     }
-  };
+  }
 
   if (!plantilla) {
-    const preferencia = new URL(nextPath, "https://catalagox.com").searchParams.get("plantillas");
-    const categoriaInicial = preferencia === "paginas" || preferencia === "tiendas" ? preferencia : "todas";
-    return <GaleriaAlta categoriaInicial={categoriaInicial} onElegir={setPlantilla} />;
+    const preferencia = new URL(
+      rutaInterna(nextPath),
+      `https://${DOMINIO_CATALAGOX}`,
+    ).searchParams.get("plantillas");
+
+    const categoriaInicial =
+      preferencia === "paginas" || preferencia === "tiendas"
+        ? preferencia
+        : "todas";
+
+    return (
+      <GaleriaAlta
+        categoriaInicial={categoriaInicial}
+        onElegir={setPlantilla}
+      />
+    );
   }
 
   return (
-    <div className="w-full max-w-lg rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8 md:p-10">
-      <button
-        type="button"
-        disabled={loading}
-        onClick={() => {
-          setErrorMsg("");
-          setPlantilla(null);
-        }}
-        className="mb-4 text-sm font-semibold text-green-700 hover:underline disabled:opacity-50"
-      >
-        ← Volver a las plantillas
-      </button>
-      <div className="mb-8 text-center">
-        <p className="mb-3 text-sm font-semibold text-green-700">Paso 2 de 3</p>
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100 text-green-700">
-          {esPagina ? <FaGlobeAmericas size={24} /> : <FaStore size={24} />}
-        </div>
-
-        <h1 className="text-3xl font-extrabold text-gray-900">
-          Crea tu sitio
-        </h1>
-
-        <p className="mt-3 text-gray-500">
-          {esPagina ? "Completa los datos de tu página." : "Completa los datos de tu tienda y elige un plan para activarla."}
-        </p>
-      </div>
-
-      {errorMsg && (
-        <div
-          role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600"
-        >
-          {errorMsg}
-        </div>
-      )}
-
-      <form className="space-y-5" onSubmit={handleSubmit}>
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-gray-700">
-            Nombre de tu página
-          </span>
-
-          <div className="flex items-center rounded-xl border border-gray-300 bg-white px-4 py-3 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500">
-            <FaStore className="mr-3 shrink-0 text-gray-400" />
-
-            <input
-              type="text"
-              name="storeName"
-              value={storeName}
-              onChange={(event) => setStoreName(event.target.value)}
-              placeholder={esPagina ? "Ej: Mi negocio" : "Ej: Tienda Yelimar"}
-              minLength={3}
-              maxLength={80}
-              autoComplete="organization"
-              disabled={loading}
-              className="w-full bg-transparent text-gray-900 outline-none placeholder:text-gray-400"
-              required
-            />
-          </div>
-
-          <p className="mt-2 text-xs text-gray-500">
-            Podrás cambiar este nombre más adelante.
-          </p>
-        </label>
-
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-gray-700">
-            País de tu negocio
-          </span>
-
-          <div className="flex items-center rounded-xl border border-gray-300 bg-white px-4 py-1 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500">
-            <FaGlobeAmericas className="mr-3 shrink-0 text-gray-400" />
-
-            <SelectorPaises
-              value={countryCode}
-              onChange={setCountryCode}
-              disabled={loading}
-              required
-              showPlaceholder
-              className="w-full cursor-pointer bg-transparent py-3 text-gray-900 outline-none disabled:cursor-not-allowed"
-            />
-          </div>
-
-          {!esPagina && (
-            <p className="mt-2 text-xs text-gray-500">
-              Usaremos el país para configurar la moneda de tu tienda.
-            </p>
-          )}
-        </label>
-
+    <section className="flex min-h-dvh items-center justify-center bg-gradient-to-b from-white via-gray-50 to-gray-200 px-4 py-10">
+      <div className="w-full max-w-lg rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8 md:p-10">
         <button
-          type="submit"
+          type="button"
           disabled={loading}
-          className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() => {
+            setErrorMsg("");
+            setPlantilla(null);
+          }}
+          className="mb-4 text-sm font-semibold text-green-700 hover:underline disabled:opacity-50"
         >
-          {loading ? "Creando tu sitio..." : esPagina ? "Crear mi página" : "Continuar al pago"}
+          ← Volver a las plantillas
         </button>
-      </form>
-    </div>
+
+        <header className="mb-8 text-center">
+          <p className="mb-3 text-sm font-semibold text-green-700">
+            Paso 2 de 3
+          </p>
+
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100 text-green-700"
+          >
+            {esPagina ? <FaGlobeAmericas size={24} /> : <FaStore size={24} />}
+          </div>
+
+          <h1 className="text-3xl font-extrabold text-gray-900">
+            Crea tu sitio
+          </h1>
+
+          <p className="mt-3 text-gray-500">
+            {esPagina
+              ? "Completa los datos de tu página."
+              : "Completa los datos de tu tienda y elige un plan para activarla."}
+          </p>
+        </header>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          >
+            {errorMsg}
+          </div>
+        )}
+
+        <form className="space-y-5" onSubmit={handleSubmit} aria-busy={loading}>
+          <label htmlFor="nombre-usuario" className="block">
+            <span className="mb-2 block text-sm font-semibold text-gray-700">
+              Ingresa tu nombre de usuario
+            </span>
+
+            <div className="flex items-center rounded-xl border border-gray-300 bg-white px-4 py-3 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500">
+              <FaStore aria-hidden="true" className="mr-3 shrink-0 text-gray-400" />
+
+              <input
+                id="nombre-usuario"
+                type="text"
+                name="nombreUsuario"
+                value={nombreUsuario}
+                onChange={(event) => setNombreUsuario(event.target.value)}
+                placeholder="Ej. Ana Fotografía"
+                minLength={3}
+                maxLength={63}
+                autoComplete="off"
+                aria-describedby="ayuda-nombre-usuario"
+                disabled={loading}
+                className="w-full bg-transparent text-gray-900 outline-none placeholder:text-gray-400"
+                required
+              />
+            </div>
+
+            <span id="ayuda-nombre-usuario" className="mt-2 block text-xs text-gray-500">
+              Usaremos este nombre para completar tu dirección web.
+            </span>
+          </label>
+
+          <fieldset className="space-y-2" disabled={loading}>
+            <legend className="mb-2 text-sm font-semibold text-gray-700">
+              Elige tu dirección web
+            </legend>
+
+            {OPCIONES_DIRECCION.map((opcion) => {
+              const seleccionada =
+                opcion.dominio === opcionDireccion.dominio &&
+                opcion.formato === opcionDireccion.formato;
+
+              return (
+                <label
+                  key={`${opcion.dominio}-${opcion.formato}`}
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
+                    seleccionada
+                      ? "border-green-600 bg-green-50"
+                      : "border-gray-300 hover:border-green-500"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="direccionPublica"
+                    value={`${opcion.dominio}-${opcion.formato}`}
+                    checked={seleccionada}
+                    onChange={() => setOpcionDireccion(opcion)}
+                    className="shrink-0 accent-green-600"
+                  />
+
+                  <span className="min-w-0 break-all text-sm font-medium text-gray-900">
+                    {urlPublica(
+                      direccionPrevia,
+                      esPagina,
+                      opcion.formato,
+                      opcion.dominio,
+                    )}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-gray-700">
+              Tu país
+            </span>
+
+            <div className="flex items-center rounded-xl border border-gray-300 bg-white px-4 py-1 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500">
+              <FaGlobeAmericas
+                aria-hidden="true"
+                className="mr-3 shrink-0 text-gray-400"
+              />
+
+              <SelectorPaises
+                value={countryCode}
+                onChange={setCountryCode}
+                disabled={loading}
+                required
+                showPlaceholder
+                className="w-full cursor-pointer bg-transparent py-3 text-gray-900 outline-none disabled:cursor-not-allowed"
+              />
+            </div>
+
+            {!esPagina && (
+              <span className="mt-2 block text-xs text-gray-500">
+                Usaremos el país para configurar la moneda de tu tienda.
+              </span>
+            )}
+          </label>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading
+              ? "Creando tu sitio..."
+              : esPagina
+                ? "Crear mi página"
+                : "Continuar al pago"}
+          </button>
+        </form>
+      </div>
+    </section>
   );
 }

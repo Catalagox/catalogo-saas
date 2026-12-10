@@ -2,8 +2,7 @@ import BloquesPagina from "@/components/public/BloquesPagina";
 import { cargarBloques, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, obtenerFotoPerfil } from "@/lib/sitios/bloques";
 import { imagenPortadaBienvenida } from "@/lib/sitios/bienvenida";
 import { cache } from "react";
-import { notFound } from "next/navigation";
-import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 
@@ -50,9 +49,10 @@ function limpiarHost(valor: string | null): string {
     .replace(/\.$/, "");
 }
 
-function esDominioDeCatalagox(host: string): boolean {
+function usaRutaConSlug(host: string): boolean {
   return (
     !host ||
+    esHostLinkes(host) ||
     host === "catalagox.com" ||
     host === "www.catalagox.com" ||
     host === "localhost" ||
@@ -70,13 +70,12 @@ async function obtenerHostActual(): Promise<string> {
 }
 
 function obtenerUrlTienda(host: string, slug: string): string {
-  if (host === DOMINIO_LINKES) return `https://${host}/${encodeURIComponent(slug)}`;
 
-  if (!esDominioDeCatalagox(host)) {
+  if (!usaRutaConSlug(host)) {
     return `https://${host}`;
   }
 
-  return `https://catalagox.com/${slug}`;
+  return `https://${esHostLinkes(host) ? "linkes.bio" : "catalagox.com"}/${slug}`;
 }
 
 const getCatalogo = cache(async (slug: string) => {
@@ -275,7 +274,6 @@ export async function generateMetadata({
     };
   }
 
-  if (host === DOMINIO_LINKES || host.endsWith(`.${DOMINIO_LINKES}`)) return { robots: { index: false, follow: false } };
   const catalogo = await getCatalogo(slug);
 
   if (!catalogo) {
@@ -367,7 +365,6 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
     );
   }
 
-  if (host === DOMINIO_LINKES || host.endsWith(`.${DOMINIO_LINKES}`)) notFound();
   const catalogoDB = await getCatalogo(slug);
 
   if (!catalogoDB) {
@@ -425,7 +422,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
   const urlTienda = obtenerUrlTienda(host, slugTienda);
 
   // En dominios propios, las rutas parten desde la raíz.
-  const rutaBase = esDominioDeCatalagox(host) ? `/${slugTienda}` : "";
+  const rutaBase = usaRutaConSlug(host) ? `/${slugTienda}` : "";
 
   const schemaOrgJSONLD = {
     "@context": "https://schema.org",

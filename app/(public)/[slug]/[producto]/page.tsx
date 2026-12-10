@@ -1,3 +1,4 @@
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import { cache } from "react";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
@@ -40,9 +41,10 @@ function limpiarHost(valor: string | null): string {
     .replace(/\.$/, "");
 }
 
-function esDominioDeCatalagox(host: string): boolean {
+function usaRutaConSlug(host: string): boolean {
   return (
     !host ||
+    esHostLinkes(host) ||
     host === "catalagox.com" ||
     host === "www.catalagox.com" ||
     host === "localhost" ||
@@ -64,11 +66,11 @@ function obtenerUrlProducto(
   slugTienda: string,
   slugProducto: string,
 ): string {
-  if (!esDominioDeCatalagox(host)) {
+  if (!usaRutaConSlug(host)) {
     return `https://${host}/${slugProducto}`;
   }
 
-  return `https://catalagox.com/${slugTienda}/${slugProducto}`;
+  return `https://${esHostLinkes(host) ? "linkes.bio" : "catalagox.com"}/${slugTienda}/${slugProducto}`;
 }
 
 function obtenerLogoUrl(logoPath?: string | null): string | null {
@@ -302,7 +304,7 @@ export default async function ProductoPage({ params }: PageProps) {
     logo: obtenerLogoUrl(catalogoDB.logo),
   };
 
-  const rutaBase = esDominioDeCatalagox(host)
+  const rutaBase = usaRutaConSlug(host)
     ? `/${catalogo.slug || slug}`
     : "";
 

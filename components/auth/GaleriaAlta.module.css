@@ -30,6 +30,20 @@
   }
 }
 
+.galeriaRegistro {
+  --fondo: #111614;
+  --superficie: #202925;
+  --texto: #f2f7f4;
+  --secundario: #b0c2b9;
+  --borde: #394b42;
+  --acento: #9ae5c0;
+  --seleccion: #263f33;
+  --boton: #9ae5c0;
+  --texto-boton: #11291e;
+  color-scheme: dark;
+  min-height: 100dvh;
+}
+
 .encabezado h1 {
   font-size: clamp(1.8rem, 4vw, 3.25rem);
   font-weight: 800;
@@ -94,23 +108,26 @@
 .tarjeta {
   position: relative;
   min-width: 0;
-  padding: .5rem;
-  border-radius: 1rem;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 5 / 8;
   border: 1px solid var(--borde);
+  border-radius: 8px;
   background: var(--superficie);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .tarjeta:hover,
 .tarjeta:focus-within {
   border-color: var(--acento);
+  box-shadow: 0 0 0 2px var(--acento);
 }
 
 .miniatura {
+  position: absolute;
+  inset: 0;
   container-type: inline-size;
-  aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 1px solid var(--borde);
-  border-radius: .7rem;
   background: #fff;
   color: #15211b;
   color-scheme: light;
@@ -123,48 +140,57 @@
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  transition: transform 220ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tarjeta:hover .miniatura > img {
+    transform: scale(1.025);
+  }
 }
 
 .paginaMiniatura {
   width: 390px;
+  min-height: 624px;
   zoom: calc(tan(atan2(100cqw, 390px)));
 }
 
-.detalle {
-  padding: .65rem .4rem .2rem;
+.abrir {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: clamp(.4rem, 1vw, .75rem);
+  border-radius: inherit;
+  cursor: pointer;
 }
 
-.detalle h2 {
-  margin: .35rem 0 0;
-  font-size: clamp(.95rem, 2vw, 1.15rem);
-  font-weight: 750;
-  line-height: 1.3;
+.galeria .abrir:focus-visible {
+  outline-offset: -4px;
 }
 
 .tipo {
-  color: var(--acento);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: .3rem .65rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
   font-size: .75rem;
-  font-weight: 700;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.abrir {
-  display: flex;
-  min-height: 44px;
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-  gap: .25rem;
-  color: var(--secundario);
-  text-align: left;
-  font-size: .8rem;
-  font-weight: 650;
+.gratis {
+  background: #bcf3d2;
+  color: #103a26;
+  border-color: #d6fae4;
 }
 
-.abrir::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 1rem;
+.dePago {
+  background: #192420;
+  color: #fff;
+  border-color: #617268;
 }
 
 .dialogo {

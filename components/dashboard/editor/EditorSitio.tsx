@@ -116,6 +116,11 @@ export type AvisoEditor = {
   sitioPublicado?: SitioPublicado;
 };
 
+function enlaceParaCopiar(ruta: string): string {
+  const url = new URL(ruta, window.location.origin);
+  return url.pathname === "/" && !url.search && !url.hash ? url.origin : url.href;
+}
+
 function AccionesPublicacion({ ruta, tipo }: SitioPublicado) {
   const [mensaje, setMensaje] = useState("");
   const claseSecundaria =
@@ -123,7 +128,7 @@ function AccionesPublicacion({ ruta, tipo }: SitioPublicado) {
 
   async function copiarEnlace() {
     try {
-      await navigator.clipboard.writeText(new URL(ruta, window.location.origin).href);
+      await navigator.clipboard.writeText(enlaceParaCopiar(ruta));
       setMensaje("Enlace copiado.");
     } catch {
       setMensaje("Abre el sitio y copia la dirección desde el navegador.");
@@ -203,7 +208,7 @@ export default function EditorSitio({
   async function copiarEnlacePagina() {
     if (!rutaPaginaPublicada) return;
     try {
-      await navigator.clipboard.writeText(new URL(rutaPaginaPublicada, window.location.origin).href);
+      await navigator.clipboard.writeText(enlaceParaCopiar(rutaPaginaPublicada));
       setAvisoEnlace({ texto: "Enlace copiado.", error: false });
     } catch {
       setAvisoEnlace({ texto: "Abre tu página y copia la dirección desde el navegador.", error: true });

@@ -20,7 +20,7 @@ export default async function EditorPagina({
 
   const { data: sitio, error: errorSitio } = await supabase
     .from("catalogos")
-    .select("id, nombre, slug, formato_enlace_publico")
+    .select("id, nombre, slug, formato_enlace_publico, dominio_enlace_publico")
     .eq("user_id", user.id)
     .eq("tipo_sitio", "pagina_web")
     .maybeSingle();
@@ -100,7 +100,7 @@ export default async function EditorPagina({
       sitioId={sitio.id}
       plusActivo={Boolean(plan?.vence_el && Date.parse(plan.vence_el) > Date.now())}
       nombre={sitio.nombre}
-      rutaPublicada={publicacion && sitio.slug ? urlPublica(sitio.slug, true, sitio.formato_enlace_publico) : undefined}
+      rutaPublicada={publicacion && sitio.slug ? urlPublica(sitio.slug, true, sitio.formato_enlace_publico, sitio.dominio_enlace_publico) : undefined}
       fotoCuenta={typeof fotoGoogle === "string" ? enlaceHttps(fotoGoogle) : null}
       mostrarPasoAlta={alta === "1"}
       tieneBorrador={borrador !== null}

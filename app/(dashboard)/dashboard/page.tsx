@@ -27,6 +27,7 @@ type Catalogo = {
   created_at: string;
   plan_vence_el: string | null;
   formato_enlace_publico: string;
+  dominio_enlace_publico: string | null;
   tipo_sitio: "tienda" | "pagina_web";
 };
 export default function DashboardPage() {
@@ -54,7 +55,7 @@ export default function DashboardPage() {
       }
       const { data: catalogoData, error: catalogoError } = await supabase
         .from("catalogos")
-        .select("id, nombre, slug, created_at, plan_vence_el, tipo_sitio, formato_enlace_publico")
+        .select("id, nombre, slug, created_at, plan_vence_el, tipo_sitio, formato_enlace_publico, dominio_enlace_publico")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -248,14 +249,14 @@ export default function DashboardPage() {
             </h2>
             <p className="mt-2 font-semibold">{catalogo.nombre}</p>
             {paginaPublicada && catalogo.slug && (
-              <a href={urlPublica(catalogo.slug, true, catalogo.formato_enlace_publico)} target="_blank" rel="noopener noreferrer"
+              <a href={urlPublica(catalogo.slug, true, catalogo.formato_enlace_publico, catalogo.dominio_enlace_publico)} target="_blank" rel="noopener noreferrer"
                 className="mt-3 inline-flex rounded-xl border border-[var(--border-card)] px-4 py-2 text-sm font-semibold hover:bg-[var(--bg-card-hover)]">
                 Ver página
               </a>
             )}
             {catalogo.slug && (
               <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
-                {urlPublica(catalogo.slug, true, catalogo.formato_enlace_publico).replace("https://", "")}
+                {urlPublica(catalogo.slug, true, catalogo.formato_enlace_publico, catalogo.dominio_enlace_publico).replace("https://", "")}
               </p>
             )}
           </section>

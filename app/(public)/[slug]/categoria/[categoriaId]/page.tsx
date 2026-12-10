@@ -1,3 +1,4 @@
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -31,9 +32,10 @@ function limpiarHost(valor: string | null): string {
     .replace(/\.$/, "");
 }
 
-function esDominioDeCatalagox(host: string): boolean {
+function usaRutaConSlug(host: string): boolean {
   return (
     !host ||
+    esHostLinkes(host) ||
     host === "catalagox.com" ||
     host === "www.catalagox.com" ||
     host === "localhost" ||
@@ -269,7 +271,7 @@ export default async function CategoriaPage({ params }: PageProps) {
 
   const slugTienda = catalogo.slug || slug;
 
-  const rutaBase = esDominioDeCatalagox(host) ? `/${slugTienda}` : "";
+  const rutaBase = usaRutaConSlug(host) ? `/${slugTienda}` : "";
 
   const propsProductos = {
     categorias: categoriasVisibles,

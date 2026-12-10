@@ -3,14 +3,14 @@ import Header from "@/components/marketing/layout/Header";
 import Footer from "@/components/marketing/layout/Footer";
 import Script from "next/script";
 import { headers } from "next/headers";
-import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 
 export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  if ((await headers()).get("host")?.toLowerCase().split(":")[0] === DOMINIO_LINKES) {
+  if (esHostLinkes((await headers()).get("host"))) {
     return children;
   }
 
