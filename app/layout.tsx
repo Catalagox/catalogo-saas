@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import Script from "next/script";
+import { headers } from "next/headers";
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
+import { metadataLinkes } from "@/components/marketing/InicioLinkes";
 import FaviconNavideno from "@/components/navidad/FaviconNavideno";
 
 const inter = localFont({
@@ -11,7 +14,7 @@ const inter = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+const metadataCatalagox: Metadata = {
   metadataBase: new URL("https://catalagox.com"),
 
   title: {
@@ -78,7 +81,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export async function generateMetadata(): Promise<Metadata> {
+  return esHostLinkes((await headers()).get("host")) ? metadataLinkes : metadataCatalagox;
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const linkes = esHostLinkes((await headers()).get("host"));
   return (
     <html lang="es">
       <head>
@@ -157,7 +165,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
 
       <body className={inter.className}>
-        <FaviconNavideno />
+        {!linkes && <FaviconNavideno />}
         {children}
       </body>
     </html>
