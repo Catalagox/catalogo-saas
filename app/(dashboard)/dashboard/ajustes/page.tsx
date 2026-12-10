@@ -1,8 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import Link from "next/link";
+import SelectorPaises from "@/components/ui/SelectorPaises";
+import { isCountryCode } from "@/lib/countries";
 import SelectorTema from "@/components/dashboard/principal/SelectorTema";
 import { ArrowRight, Globe2, Settings } from "lucide-react";
 // Importación de subcomponentes visuales
@@ -11,6 +14,10 @@ import FormContacto from "@/components/dashboard/ajustes/FormContacto";
 import FormPassword from "@/components/dashboard/ajustes/FormPassword";
 import BotonSuscripcionPortal from "@/components/dashboard/ajustes/BotonSuscripcionPortal";
 export default function AjustesPage() {
+  const router = useRouter();
+  const [paisGuardado, setPaisGuardado] = useState("");
+  const [guardandoPais, setGuardandoPais] = useState(false);
+  const [estadoPais, setEstadoPais] = useState<"guardado" | "error" | null>(null);
   const [esPagina, setEsPagina] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
   const [email, setEmail] = useState("");
@@ -48,7 +55,10 @@ export default function AjustesPage() {
       setEsPagina(data.tipo_sitio === "pagina_web");
       setNombreMenu(data.nombre || "");
       setWhatsapp(data.whatsapp || "");
-      setPaisCode(data.pais_code || "PE");
+      const codigo = data.pais_code?.trim().toUpperCase() ?? "";
+      const paisValido = isCountryCode(codigo) ? codigo : "";
+      setPaisGuardado(paisValido);
+      setPaisCode(data.tipo_sitio === "pagina_web" ? paisValido : data.pais_code || "PE");
     }
     setLoading(false);
   };
@@ -107,6 +117,32 @@ export default function AjustesPage() {
       alert("Contacto y configuración de moneda actualizados correctamente");
     }
   };
+  async function guardarPaisPagina(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (guardandoPais || paisCode === paisGuardado || !isCountryCode(paisCode)) return;
+    setGuardandoPais(true);
+    setEstadoPais(null);
+    try {
+      const { data: { user }, error: errorSesion } = await supabase.auth.getUser();
+      if (errorSesion || !user) throw new Error("Sesión no disponible");
+      const { error } = await supabase
+        .from("catalogos")
+        .update({ pais_code: paisCode })
+        .eq("user_id", user.id)
+        .eq("tipo_sitio", "pagina_web")
+        .select("id")
+        .single();
+      if (error) throw error;
+      setPaisGuardado(paisCode);
+      setEstadoPais("guardado");
+      router.refresh();
+    } catch {
+      setEstadoPais("error");
+    } finally {
+      setGuardandoPais(false);
+    }
+  }
+
   // CAMBIAR PASSWORD
   const cambiarPassword = async () => {
     if (!password) return;
@@ -193,6 +229,36 @@ export default function AjustesPage() {
           <p className="mt-2 mb-5 text-sm text-[var(--text-secondary)]">Elige cómo quieres ver tu panel de control.</p>
           <div className="max-w-sm"><SelectorTema /></div>
         </section>
+        {esPagina && (
+          <section aria-labelledby="titulo-pais-pagina" className="space-y-4 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 id="titulo-pais-pagina" className="text-xl font-semibold text-[var(--text-primary)]">País de tu página</h2>
+            <p className="text-sm text-[var(--text-secondary)]">El editor usa este país para completar el prefijo de WhatsApp cuando escribes un número local.</p>
+            <form onSubmit={guardarPaisPagina} className="max-w-sm space-y-3">
+              <label className="block space-y-2 text-sm font-medium">
+                <span>País</span>
+                <SelectorPaises
+                  value={paisCode}
+                  onChange={(codigo) => {
+                    setPaisCode(codigo);
+                    setEstadoPais(null);
+                  }}
+                  disabled={guardandoPais}
+                  required
+                  showPlaceholder
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={guardandoPais || !paisCode || paisCode === paisGuardado}
+                className="rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] disabled:opacity-50"
+              >
+                {guardandoPais ? "Guardando…" : "Guardar país"}
+              </button>
+              {estadoPais === "guardado" && <p role="status" className="text-sm">País actualizado.</p>}
+              {estadoPais === "error" && <p role="alert" className="text-sm">No pudimos guardar el país. Inténtalo de nuevo.</p>}
+            </form>
+          </section>
+        )}
         {!esPagina && (<>
         {/* DOMINIO PERSONALIZADO */}
         <Link

@@ -307,6 +307,20 @@ export default function DashboardPage() {
               </div>
             </Link>
           )}
+          {!esTienda && (
+            <Link href="/dashboard/editor" className={`${cardClass} card-dashboard`}>
+              <div className="flex w-full items-center justify-between gap-3">
+                <div className="rounded-xl bg-[var(--bg-tertiary)] p-2.5 text-[var(--text-secondary)]">
+                  <Palette className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <span className={labelClass}>Edición</span>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-[var(--text-primary)]">Editor de página</h3>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">Personaliza el contenido, los enlaces y el diseño.</p>
+              </div>
+            </Link>
+          )}
           {/* Tutorial de YouTube */}
 
           <a
