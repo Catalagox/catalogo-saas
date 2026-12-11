@@ -9,6 +9,7 @@ interface LogoProps {
   size?: "sm" | "md" | "lg";
   href?: string;
   variant?: "marketing" | "dashboard";
+  isLinkes?: boolean;
 }
 
 const sizes = {
@@ -35,6 +36,7 @@ export default function Logo({
   size = "md",
   href = "/",
   variant = "marketing",
+  isLinkes = false,
 }: LogoProps) {
   const navideno = useTemporadaNavidena();
   const selectedSize = sizes[size];
@@ -47,19 +49,20 @@ export default function Logo({
   return (
     <Link
       href={href}
-      aria-label="Catalagox, ir al inicio"
+      aria-label={`${isLinkes ? "Linkes.bio" : "Catalagox"}, ir al inicio`}
       className={`inline-flex shrink-0 items-center rounded-lg transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current ${position}`}
     >
       <div className={`relative shrink-0 ${selectedSize.wordmark}`}>
         <Image
-          src={logos[variant]}
+          src={isLinkes ? "/logo-linkes.bio/logo.png" : logos[variant]}
+          unoptimized={isLinkes}
           alt=""
           fill
           sizes={selectedSize.imageWidth}
           className="object-contain object-left"
           priority
         />
-        {navideno && (
+        {navideno && !isLinkes && (
           <Image
             src="/navidad/gorro-santa.webp"
             alt=""

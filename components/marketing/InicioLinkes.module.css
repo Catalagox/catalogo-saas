@@ -1,0 +1,84 @@
+.abanico {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+  aspect-ratio: 1.24;
+  margin-inline: auto;
+  border-radius: 0.75rem;
+  background: radial-gradient(ellipse at 27% 22%, #ebfac9, transparent 58%),
+    linear-gradient(140deg, #c1edbb 2%, #8ddcaa 56%, #52b98b 100%);
+}
+
+.carta {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 37%;
+  aspect-ratio: 5 / 8;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: clamp(0.25rem, 1vw, 0.5rem);
+  background: #fff;
+  box-shadow: 0 16px 30px -10px rgb(18 65 37 / 32%), 0 3px 9px rgb(18 65 37 / 12%);
+  transform: translate(-50%, -50%);
+}
+
+.miniatura {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.izquierda {
+  --giro: -10deg;
+  --desplazamiento: -106%;
+}
+
+.derecha {
+  --giro: 10deg;
+  --desplazamiento: 6%;
+}
+
+.izquierda,
+.derecha {
+  transform: translate(var(--desplazamiento), -54%) rotate(var(--giro));
+}
+
+.centro {
+  z-index: 1;
+  transform: translate(-50%, -43%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .izquierda,
+  .derecha {
+    animation: abrir 980ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .derecha {
+    animation-delay: 90ms;
+  }
+
+  .centro {
+    animation: acomodar 920ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes abrir {
+  from {
+    transform: translate(-50%, -45%) rotate(0deg) scale(0.93);
+  }
+
+  to {
+    transform: translate(var(--desplazamiento), -54%) rotate(var(--giro));
+  }
+}
+
+@keyframes acomodar {
+  from {
+    transform: translate(-50%, -45%) scale(0.93);
+  }
+
+  to {
+    transform: translate(-50%, -43%);
+  }
+}

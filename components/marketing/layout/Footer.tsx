@@ -1,7 +1,9 @@
 import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa6";
 import Link from "next/link";
+import { DOMINIO_CATALAGOX } from "@/lib/sitios/direccion-publica";
 
-export default function Footer() {
+export default function Footer({ isLinkes = false }: { isLinkes?: boolean }) {
+  const featuresHref = isLinkes ? `https://${DOMINIO_CATALAGOX}/#tipos-de-sitio` : "/#tipos-de-sitio";
   const currentYear = new Date().getFullYear();
 
   const socialLinks = [
@@ -67,7 +69,7 @@ export default function Footer() {
             <ul className="space-y-4 text-gray-400 text-sm font-medium">
               <li>
                 <Link
-                  href="/#features"
+                  href={featuresHref}
                   className="hover:text-emerald-500 transition-colors"
                 >
                   Catálogos Digitales
@@ -75,7 +77,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#features"
+                  href={featuresHref}
                   className="hover:text-emerald-500 transition-colors"
                 >
                   Menús con QR
@@ -144,7 +146,7 @@ export default function Footer() {
           <p className="text-gray-500 text-xs tracking-widest uppercase font-bold">
             © {currentYear}{" "}
             <span className="text-white">
-              Catalago<span className="text-emerald-500">X</span>
+              {isLinkes ? "Linkes.bio" : <>Catalago<span className="text-emerald-500">X</span></>}
             </span>
             . Todos los derechos reservados.
           </p>

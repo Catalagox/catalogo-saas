@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import Logo from "@/components/marketing/ui/Logo";
+import { inicioRegistro } from "@/lib/sitios/direccion-publica";
 import LucesHeader from "@/components/navidad/LucesHeader";
 import useTemporadaNavidena from "@/components/navidad/useTemporadaNavidena";
 
@@ -38,7 +39,8 @@ const NAVIGATION_ITEMS = [
   },
 ];
 
-export default function Header() {
+export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
+  const signupHref = isLinkes ? inicioRegistro("paginas") : "/auth?modo=registro";
   const navideno = useTemporadaNavidena();
   const pathname = usePathname();
   const router = useRouter();
@@ -241,7 +243,7 @@ export default function Header() {
       >
         {/* LOGO PRINCIPAL */}
         <div className="flex min-w-0 shrink items-center max-w-full">
-          <Logo scrolled={true} size="md" />
+          <Logo scrolled={true} size="md" isLinkes={isLinkes} />
         </div>
 
         {/* ===================================================
@@ -403,7 +405,7 @@ export default function Header() {
               </Link>
 
               <Link
-                href="/auth?modo=registro"
+                href={signupHref}
                 className="
                   flex
                   items-center
@@ -426,7 +428,7 @@ export default function Header() {
               >
                 <FaUserPlus aria-hidden="true" />
 
-                <span>Crear página gratis</span>
+                <span>{isLinkes ? "Crear cuenta" : "Crear página gratis"}</span>
               </Link>
             </>
           )}
@@ -548,7 +550,7 @@ export default function Header() {
     hover:opacity-90
   "
           >
-            <Logo scrolled={true} size="md" />
+            <Logo scrolled={true} size="md" isLinkes={isLinkes} />
           </div>
 
           {/* BOTÓN CERRAR */}
@@ -789,7 +791,7 @@ export default function Header() {
                 </Link>
 
                 <Link
-                  href="/auth?modo=registro"
+                  href={signupHref}
                   onClick={() => setMenuOpen(false)}
                   className="
                     flex
@@ -814,7 +816,7 @@ export default function Header() {
                 >
                   <FaUserPlus aria-hidden="true" />
 
-                  <span>Crear página gratis</span>
+                  <span>{isLinkes ? "Crear cuenta" : "Crear página gratis"}</span>
                 </Link>
               </>
             )}
