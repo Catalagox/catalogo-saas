@@ -140,6 +140,10 @@ export default function FormularioBienvenida({
       }
       bloques[0].estilo = bienvenida ? "bienvenida-servicios" : "perfil-enlaces";
       bloques[0].disenoPerfil = { ...diseno, foto: foto ?? undefined };
+      if (perfil && !bienvenida) {
+        bloques[0].disenoPerfil.fondo = diseno.fondoMain ?? diseno.fondo;
+        delete bloques[0].disenoPerfil.fondoMain;
+      }
     }
     const titulo = bloques.find((bloque) => bloque.tipo === "titulo" && !bloque.rol && bloque.texto)?.texto;
     const enlace = bloques.find((bloque) => bloque.tipo === "enlace" && enlaceHttps(bloque.url));
@@ -464,21 +468,11 @@ export default function FormularioBienvenida({
               {vistaPanel === "diseno" && (
                 <fieldset ref={elementoSeleccionado} disabled={operacion !== null} className="space-y-3 rounded-xl border border-green-500 p-3">
                   <legend className="px-1 text-sm font-semibold">Fondo de la página</legend>
-                  <ColorEditor nombre="Color de toda la página" valor={diseno.fondo} inicial="#052e26"
+                  <ColorEditor nombre="Color de toda la página" valor={diseno.fondoMain ?? diseno.fondo} inicial="#052e26"
                     cambiar={(fondo) => cambiarDiseno({ fondo, fondoMain: undefined })} />
                   <p className="text-xs text-[var(--text-secondary)]">
                     Este color cubre toda la página, incluidos los bordes y el centro.
                   </p>
-                  <div className="space-y-2 border-t border-[var(--border-card)] pt-3">
-                    <ColorEditor nombre="Color aparte para la tarjeta" valor={diseno.fondoMain}
-                      inicial={diseno.fondo ?? "#064e3b"} cambiar={(fondoMain) => cambiarDiseno({ fondoMain })} />
-                    {diseno.fondoMain && (
-                      <button type="button" className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-                        onClick={() => cambiarDiseno({ fondo: diseno.fondoMain, fondoMain: undefined })}>
-                        Usar el color de la tarjeta en toda la página
-                      </button>
-                    )}
-                  </div>
                   <ColorEditor nombre="Color del texto" valor={diseno.texto} inicial="#ffffff" cambiar={(texto) => cambiarDiseno({ texto })} />
                 </fieldset>
               )}

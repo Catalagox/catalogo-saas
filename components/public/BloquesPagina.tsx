@@ -69,8 +69,8 @@ export default function BloquesPagina({
 
     const editable = "cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 hover:outline-1 hover:outline-offset-4";
     const efecto = plusActivo ? diseno.animacion : undefined;
-    const colorTarjeta = diseno.fondoMain?.toLowerCase() === diseno.fondo?.toLowerCase()
-      ? undefined : diseno.fondoMain;
+    // Los perfiles antiguos guardaban el color elegido en la tarjeta central.
+    const fondoPagina = diseno.fondoMain ?? diseno.fondo;
     const fotoUrl = obtenerFotoPerfil(diseno);
     const foto = (
       <span className="relative inline-flex shrink-0">
@@ -87,20 +87,16 @@ export default function BloquesPagina({
 
     return (
       <div
-        className={`relative isolate min-h-[inherit] flex-1 px-4 py-8 text-center text-white sm:px-7 sm:py-12 ${diseno.fondo ? "" : "bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-950"}`}
-        style={{ backgroundColor: diseno.fondo, color: diseno.texto }}
+        className={`relative isolate min-h-[inherit] flex-1 px-4 py-8 text-center text-white sm:px-7 sm:py-12 ${fondoPagina ? "" : "bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-950"}`}
+        style={{ backgroundColor: fondoPagina, color: diseno.texto }}
       >
         {efecto && <FondoPlus efecto={efecto} />}
         {onEditar && (
-          <button type="button" aria-label="Editar fondo exterior" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px]" onClick={() => onEditar({ tipo: "fondo" })} />
+          <button type="button" aria-label="Editar fondo de la página" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px]" onClick={() => onEditar({ tipo: "fondo" })} />
         )}
-        <div className="relative mx-auto max-w-lg space-y-4 rounded-3xl px-4 py-6 break-words sm:px-8" style={{
-          backgroundColor: colorTarjeta && efecto
-            ? `color-mix(in srgb, ${colorTarjeta} 80%, transparent)`
-            : colorTarjeta,
-        }}>
+        <div className="relative mx-auto max-w-lg space-y-4 px-4 py-6 break-words sm:px-8">
           {onEditar && (
-            <button type="button" aria-label="Editar fondo del contenido" className="absolute inset-0 cursor-pointer rounded-3xl focus-visible:outline-2" onClick={() => onEditar({ tipo: "main" })} />
+            <button type="button" aria-label="Editar fondo de la página desde el centro" className="absolute inset-0 cursor-pointer focus-visible:outline-2" onClick={() => onEditar({ tipo: "fondo" })} />
           )}
           {(iniciales || fotoUrl || onEditar) && (
             <div className="pointer-events-none relative mb-6 flex justify-center">
