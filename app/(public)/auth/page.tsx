@@ -1,5 +1,6 @@
 "use client";
 
+import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,7 +13,7 @@ import {
 import GoogleButton from "@/components/marketing/ui/GoogleButton";
 import { supabase } from "@/lib/supabaseClient";
 
-type AuthMode = "login" | "register" | "recovery" | "verify";
+type AuthMode = "login" | "register" | "recovery" | "verify" | "recoverCode";
 
 function getOnboardingPath(next: string) {
   return `/onboarding?next=${encodeURIComponent(next)}`;
@@ -88,7 +89,8 @@ function AuthForm() {
   const isLogin = mode === "login";
   const isRegister = mode === "register";
   const isRecovery = mode === "recovery";
-  const isVerify = mode === "verify";
+  const recovering = mode === "recoverCode";
+  const isVerify = mode === "verify" || recovering;
 
   useEffect(() => {
     if (!isVerify || resendCooldown <= 0) return;
@@ -264,6 +266,15 @@ function AuthForm() {
     router.refresh();
   };
 
+  const handleRecovery = async () => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    if (error) throw error;
+    setOtp("");
+    setMode("recoverCode");
+    setResendCooldown(60);
+    setSuccessMsg("Si existe una cuenta con ese correo, recibirás un código. Usa el más reciente.");
+  };
+
   const handleVerify = async () => {
     const normalizedEmail = email.trim().toLowerCase();
     if (!/^\d{6}$/.test(otp)) {
@@ -273,11 +284,16 @@ function AuthForm() {
     const { data, error } = await supabase.auth.verifyOtp({
       email: normalizedEmail,
       token: otp,
-      type: "signup",
+      type: recovering ? "recovery" : "signup",
     });
     if (error) throw error;
     if (!data.user || !data.session) {
       throw new Error("El correo se verificó, pero no se pudo iniciar sesión. Intenta ingresar.");
+    }
+
+    if (recovering) {
+      window.location.replace("/auth/nueva-password");
+      return;
     }
 
     const destination = await resolveAuthenticatedDestination(data.user.id);
@@ -290,6 +306,10 @@ function AuthForm() {
     setLoading(true);
     clearMessages();
     try {
+      if (recovering) {
+        await handleRecovery();
+        return;
+      }
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: email.trim().toLowerCase(),
@@ -303,27 +323,6 @@ function AuthForm() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleRecovery = async () => {
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const callbackUrl = new URL("/auth/callback", window.location.origin);
-
-    callbackUrl.searchParams.set("next", "/auth/nueva-password");
-
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      normalizedEmail,
-      {
-        redirectTo: callbackUrl.toString(),
-      },
-    );
-
-    if (error) throw error;
-
-    setSuccessMsg(
-      "Si existe una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.",
-    );
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -405,24 +404,26 @@ function AuthForm() {
   }
 
   const title = isVerify
-    ? "Verifica tu correo"
+    ? (recovering ? "Código de recuperación" : "Verifica tu correo")
     : isLogin
     ? "Bienvenido de nuevo"
     : isRegister
       ? "Crea tu cuenta"
       : "Recupera tu contraseña";
 
+  const linkes = new URL(redirect, "https://www.catalagox.com").searchParams.get("origen") === "linkes";
   const description = isVerify
-    ? `Enviamos un código de 6 dígitos a ${email.trim().toLowerCase()}`
+    ? `Introduce el código de 6 dígitos enviado a ${email.trim().toLowerCase()}`
     : isLogin
-    ? "Accede al panel de Catalagox"
+    ? (linkes ? "Accede al panel de Linkes.bio" : "Accede al panel de Catalagox")
     : isRegister
       ? "Regístrate con tu correo. Después podrás elegir una plantilla para tu sitio."
-      : "Te enviaremos un enlace para crear una contraseña nueva";
+      : "Te enviaremos un código para crear una contraseña nueva";
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8 md:p-10">
       <div className="mb-8 text-center">
+        {linkes && <div className="mb-4"><LogoPanel size="md" linkes /></div>}
         <h1 className="text-3xl font-extrabold text-gray-900">{title}</h1>
 
         <p className="mt-2 text-gray-500">{description}</p>
@@ -486,7 +487,7 @@ function AuthForm() {
             disabled={loading || otp.length !== 6}
             className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Verificando..." : "Verificar correo y continuar"}
+            {loading ? "Verificando..." : recovering ? "Continuar para cambiar contraseña" : "Verificar correo y continuar"}
           </button>
           <div className="text-center text-sm">
             <button
@@ -638,12 +639,12 @@ function AuthForm() {
               ? "Ingresando..."
               : isRegister
                 ? "Creando cuenta..."
-                : "Enviando enlace..."
+                : "Enviando código..."
             : isLogin
               ? "Ingresar"
               : isRegister
                 ? "Crear cuenta"
-                : "Enviar enlace de recuperación"}
+                : "Enviar código de recuperación"}
         </button>
       </form>
       )}
