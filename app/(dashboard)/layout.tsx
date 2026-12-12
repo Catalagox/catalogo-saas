@@ -171,7 +171,7 @@ export default function DashboardLayout({
             setAccessError("Estamos esperando la confirmación de Stripe. Vuelve a comprobar el pago en unos segundos.");
             setLoading(false);
           } else {
-            router.replace("/suscripcion");
+            router.replace("/onboarding");
           }
           return;
         }

@@ -86,7 +86,7 @@ export default async function EditorDisenoPage({
   redirect("/onboarding?next=%2Fdashboard%2Ftienda-online%2Feditor");
 }
 
-  if (catalogo.pago_inicial_pendiente) redirect("/suscripcion");
+  if (catalogo.pago_inicial_pendiente) redirect("/onboarding");
 
   const [
     resultadoBorrador,

@@ -128,7 +128,7 @@ export default async function TiendaOnlinePage() {
     redirect("/onboarding?next=%2Fdashboard%2Ftienda-online");
   }
 
-  if (catalogo.pago_inicial_pendiente) redirect("/suscripcion");
+  if (catalogo.pago_inicial_pendiente) redirect("/onboarding");
 
   const [
     resultadoPublicado,

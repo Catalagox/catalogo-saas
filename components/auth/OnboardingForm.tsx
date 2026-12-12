@@ -136,7 +136,7 @@ export default function OnboardingForm({
 
       if (sitioExistente) {
         router.replace(
-          sitioExistente.pago_inicial_pendiente ? "/suscripcion" : destinoAnterior,
+          sitioExistente.pago_inicial_pendiente ? "/onboarding" : destinoAnterior,
         );
         router.refresh();
         return;

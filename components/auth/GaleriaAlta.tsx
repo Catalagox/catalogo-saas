@@ -49,12 +49,14 @@ const categorias = [
 
 export default function GaleriaAlta({
   onElegir,
+  retomando = false,
   soloPaginas = false,
   plantillasDemo,
   vistaInicial = null,
   categoriaInicial = "todas",
 }: {
   categoriaInicial?: (typeof categorias)[number]["id"];
+  retomando?: boolean;
   soloPaginas?: boolean;
   plantillasDemo?: PlantillaPagina[];
   vistaInicial?: PlantillaAlta | null;
@@ -98,7 +100,7 @@ export default function GaleriaAlta({
   return (
     <div className={`${estilos.galeria}${!soloPaginas && !plantillasDemo ? ` ${estilos.galeriaRegistro}` : ""}`}>
       <header className={estilos.encabezado}>
-        {!soloPaginas && !plantillasDemo && <p className={estilos.paso}>Paso 1 de 3</p>}
+        {!retomando && !soloPaginas && !plantillasDemo && <p className={estilos.paso}>Paso 1 de 3</p>}
         <h1>{plantillasDemo ? "Explora las plantillas" : "Elige tu plantilla"}</h1>
         <p>{soloPaginas
           ? "Prueba otro diseño con tu contenido y revísalo antes de publicar."
@@ -197,7 +199,7 @@ export default function GaleriaAlta({
                 dialog.current?.close();
                 if (vista) onElegir(vista);
               }}>
-                {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? "Elegir y continuar al pago" : "Usar esta plantilla"}
+                {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir y continuar al pago" : "Usar esta plantilla"}
               </button>
             </footer>
           </div>

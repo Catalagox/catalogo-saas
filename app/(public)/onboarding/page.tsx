@@ -1,3 +1,4 @@
+import RetomarAlta from "@/components/auth/RetomarAlta";
 import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { redirect } from "next/navigation";
@@ -31,15 +32,15 @@ export default async function OnboardingPage({
     );
   }
 
-  const { data: catalogo } = await supabase
+  const { data: catalogo, error: errorCatalogo } = await supabase
     .from("catalogos")
     .select("id, pago_inicial_pendiente")
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (catalogo) {
-    redirect(catalogo.pago_inicial_pendiente ? "/suscripcion" : nextPath);
-  }
+  if (errorCatalogo) throw new Error("No pudimos consultar tu sitio. Inténtalo de nuevo.");
+  if (catalogo?.pago_inicial_pendiente) return <RetomarAlta />;
+  if (catalogo) redirect(nextPath);
 
   const metadataCountry =
     typeof user.user_metadata?.pais_code === "string"

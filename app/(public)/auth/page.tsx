@@ -116,7 +116,7 @@ function AuthForm() {
   const resolveAuthenticatedDestination = async (userId: string) => {
     const { data: catalogo, error } = await supabase
       .from("catalogos")
-      .select("id")
+      .select("id, pago_inicial_pendiente")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -124,6 +124,7 @@ function AuthForm() {
       throw error;
     }
 
+    if (catalogo?.pago_inicial_pendiente) return "/onboarding";
     if (!catalogo) {
       return getOnboardingPath(redirect);
     }
