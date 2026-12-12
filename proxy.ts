@@ -27,6 +27,10 @@ function esDominioDeCatalagox(host: string): boolean {
   );
 }
 
+const paginasCompartidas = new Set([
+  "/", "/contacto", "/suscripcion", "/sobre-nosotros", "/terminos", "/privacidad",
+]);
+
 function esRutaInterna(pathname: string): boolean {
   const rutasInternas = [
     "/dashboard",
@@ -158,13 +162,16 @@ export async function proxy(request: NextRequest) {
   }
 
   if (esHostLinkes(host)) {
+    // Las páginas públicas y sus solicitudes RSC deben conservar el mismo origen.
+    if (paginasCompartidas.has(pathname.replace(/\/$/, "") || "/")) {
+      return NextResponse.next();
+    }
     if (esRutaInterna(pathname)) {
-      const destino = new URL(`https://${DOMINIO_CATALAGOX}`);
+      const destino = new URL(`https://www.${DOMINIO_CATALAGOX}`);
       destino.pathname = pathname;
       destino.search = request.nextUrl.search;
       return NextResponse.redirect(destino);
     }
-    if (pathname === "/") return NextResponse.next();
     if (rutasReservadas.has(pathname.split("/")[1])) {
       return new NextResponse("Página no encontrada", { status: 404 });
     }

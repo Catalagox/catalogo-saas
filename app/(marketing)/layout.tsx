@@ -1,6 +1,6 @@
+import { origenCuenta } from "@/lib/sitios/origen-cuenta";
 import SantaVolando from "@/components/navidad/SantaVolando";
-import Header from "@/components/marketing/layout/Header";
-import Footer from "@/components/marketing/layout/Footer";
+import MarcoCuenta from "@/components/marketing/layout/MarcoCuenta";
 import Script from "next/script";
 import { headers } from "next/headers";
 import { esHostLinkes } from "@/lib/sitios/direccion-publica";
@@ -43,11 +43,9 @@ export default async function PublicLayout({
         "
       >
         {!isLinkes && <SantaVolando />}
-        <Header isLinkes={isLinkes} />
-        <main className="flex-1">
+        <MarcoCuenta cuenta={await origenCuenta()} isLinkes={isLinkes}>
           {children}
-        </main>
-        <Footer isLinkes={isLinkes} />
+        </MarcoCuenta>
       </div>
     </>
   );

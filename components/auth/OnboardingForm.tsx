@@ -173,7 +173,22 @@ export default function OnboardingForm({
         throw new Error("No pudimos confirmar la creación de tu sitio.");
       }
 
-      router.replace(destino);
+      const siguiente = new URL(destinoAnterior, "https://www.catalagox.com");
+      const marca = siguiente.searchParams.get("origen") === "linkes" ? "linkes" : "catalagox";
+      if (esPagina) {
+        // Preferencia visual por cuenta. Nunca determina permisos ni pagos.
+        try {
+          localStorage.setItem("marca-panel:" + sitioCreado.id, marca);
+        } catch { /* El navegador puede bloquear el almacenamiento. */ }
+        try {
+          const { error } = await supabase.auth.updateUser({ data: { marca_panel: marca } });
+          if (error) console.warn("No se pudo sincronizar la marca del panel.");
+        } catch {
+          console.warn("No se pudo sincronizar la marca del panel.");
+        }
+      }
+      const verPlus = esPagina && marca === "linkes" && siguiente.pathname === "/suscripcion/perfil-plus";
+      router.replace(verPlus ? destinoAnterior : destino);
       router.refresh();
     } catch (error: unknown) {
       setErrorMsg(traducirError(error));

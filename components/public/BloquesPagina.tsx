@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge, Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { colorPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, obtenerFotoPerfil, type BloqueSitio, type SeleccionPerfil } from "@/lib/sitios/bloques";
 import BienvenidaServicios from "./BienvenidaServicios";
@@ -67,7 +68,18 @@ export default function BloquesPagina({
 
     const editable = "cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 hover:outline-1 hover:outline-offset-4";
     const fotoUrl = obtenerFotoPerfil(diseno);
-    const foto = <FotoPerfil key={fotoUrl ?? ""} url={fotoUrl} iniciales={iniciales} />;
+    const foto = (
+      <span className="relative inline-flex shrink-0">
+        <FotoPerfil key={fotoUrl ?? ""} url={fotoUrl} iniciales={iniciales} />
+        {plusActivo && (
+          <span role="img" aria-label="Perfil Plus" title="Perfil Plus"
+            className="pointer-events-none absolute -right-1 bottom-0 grid size-9 place-items-center drop-shadow-md">
+            <Badge size={36} fill="#1685f8" stroke="#ffffff" strokeWidth={1.3} aria-hidden="true" />
+            <Check size={18} stroke="#ffffff" strokeWidth={3.6} className="absolute" aria-hidden="true" />
+          </span>
+        )}
+      </span>
+    );
 
     return (
       <div
@@ -109,13 +121,13 @@ export default function BloquesPagina({
               registrarClick={slugMedido ? () => registrarEvento(slugMedido, bloque.id) : undefined} />;
           })}
           {!(plusActivo && diseno.ocultarCredito) && <footer className="relative flex justify-center pt-20 sm:pt-28">
-            {vistaPrevia ? (
-              <span className="rounded-full bg-slate-950/70 px-4 py-2 text-xs font-medium text-white">Creado con Catalagox</span>
-            ) : (
-              <a href="https://www.catalagox.com" className="rounded-full bg-slate-950/70 px-4 py-2 text-xs font-medium text-white hover:bg-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2">
-                Creado con Catalagox
-              </a>
-            )}
+            <a href="https://linkes.bio/" target={vistaPrevia ? "_blank" : undefined}
+              rel={vistaPrevia ? "noopener noreferrer" : undefined}
+              className="inline-flex items-center gap-2 rounded-full bg-slate-950/80 px-4 py-2 text-xs font-medium text-white hover:bg-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-linkes.bio/favicon-32x32.png" alt="" width={18} height={18} />
+              Creado con Linkes.bio
+            </a>
           </footer>}
         </div>
       </div>

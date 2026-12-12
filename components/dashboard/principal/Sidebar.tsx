@@ -3,12 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import Logo from "@/components/marketing/ui/Logo";
+import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import SelectorTema from "@/components/dashboard/principal/SelectorTema";
 import { usePedidosNotificaciones } from "@/components/dashboard/pedidos/PedidosNotificaciones";
 import {
   LayoutDashboard,
-  Sparkles,
   PanelsTopLeft,
   Package,
   ShoppingBag,
@@ -35,6 +34,7 @@ type Props = {
   closeMenu?: () => void;
   estadoPlan?: EstadoPlan | null;
   tieneTienda?: boolean;
+  linkes?: boolean;
   perfilPlusActivo?: boolean;
 };
 const links = [
@@ -51,7 +51,6 @@ const links = [
   { name: "Plantillas", href: "/dashboard/plantillas", icon: PanelsTopLeft },
   { name: "Editor de tienda", href: "/dashboard/tienda-online", icon: Palette },
   { name: "Páginas", href: "/dashboard/paginas", icon: FileText },
-  { name: "Perfil Plus", href: "/dashboard/perfil-plus", icon: Sparkles },
   { name: "Estadísticas", href: "/dashboard/estadistica", icon: BarChart3 },
   { name: "Ajustes", href: "/dashboard/ajustes", icon: Settings },
   {
@@ -74,6 +73,7 @@ export default function Sidebar({
   closeMenu,
   estadoPlan,
   tieneTienda = true,
+  linkes = false,
   perfilPlusActivo = false,
 }: Props) {
   const pathname = usePathname();
@@ -192,14 +192,14 @@ export default function Sidebar({
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden border-r border-[var(--border-card)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
       <div className="hidden shrink-0 border-b border-[var(--border-card)] px-6 py-5 lg:block">
-        <Logo size="md" variant="dashboard" />
+        <LogoPanel size="md" linkes={linkes} />
       </div>
       <nav
         aria-label="Menú del dashboard"
         className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4 sm:px-4"
       >
         {links
-          .filter((link) => tieneTienda ? link.href !== "/dashboard/perfil-plus" : !rutasSoloTienda.has(link.href))
+          .filter((link) => tieneTienda || !rutasSoloTienda.has(link.href))
           .map((link) => {
           const Icon = link.icon;
           const esEditorPagina = !tieneTienda && link.href === "/dashboard/tienda-online";
@@ -234,7 +234,7 @@ export default function Sidebar({
             );
           }
 
-          const active = pathname === href;
+          const active = pathname === href.split("#")[0];
           return (
             
 

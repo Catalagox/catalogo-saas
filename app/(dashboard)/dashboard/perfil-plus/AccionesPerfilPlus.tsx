@@ -27,7 +27,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente }: { activo: b
   }
 
   const beneficios = [
-    "Oculta el crédito de Catalagox",
+    "Oculta el crédito de Linkes.bio",
     "Consulta las visitas y los clics por enlace",
   ];
 

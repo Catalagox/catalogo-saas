@@ -1,10 +1,13 @@
 
+import { origenCuenta } from "@/lib/sitios/origen-cuenta";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 import SuscripcionClient from "@/components/marketing/suscripcion/SuscripcionClient";
 
-export const metadata: Metadata = createPageMetadata({
-  title: "Planes y Precios | Catalagox",
+import AccionesPerfilPlus from "@/components/marketing/suscripcion/AccionesPerfilPlus";
+
+const tienda: Metadata = createPageMetadata({
+  title: "Planes y Precios",
 
   description:
     "Conoce los planes Basic y Pro de Catalagox. Crea tu tienda online, publica hasta 300 productos y recibe pedidos de tus clientes por WhatsApp.",
@@ -23,6 +26,17 @@ export const metadata: Metadata = createPageMetadata({
   ],
 });
 
-export default function SuscripcionPage() {
-  return <SuscripcionClient />;
+export async function generateMetadata(): Promise<Metadata> {
+  if (!(await origenCuenta())) return tienda;
+  const title = "Planes para tu perfil | Linkes.bio";
+  const description = "Crea tu perfil gratis o elige Perfil Plus para consultar visitas y clics por enlace.";
+  const url = "https://linkes.bio/suscripcion";
+  return { title: { absolute: title }, description, alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "Linkes.bio" } };
+}
+
+export default async function SuscripcionPage() {
+  const cuenta = await origenCuenta();
+  if (!cuenta) return <SuscripcionClient />;
+  return <AccionesPerfilPlus activo={false} tieneCliente={false} cuenta={cuenta} />;
 }

@@ -32,10 +32,10 @@ type TarjetaPlan = {
   accion: string;
 };
 
-const beneficiosPerfilPlus = ["Estadísticas de visitas y clics", "Opción de ocultar el crédito de Catalagox"];
+const beneficiosPerfilPlus = ["Estadísticas de visitas y clics", "Oculta «Creado con Linkes.bio»"];
 
 const planes: TarjetaPlan[] = [
-  { titulo: "Página gratis", precio: "0", periodo: "", prestaciones: ["Página de bienvenida o perfil de enlaces", "Publicación con enlace de Catalagox"], href: registro, accion: "Crear cuenta" },
+  { titulo: "Página gratis", precio: "0", periodo: "", prestaciones: ["Página de bienvenida o perfil de enlaces", "Publicación con enlace propio"], href: registro, accion: "Crear cuenta" },
   { titulo: "Perfil Plus mensual", precio: "2", periodo: "/mes", prestaciones: beneficiosPerfilPlus, href: registro, accion: "Empezar con una página" },
   { titulo: "Perfil Plus anual", precio: "14,40", periodo: "/año", nota: "Ahorra 40 % frente al pago mensual", prestaciones: beneficiosPerfilPlus, href: registro, accion: "Empezar con una página" },
   ...PLANES_TIENDA.map((plan) => ({

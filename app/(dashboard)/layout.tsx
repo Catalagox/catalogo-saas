@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import SantaVolando from "@/components/navidad/SantaVolando";
-import Image from "next/image";
+import { marcaPanel } from "@/lib/sitios/acceso-linkes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import Sidebar from "@/components/dashboard/principal/Sidebar";
-import Logo from "@/components/marketing/ui/Logo";
+import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import { InstalarAppBanner } from "@/components/dashboard/InstalarAppBanner";
 import PedidosNotificacionesProvider from "@/components/dashboard/pedidos/PedidosNotificaciones";
 import { NuevoEditorTiendaBanner } from "@/components/dashboard/NuevoEditorTiendaBanner";
@@ -31,6 +31,7 @@ export default function DashboardLayout({
   const [accessError, setAccessError] = useState("");
   const [open, setOpen] = useState(false);
   const [estadoPlan, setEstadoPlan] = useState<{ planVenceEl: string | null; subscriptionStatus: string | null; accesoGratisVenceEl: string | null } | null>(null);
+  const [linkes, setLinkes] = useState(false);
   const [perfilPlusActivo, setPerfilPlusActivo] = useState(false);
   const [catalogoId, setCatalogoId] = useState<string | null>(null);
   const [temaAplicado, setTemaAplicado] =
@@ -145,7 +146,7 @@ export default function DashboardLayout({
         }
         const consultarCatalogo = () => supabase
           .from("catalogos")
-          .select("id, tipo_sitio, suscripcion_activa, plan_vence_el, subscription_status, pago_inicial_pendiente")
+          .select("id, tipo_sitio, dominio_enlace_publico, suscripcion_activa, plan_vence_el, subscription_status, pago_inicial_pendiente")
           .eq("user_id", user.id)
           .maybeSingle();
         let resultado = await consultarCatalogo();
@@ -175,6 +176,11 @@ export default function DashboardLayout({
           return;
         }
         if (catalogo.tipo_sitio === "pagina_web") {
+          let origen = user.user_metadata?.marca_panel;
+          try {
+            origen = origen || localStorage.getItem("marca-panel:" + catalogo.id);
+          } catch { /* Usar la marca de la cuenta. */ }
+          setLinkes(marcaPanel(catalogo.tipo_sitio, origen, catalogo.dominio_enlace_publico));
           const { data: plan } = await supabase.from("perfil_plus").select("vence_el")
             .eq("catalogo_id", catalogo.id).maybeSingle();
           if (!active) return;
@@ -230,6 +236,20 @@ export default function DashboardLayout({
       active = false;
     };
   }, [router]);
+  useEffect(() => {
+    if (!linkes) return;
+    const anterior = document.title;
+    const titulo = pathname === "/dashboard/editor" ? "Editor de página" : "Mi panel";
+    document.title = titulo + " | Linkes.bio";
+    const icono = document.createElement("link");
+    icono.rel = "icon";
+    icono.href = "/logo-linkes.bio/favicon.ico";
+    document.head.appendChild(icono);
+    return () => {
+      icono.remove();
+      if (document.title === titulo + " | Linkes.bio") document.title = anterior;
+    };
+  }, [linkes, pathname]);
   if (loading) {
     return (
       <div
@@ -237,15 +257,6 @@ export default function DashboardLayout({
         className="dashboard-theme fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[var(--bg-main)] text-[var(--text-primary)]"
       >
         <div className="flex flex-col items-center gap-6">
-          <div className="relative h-20 w-20 animate-pulse sm:h-24 sm:w-24">
-            <Image
-              src="/Logotipo-fondo-trasparente4.png"
-              alt="Catalogox"
-              fill
-              className="object-contain"
-              priority
-            />
-          </div>
           <div
             role="status"
             aria-label="Cargando panel de control"
@@ -312,7 +323,7 @@ export default function DashboardLayout({
         <div className="flex min-h-dvh">
           {/* Sidebar de escritorio */}
           <aside className="sticky top-0 hidden h-dvh min-h-0 w-64 shrink-0 overflow-hidden border-r border-[var(--border-card)] lg:flex">
-            <Sidebar estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} />
+            <Sidebar linkes={linkes} estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} />
           </aside>
           {/* Menú móvil */}
           <div
@@ -338,7 +349,7 @@ export default function DashboardLayout({
             >
               {/* Cabecera fija del menú */}
               <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-card)] px-4 py-4">
-                <Logo size="sm" variant="dashboard" />
+                <LogoPanel size="sm" linkes={linkes} />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
@@ -350,13 +361,13 @@ export default function DashboardLayout({
               </div>
               {/* Solo el nav interno del sidebar tiene scroll */}
               <div className="flex min-h-0 flex-1 overflow-hidden">
-                <Sidebar estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} closeMenu={() => setOpen(false)} />
+                <Sidebar linkes={linkes} estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} closeMenu={() => setOpen(false)} />
               </div>
             </aside>
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-main)] px-4 py-4 lg:hidden">
-              <Logo size="sm" variant="dashboard" />
+              <LogoPanel size="sm" linkes={linkes} />
               <button
                 type="button"
                 onClick={() => setOpen(true)}

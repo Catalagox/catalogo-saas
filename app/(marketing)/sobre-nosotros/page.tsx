@@ -1,6 +1,8 @@
 
+import { accesoLinkes } from "@/lib/sitios/acceso-linkes";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { origenCuenta } from "@/lib/sitios/origen-cuenta";
+
 import { FaRocket, FaEye, FaStore } from "react-icons/fa6";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
@@ -25,7 +27,8 @@ export const metadata: Metadata = createPageMetadata({
   ],
 });
 
-export default function SobreNosotrosPage() {
+export default async function SobreNosotrosPage() {
+  const cuenta = await origenCuenta();
   return (
     <section className="min-h-screen bg-slate-50 text-slate-900 py-24 px-6 relative overflow-hidden">
       {/* Resplandor ambiental de fondo en tonos verdes claros */}
@@ -122,12 +125,12 @@ export default function SobreNosotrosPage() {
           </p>
 
           <div>
-            <Link
-              href="/auth?modo=registro"
+            <a
+              href={cuenta ? cuenta + accesoLinkes() : "/auth?modo=registro"}
               className="inline-flex items-center justify-center px-8 py-4 rounded-full font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/25 transition-all active:scale-95"
             >
               Crear página gratis
-            </Link>
+            </a>
           </div>
         </div>
       </div>

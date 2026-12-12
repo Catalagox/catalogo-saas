@@ -1,11 +1,12 @@
 "use client";
 
+import { accesoLinkes } from "@/lib/sitios/acceso-linkes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import Logo from "@/components/marketing/ui/Logo";
-import { inicioRegistro } from "@/lib/sitios/direccion-publica";
+
 import LucesHeader from "@/components/navidad/LucesHeader";
 import useTemporadaNavidena from "@/components/navidad/useTemporadaNavidena";
 
@@ -39,8 +40,8 @@ const NAVIGATION_ITEMS = [
   },
 ];
 
-export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
-  const signupHref = isLinkes ? inicioRegistro("paginas") : "/auth?modo=registro";
+export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" }: { baseLinkes?: string; isLinkes?: boolean; cuenta?: string }) {
+  const signupHref = isLinkes ? cuenta + accesoLinkes() : "/auth?modo=registro";
   const navideno = useTemporadaNavidena();
   const pathname = usePathname();
   const router = useRouter();
@@ -61,6 +62,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
   // AUTENTICACIÓN
   // ---------------------------------------------------------
   useEffect(() => {
+    if (isLinkes) return;
     let isMounted = true;
 
     const checkSession = async () => {
@@ -87,7 +89,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [isLinkes]);
 
   // ---------------------------------------------------------
   // DETECTAR SCROLL
@@ -186,6 +188,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
         return;
       }
 
+      if (baseLinkes) { window.location.assign(baseLinkes); return; }
       router.push("/");
       router.refresh();
     } catch (error) {
@@ -243,7 +246,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
       >
         {/* LOGO PRINCIPAL */}
         <div className="flex min-w-0 shrink items-center max-w-full">
-          <Logo scrolled={true} size="md" isLinkes={isLinkes} />
+          <Logo scrolled={true} size="md" href={baseLinkes + "/"} isLinkes={isLinkes || Boolean(baseLinkes)} />
         </div>
 
         {/* ===================================================
@@ -273,7 +276,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={baseLinkes + item.href}
                 aria-current={isActive ? "page" : undefined}
                 className="
           group
@@ -318,7 +321,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
           {isLoggedIn ? (
             <>
               <Link
-                href="/dashboard"
+                href={cuenta + "/dashboard"}
                 className="
                   flex
                   items-center
@@ -374,7 +377,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
           ) : (
             <>
               <Link
-                href="/auth"
+                href={isLinkes ? cuenta + accesoLinkes(false) : "/auth"}
                 className="
     flex
     items-center
@@ -500,7 +503,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
         role="dialog"
         aria-modal="true"
         aria-label="Menú de navegación"
-        aria-hidden={!menuOpen}
+        inert={!menuOpen}
         className={`
           fixed
           right-0
@@ -550,7 +553,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
     hover:opacity-90
   "
           >
-            <Logo scrolled={true} size="md" isLinkes={isLinkes} />
+            <Logo scrolled={true} size="md" href={baseLinkes + "/"} isLinkes={isLinkes || Boolean(baseLinkes)} />
           </div>
 
           {/* BOTÓN CERRAR */}
@@ -625,7 +628,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={baseLinkes + item.href}
                     onClick={() => setMenuOpen(false)}
                     aria-current={isActive ? "page" : undefined}
                     className={`
@@ -702,7 +705,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
             {isLoggedIn ? (
               <>
                 <Link
-                  href="/dashboard"
+                  href={cuenta + "/dashboard"}
                   onClick={() => setMenuOpen(false)}
                   className="
                     flex
@@ -761,7 +764,7 @@ export default function Header({ isLinkes = false }: { isLinkes?: boolean }) {
             ) : (
               <>
                 <Link
-                  href="/auth"
+                  href={isLinkes ? cuenta + accesoLinkes(false) : "/auth"}
                   onClick={() => setMenuOpen(false)}
                   className="
                     flex

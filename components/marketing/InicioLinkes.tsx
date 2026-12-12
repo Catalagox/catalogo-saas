@@ -1,6 +1,8 @@
+import { accesoLinkes } from "@/lib/sitios/acceso-linkes";
+import { origenCuenta } from "@/lib/sitios/origen-cuenta";
 import type { Metadata } from "next";
 import SantaVolando from "@/components/navidad/SantaVolando";
-import { DOMINIO_CATALAGOX, DOMINIO_LINKES, inicioRegistro } from "@/lib/sitios/direccion-publica";
+import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
 import PortadaLinkes from "./linkes/PortadaLinkes";
 import VentajasLinkes from "./linkes/VentajasLinkes";
 import PasosLinkes from "./linkes/PasosLinkes";
@@ -28,8 +30,8 @@ export const metadataLinkes: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function InicioLinkes() {
-  const registro = `https://${DOMINIO_CATALAGOX}${inicioRegistro("paginas")}`;
+export default async function InicioLinkes() {
+  const registro = (await origenCuenta()) + accesoLinkes();
 
   return (
     <div className="bg-[#f3f9f4] pt-16 text-[#14251c]">

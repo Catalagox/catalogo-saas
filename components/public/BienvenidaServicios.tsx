@@ -202,11 +202,11 @@ export default function BienvenidaServicios({ bloques, diseno, vistaPrevia, onEd
       ))}
       <footer className="mt-auto border-t border-[#dfded4] bg-white/65">
         <div className="mx-auto flex max-w-6xl justify-center px-5 py-5">
-          <a href="https://www.catalagox.com" target={vistaPrevia ? "_blank" : undefined} rel={vistaPrevia ? "noopener noreferrer" : undefined}
+          <a href="https://linkes.bio/" target={vistaPrevia ? "_blank" : undefined} rel={vistaPrevia ? "noopener noreferrer" : undefined}
             className="inline-flex items-center gap-2 rounded-full border border-[#dfded4] bg-white px-4 py-2 text-xs font-semibold hover:underline focus-visible:outline-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/Logotipo/logo-c-verde.png" alt="" width={18} height={18} className="object-contain" />
-            Creado con Catalagox
+            <img src="/logo-linkes.bio/favicon-32x32.png" alt="" width={18} height={18} className="object-contain" />
+            Creado con Linkes.bio
           </a>
         </div>
       </footer>

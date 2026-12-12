@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { cuentaPerfil } from "@/lib/perfil-plus/servidor";
-import Link from "next/link";
+import PerfilPlusDirecto from "@/components/dashboard/PerfilPlusDirecto";
 
 export default async function PerfilPlusPage({ searchParams }: {
   searchParams: Promise<{ pago?: string }>;
@@ -9,6 +9,7 @@ export default async function PerfilPlusPage({ searchParams }: {
   if (!cuenta) redirect("/dashboard");
 
   const { pago } = await searchParams;
+  if (!cuenta.activo && pago !== "confirmando") redirect("/suscripcion/perfil-plus");
   const { data: datos, error } = cuenta.activo
     ? await cuenta.supabase.rpc("resumen_perfil_plus", { p_catalogo: cuenta.sitio.id })
     : { data: [], error: null };
@@ -20,7 +21,7 @@ export default async function PerfilPlusPage({ searchParams }: {
     <section className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
       <header className={cuenta.activo ? "" : "mx-auto max-w-2xl text-center"}>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Perfil Plus</h1>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">Oculta el crédito de Catalagox en tu Perfil de enlaces y consulta las visitas y los clics.</p>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">Oculta el crédito de Linkes.bio en tu Perfil de enlaces y consulta las visitas y los clics.</p>
       </header>
       {pago === "confirmando" && !cuenta.activo && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
         Estamos esperando la confirmación de Stripe. Recarga esta página en unos segundos.
@@ -37,7 +38,9 @@ export default async function PerfilPlusPage({ searchParams }: {
           </>}
         </section>
       )}
-      <div className="text-center"><Link href="/suscripcion/perfil-plus" className="inline-flex rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">{cuenta.activo ? "Gestionar suscripción" : "Ver planes de Perfil Plus"}</Link></div>
+      {cuenta.activo && (
+        <div className="flex justify-end"><PerfilPlusDirecto activo={cuenta.activo} /></div>
+      )}
     </section>
   );
 }

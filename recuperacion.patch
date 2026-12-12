@@ -1,0 +1,144 @@
+--- a/app/(public)/auth/page.tsx
++++ b/app/(public)/auth/page.tsx
+@@ -13,7 +13,7 @@
+ import GoogleButton from "@/components/marketing/ui/GoogleButton";
+ import { supabase } from "@/lib/supabaseClient";
+ 
+-type AuthMode = "login" | "register" | "recovery" | "verify";
++type AuthMode = "login" | "register" | "recovery" | "verify" | "recoverCode";
+ 
+ function getOnboardingPath(next: string) {
+   return `/onboarding?next=${encodeURIComponent(next)}`;
+@@ -89,7 +89,8 @@
+   const isLogin = mode === "login";
+   const isRegister = mode === "register";
+   const isRecovery = mode === "recovery";
+-  const isVerify = mode === "verify";
++  const recovering = mode === "recoverCode";
++  const isVerify = mode === "verify" || recovering;
+ 
+   useEffect(() => {
+     if (!isVerify || resendCooldown <= 0) return;
+@@ -265,6 +266,15 @@
+     router.refresh();
+   };
+ 
++  const handleRecovery = async () => {
++    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
++    if (error) throw error;
++    setOtp("");
++    setMode("recoverCode");
++    setResendCooldown(60);
++    setSuccessMsg("Si existe una cuenta con ese correo, recibirás un código. Usa el más reciente.");
++  };
++
+   const handleVerify = async () => {
+     const normalizedEmail = email.trim().toLowerCase();
+     if (!/^\d{6}$/.test(otp)) {
+@@ -274,13 +284,18 @@
+     const { data, error } = await supabase.auth.verifyOtp({
+       email: normalizedEmail,
+       token: otp,
+-      type: "signup",
++      type: recovering ? "recovery" : "signup",
+     });
+     if (error) throw error;
+     if (!data.user || !data.session) {
+       throw new Error("El correo se verificó, pero no se pudo iniciar sesión. Intenta ingresar.");
+     }
+ 
++    if (recovering) {
++      window.location.replace("/auth/nueva-password");
++      return;
++    }
++
+     const destination = await resolveAuthenticatedDestination(data.user.id);
+     router.replace(destination);
+     router.refresh();
+@@ -291,6 +306,10 @@
+     setLoading(true);
+     clearMessages();
+     try {
++      if (recovering) {
++        await handleRecovery();
++        return;
++      }
+       const { error } = await supabase.auth.resend({
+         type: "signup",
+         email: email.trim().toLowerCase(),
+@@ -306,27 +325,6 @@
+     }
+   };
+ 
+-  const handleRecovery = async () => {
+-    const normalizedEmail = email.trim().toLowerCase();
+-
+-    const callbackUrl = new URL("/auth/callback", window.location.origin);
+-
+-    callbackUrl.searchParams.set("next", "/auth/nueva-password");
+-
+-    const { error } = await supabase.auth.resetPasswordForEmail(
+-      normalizedEmail,
+-      {
+-        redirectTo: callbackUrl.toString(),
+-      },
+-    );
+-
+-    if (error) throw error;
+-
+-    setSuccessMsg(
+-      "Si existe una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.",
+-    );
+-  };
+-
+   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+     event.preventDefault();
+ 
+@@ -406,7 +404,7 @@
+   }
+ 
+   const title = isVerify
+-    ? "Verifica tu correo"
++    ? (recovering ? "Código de recuperación" : "Verifica tu correo")
+     : isLogin
+     ? "Bienvenido de nuevo"
+     : isRegister
+@@ -415,12 +413,12 @@
+ 
+   const linkes = new URL(redirect, "https://www.catalagox.com").searchParams.get("origen") === "linkes";
+   const description = isVerify
+-    ? `Enviamos un código de 6 dígitos a ${email.trim().toLowerCase()}`
++    ? `Introduce el código de 6 dígitos enviado a ${email.trim().toLowerCase()}`
+     : isLogin
+     ? (linkes ? "Accede al panel de Linkes.bio" : "Accede al panel de Catalagox")
+     : isRegister
+       ? "Regístrate con tu correo. Después podrás elegir una plantilla para tu sitio."
+-      : "Te enviaremos un enlace para crear una contraseña nueva";
++      : "Te enviaremos un código para crear una contraseña nueva";
+ 
+   return (
+     <div className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8 md:p-10">
+@@ -489,7 +487,7 @@
+             disabled={loading || otp.length !== 6}
+             className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
+           >
+-            {loading ? "Verificando..." : "Verificar correo y continuar"}
++            {loading ? "Verificando..." : recovering ? "Continuar para cambiar contraseña" : "Verificar correo y continuar"}
+           </button>
+           <div className="text-center text-sm">
+             <button
+@@ -641,12 +639,12 @@
+               ? "Ingresando..."
+               : isRegister
+                 ? "Creando cuenta..."
+-                : "Enviando enlace..."
++                : "Enviando código..."
+             : isLogin
+               ? "Ingresar"
+               : isRegister
+                 ? "Crear cuenta"
+-                : "Enviar enlace de recuperación"}
++                : "Enviar código de recuperación"}
+         </button>
+       </form>
+       )}

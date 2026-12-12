@@ -1,3 +1,4 @@
+import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { redirect } from "next/navigation";
 import OnboardingForm from "@/components/auth/OnboardingForm";
@@ -49,10 +50,14 @@ export default async function OnboardingPage({
     ? metadataCountry
     : "";
 
+  const linkes = new URL(nextPath, "https://www.catalagox.com").searchParams.get("origen") === "linkes";
   return (
+    <>
+    {linkes && <div className="flex justify-center bg-white py-3"><LogoPanel size="md" linkes /></div>}
     <OnboardingForm
       initialCountryCode={initialCountryCode}
       nextPath={nextPath}
     />
+    </>
   );
 }

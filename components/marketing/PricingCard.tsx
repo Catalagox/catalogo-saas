@@ -4,6 +4,7 @@
 import { Check } from "lucide-react";
 
 interface PricingCardProps {
+  id?: string;
   title: string;
   price: string;
   period: string;
@@ -18,6 +19,7 @@ interface PricingCardProps {
 }
 
 export default function PricingCard({
+  id,
   title,
   price,
   period,
@@ -31,7 +33,7 @@ export default function PricingCard({
   onSubmit,
 }: PricingCardProps) {
   return (
-    <article className={`flex h-full flex-col rounded-2xl border bg-white p-6 shadow-sm sm:p-7 ${isPopular ? "border-emerald-600 ring-1 ring-emerald-600" : "border-slate-200"}`}>
+    <article id={id} className={`scroll-mt-24 target:ring-4 target:ring-emerald-500 flex h-full flex-col rounded-2xl border bg-white p-6 shadow-sm sm:p-7 ${isPopular ? "border-emerald-600 ring-1 ring-emerald-600" : "border-slate-200"}`}>
       <header className="border-b border-slate-100 pb-5">
         <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${badgeColor}`}>{badgeText}</span>
         <h3 className="mt-4 text-lg font-bold text-slate-900">{title}</h3>

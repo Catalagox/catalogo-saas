@@ -1,9 +1,9 @@
 import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa6";
 import Link from "next/link";
-import { DOMINIO_CATALAGOX } from "@/lib/sitios/direccion-publica";
 
-export default function Footer({ isLinkes = false }: { isLinkes?: boolean }) {
-  const featuresHref = isLinkes ? `https://${DOMINIO_CATALAGOX}/#tipos-de-sitio` : "/#tipos-de-sitio";
+
+export default function Footer({ isLinkes = false, baseLinkes = "" }: { baseLinkes?: string; isLinkes?: boolean }) {
+  const featuresHref = isLinkes ? "/#como-funciona" : "/#tipos-de-sitio";
   const currentYear = new Date().getFullYear();
 
   const socialLinks = [
@@ -69,23 +69,23 @@ export default function Footer({ isLinkes = false }: { isLinkes?: boolean }) {
             <ul className="space-y-4 text-gray-400 text-sm font-medium">
               <li>
                 <Link
-                  href={featuresHref}
+                  href={baseLinkes + featuresHref}
                   className="hover:text-emerald-500 transition-colors"
                 >
-                  Catálogos Digitales
+                  {isLinkes ? "Cómo funciona" : "Catálogos Digitales"}
                 </Link>
               </li>
               <li>
                 <Link
-                  href={featuresHref}
+                  href={baseLinkes + (isLinkes ? "/#preguntas" : featuresHref)}
                   className="hover:text-emerald-500 transition-colors"
                 >
-                  Menús con QR
+                  {isLinkes ? "Preguntas frecuentes" : "Menús con QR"}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/suscripcion"
+                  href={baseLinkes + "/suscripcion"}
                   className="hover:text-emerald-500 transition-colors"
                 >
                   Planes y Precios
@@ -100,7 +100,7 @@ export default function Footer({ isLinkes = false }: { isLinkes?: boolean }) {
             <ul className="space-y-4 text-gray-400 text-sm font-medium">
               <li>
                 <Link
-                  href="/sobre-nosotros"
+                  href={baseLinkes + "/sobre-nosotros"}
                   className="hover:text-emerald-500 transition-colors"
                 >
                   Sobre Nosotros
@@ -108,7 +108,7 @@ export default function Footer({ isLinkes = false }: { isLinkes?: boolean }) {
               </li>
               <li>
                 <Link
-                  href="/contacto"
+                  href={baseLinkes + "/contacto"}
                   className="hover:text-emerald-500 transition-colors"
                 >
                   Contacto
@@ -123,7 +123,7 @@ export default function Footer({ isLinkes = false }: { isLinkes?: boolean }) {
             <ul className="space-y-4 text-gray-400 text-sm font-medium">
               <li>
                 <Link
-                  href="/terminos"
+                  href={baseLinkes + "/terminos"}
                   className="hover:text-emerald-500 transition-colors"
                 >
                   Términos y Condiciones
@@ -131,7 +131,7 @@ export default function Footer({ isLinkes = false }: { isLinkes?: boolean }) {
               </li>
               <li>
                 <Link
-                  href="/privacidad"
+                  href={baseLinkes + "/privacidad"}
                   className="hover:text-emerald-500 transition-colors"
                 >
                   Política de Privacidad

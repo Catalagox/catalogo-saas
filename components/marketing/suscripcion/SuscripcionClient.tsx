@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Store, Crown, CalendarDays, Check } from "lucide-react";
 
 import { supabase } from "@/lib/supabaseClient";
 import { PLANES_TIENDA } from "@/lib/planes-tienda";
-import PricingCard from "@/components/marketing/PricingCard";
+import styles from "./PlanesPerfil.module.css";
 import BotonSuscripcionPortal from "@/components/dashboard/ajustes/BotonSuscripcionPortal";
 
 interface EstadoSuscripcion {
@@ -18,14 +18,14 @@ interface EstadoSuscripcion {
 
 type PlanKey = "basic_monthly" | "pro_monthly" | "pro_annual";
 
-export default function SuscripcionClient() {
+export default function SuscripcionClient({ cuenta = "" }: { cuenta?: string }) {
   const router = useRouter();
 
   const [puedeElegirGratis, setPuedeElegirGratis] = useState(false);
   const [cambiandoGratis, setCambiandoGratis] = useState(false);
   const [errorCambio, setErrorCambio] = useState("");
   const [loadingPlan, setLoadingPlan] = useState<string>("");
-  const [revisandoCuenta, setRevisandoCuenta] = useState(true);
+  const [revisandoCuenta, setRevisandoCuenta] = useState(!cuenta);
   const [errorCuenta, setErrorCuenta] = useState("");
 
   const [tieneClienteStripe, setTieneClienteStripe] = useState(false);
@@ -33,6 +33,7 @@ export default function SuscripcionClient() {
     useState(false);
 
   useEffect(() => {
+    if (cuenta) return;
     let activo = true;
 
     const revisarCuenta = async () => {
@@ -91,7 +92,7 @@ export default function SuscripcionClient() {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [cuenta]);
 
   const handleSuscribirse = async (planKey: PlanKey) => {
     if (
@@ -103,6 +104,10 @@ export default function SuscripcionClient() {
       return;
     }
 
+    if (cuenta) {
+      window.location.assign(cuenta + "/suscripcion#plan-" + planKey);
+      return;
+    }
     setLoadingPlan(planKey);
 
     try {
@@ -174,50 +179,24 @@ export default function SuscripcionClient() {
     loadingPlan !== "" || cambiandoGratis;
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-emerald-50/60 via-white to-white px-5 py-8 text-slate-900 md:px-8 md:py-12">
-      <div className="relative z-10 mx-auto max-w-7xl">
-
-        {/* Botón para volver */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            disabled={cambiandoGratis}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50"
-          >
-            <ArrowLeft size={18} />
-            Volver
+    <section className={styles.fondo}>
+      <div className={styles.contenido}>
+        <div className={styles.opciones}>
+          <button type="button" className={styles.volver} onClick={() => cuenta ? router.push("/") : router.back()} disabled={cambiandoGratis}>
+            <ArrowLeft size={18} aria-hidden="true" /> Volver
           </button>
           {puedeElegirGratis ? (
-            <button type="button" onClick={() => void elegirGratis()} disabled={Boolean(loadingPlan) || cambiandoGratis}
-              className="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">
+            <button type="button" className={styles.volver} onClick={() => void elegirGratis()} disabled={Boolean(loadingPlan) || cambiandoGratis}>
               {cambiandoGratis ? "Abriendo plantillas…" : "Elegir una página gratis"}
             </button>
           ) : !revisandoCuenta && (
-            <Link href="/crear-pagina-web/plantillas#paginas-web"
-              className="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
-              Ver plantillas de páginas gratis
-            </Link>
+            <Link className={styles.volver} href={cuenta + "/crear-pagina-web/plantillas#paginas-web"}>Ver plantillas de páginas gratis</Link>
           )}
         </div>
-
-        {errorCambio && <p role="alert" className="mb-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{errorCambio}</p>}
-
-        {/* Encabezado principal */}
-        <div className="mb-10 text-center md:mb-12">
-          <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-slate-900 md:text-5xl">
-            Lleva tu tienda online al{" "}
-            <br className="hidden sm:block" />
-            <span className="text-emerald-600">
-              siguiente nivel
-            </span>
-          </h1>
-
-          <p className="mx-auto max-w-2xl text-base font-medium leading-relaxed text-slate-600 md:text-lg">
-            Publica tus productos, gestiona tus ventas y
-            recibe pedidos por WhatsApp con tu propia tienda
-            virtual profesional.
-          </p>
+        {errorCambio && <p role="alert" className={styles.error}>{errorCambio}</p>}
+        <div className={styles.titulo}>
+          <h1>Elige el plan para <span>tu tienda</span></h1>
+          <p>Publica tus productos y recibe pedidos por WhatsApp sin comisiones por venta.</p>
         </div>
 
         {/* Error de comprobación */}
@@ -239,35 +218,41 @@ export default function SuscripcionClient() {
         )}
 
         {/* Tarjetas de precios */}
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {PLANES_TIENDA.map((plan) => (
-            <PricingCard
-              key={plan.key}
-              title={plan.title}
-              price={plan.price}
-              period={plan.period}
-              badgeText={plan.badgeText}
-              badgeColor={plan.badgeColor}
-              features={plan.features}
-              isPopular={plan.isPopular}
-              subPriceText={plan.subPriceText}
-              isLoading={loadingPlan === plan.key}
-              isDisabled={deshabilitarPlanes}
-              onSubmit={() => handleSuscribirse(plan.key)}
-            />
-          ))}
+        <div className={styles.tres}>
+          {PLANES_TIENDA.map(plan => {
+            const anual = plan.key === "pro_annual";
+            const Icono = anual ? CalendarDays : plan.key === "basic_monthly" ? Store : Crown;
+            return (
+              <article id={"plan-" + plan.key} key={plan.key} className={anual ? styles.anual : styles.tarjeta}>
+                <div className={styles.fila}>
+                  <Icono size={26} aria-hidden="true" />
+                  {anual && <span>Ahorra 10 %</span>}
+                </div>
+                <h2>{plan.title}</h2>
+                <div className={styles.precio}><strong>${plan.price}</strong> USD {plan.period}</div>
+                <p>{plan.subPriceText ?? plan.badgeText}</p>
+                <ul>{plan.features.map(item => (
+                  <li key={item}><Check size={18} aria-hidden="true" />{item}</li>
+                ))}</ul>
+                <button type="button" disabled={deshabilitarPlanes} onClick={() => void handleSuscribirse(plan.key)}>
+                  {loadingPlan === plan.key ? "Abriendo Stripe…" : "Elegir " + plan.title}
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </button>
+              </article>
+            );
+          })}
         </div>
 
         {/* Acceso al portal de Stripe */}
         {tieneClienteStripe && (
-          <div className="mx-auto mt-10 max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold text-slate-900">
+          <div className="mx-auto mt-10 max-w-4xl rounded-lg border border-white/15 bg-neutral-900 p-6 text-center shadow-sm sm:p-8">
+            <h2 className="text-xl font-bold text-white">
               {tieneSuscripcionEnCurso
                 ? "Ya tienes una suscripción"
                 : "Gestiona tu facturación"}
             </h2>
 
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-neutral-300">
               {tieneSuscripcionEnCurso
                 ? "Si tienes un pago pendiente, puedes actualizar tu tarjeta. También puedes revisar tus pagos o cancelar tu suscripción desde Stripe."
                 : "Puedes revisar tus pagos anteriores en Stripe. Si quieres volver a contratar un plan, selecciona una de las opciones de arriba."}
@@ -280,11 +265,11 @@ export default function SuscripcionClient() {
         )}
 
         {/* Soporte */}
-        <p className="mt-16 text-center text-sm text-slate-500">
+        <p className="mt-16 text-center text-sm text-neutral-300">
           ¿Tienes alguna duda sobre nuestras tiendas online?{" "}
           <Link
             href="/contacto"
-            className="font-bold text-emerald-600 transition-colors hover:underline"
+            className="font-bold text-[#1ed760] transition-colors hover:underline"
           >
             Habla con nuestro equipo
           </Link>

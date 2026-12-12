@@ -415,9 +415,9 @@ export default function FormularioBienvenida({
                   <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={diseno.ocultarCredito === true}
                       onChange={(evento) => cambiarDiseno({ ocultarCredito: evento.target.checked || undefined })} />
-                    Ocultar «Creado con Catalagox»
+                    Ocultar «Creado con Linkes.bio»
                   </label>
-                ) : <a className="block text-sm underline" href="/dashboard/perfil-plus">Quita el crédito con Perfil Plus</a>
+                ) : <a className="block text-sm underline" href="/suscripcion/perfil-plus">Oculta «Creado con Linkes.bio» con Perfil Plus</a>
               )}
               {vistaPanel === "diseno" && (
                 <div className="flex flex-wrap gap-2">
