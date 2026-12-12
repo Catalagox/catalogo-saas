@@ -306,8 +306,8 @@ export default function FormularioBienvenida({
       dispositivo={dispositivo}
       setDispositivo={setDispositivo}
       etiquetaPanel={seleccion?.tipo === "foto" ? bienvenida ? "Editar imagen de portada" : "Editar foto de perfil"
-        : seleccion?.tipo === "fondo" ? "Editar fondo exterior"
-        : seleccion?.tipo === "main" ? "Editar fondo del contenido"
+        : seleccion?.tipo === "fondo" ? (perfil ? "Fondo de la página" : "Editar fondo exterior")
+        : seleccion?.tipo === "main" ? (perfil ? "Fondo de la página" : "Editar fondo del contenido")
         : seleccion?.tipo === "bloque" ? `Editar ${datos.find((bloque) => bloque.id === seleccion.id)?.texto.trim() || "componente"}`
         : perfil ? "Perfil de enlaces" : "Bienvenida"}
       estadoPreview="actualizada"
@@ -437,17 +437,6 @@ export default function FormularioBienvenida({
               {vistaPanel === "componentes" && !seleccion && (
                 <p className="text-sm">Elige un elemento en la vista previa o desde Secciones para editarlo.</p>
               )}
-              {vistaPanel === "diseno" && (
-                <div className="flex flex-wrap gap-2">
-                  {([{ tipo: "fondo", nombre: "Fondo exterior" }, { tipo: "main", nombre: "Fondo del contenido" }] as const).map(({ tipo, nombre }) => (
-                    <button key={tipo} type="button" aria-pressed={(seleccion?.tipo ?? "fondo") === tipo}
-                      onClick={() => editarElemento({ tipo })}
-                      className="rounded-lg border border-[var(--border-card)] px-2 py-1 text-sm aria-pressed:border-green-500">
-                      {nombre}
-                    </button>
-                  ))}
-                </div>
-              )}
               {seleccion?.tipo === "foto" && (
                 <fieldset ref={elementoSeleccionado} disabled={operacion !== null} className="space-y-2 rounded-xl border border-green-500 p-3">
                   <legend className="px-1 text-sm font-semibold">Foto de perfil</legend>
@@ -474,15 +463,23 @@ export default function FormularioBienvenida({
               )}
               {vistaPanel === "diseno" && (
                 <fieldset ref={elementoSeleccionado} disabled={operacion !== null} className="space-y-3 rounded-xl border border-green-500 p-3">
-                  <legend className="px-1 text-sm font-semibold">{seleccion?.tipo !== "main" ? "Fondo exterior" : "Fondo del contenido"}</legend>
-                  {seleccion?.tipo !== "main" ? (
-                    <ColorEditor nombre="Color del fondo" valor={diseno.fondo} inicial="#052e26" cambiar={(fondo) => cambiarDiseno({ fondo })} />
-                  ) : (
-                    <>
-                      <ColorEditor nombre="Color del contenido" valor={diseno.fondoMain} inicial="#064e3b" cambiar={(fondoMain) => cambiarDiseno({ fondoMain })} />
-                      <ColorEditor nombre="Color del texto" valor={diseno.texto} inicial="#ffffff" cambiar={(texto) => cambiarDiseno({ texto })} />
-                    </>
-                  )}
+                  <legend className="px-1 text-sm font-semibold">Fondo de la página</legend>
+                  <ColorEditor nombre="Color de toda la página" valor={diseno.fondo} inicial="#052e26"
+                    cambiar={(fondo) => cambiarDiseno({ fondo, fondoMain: undefined })} />
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Este color cubre toda la página, incluidos los bordes y el centro.
+                  </p>
+                  <div className="space-y-2 border-t border-[var(--border-card)] pt-3">
+                    <ColorEditor nombre="Color aparte para la tarjeta" valor={diseno.fondoMain}
+                      inicial={diseno.fondo ?? "#064e3b"} cambiar={(fondoMain) => cambiarDiseno({ fondoMain })} />
+                    {diseno.fondoMain && (
+                      <button type="button" className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                        onClick={() => cambiarDiseno({ fondo: diseno.fondoMain, fondoMain: undefined })}>
+                        Usar el color de la tarjeta en toda la página
+                      </button>
+                    )}
+                  </div>
+                  <ColorEditor nombre="Color del texto" valor={diseno.texto} inicial="#ffffff" cambiar={(texto) => cambiarDiseno({ texto })} />
                 </fieldset>
               )}
             </div>
