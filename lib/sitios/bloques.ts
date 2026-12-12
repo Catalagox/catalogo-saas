@@ -1,4 +1,4 @@
-export const fondosPlus = { aurora: "Aurora", ocaso: "Atardecer", estrellas: "Estrellas", burbujas: "Burbujas" } as const;
+export const fondosPlus = { aurora: "Aurora", ocaso: "Atardecer", estrellas: "Estrellas", burbujas: "Burbujas", navidad: "Navidad · Nieve y luces" } as const;
 export type FondoAnimado = keyof typeof fondosPlus;
 export function validarFondo(valor: unknown): FondoAnimado | undefined {
   return typeof valor === "string" && Object.prototype.hasOwnProperty.call(fondosPlus, valor)

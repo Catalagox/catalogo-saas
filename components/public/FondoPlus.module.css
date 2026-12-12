@@ -30,3 +30,36 @@
 @keyframes fluir {from{transform:translate(-8%,-6%) scale(1.08)}to{transform:translate(8%,6%) scale(1.23)}}
 @keyframes subir {from{transform:translateY(240px)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.capa > div{animation:none!important}}
+
+.capa .nevada {
+  inset:-180px -24px 0;
+  background-image:
+    radial-gradient(circle at 13% 24%, #fff9 1px, transparent 1.8px),
+    radial-gradient(circle at 63% 68%, #fffd 1.6px, transparent 2.6px),
+    radial-gradient(circle at 78% 36%, #ffffffe0 1px, transparent 2px),
+    radial-gradient(circle at 35% 89%, #fff8 2px, transparent 3.2px);
+  background-size:119px 90px,213px 180px,157px 180px,281px 180px;
+  animation:nevar 7s linear infinite;
+}
+.copos {
+  position:absolute;top:-360px;left:-24px;width:calc(100% + 48px);height:calc(100% + 360px);
+  opacity:.74;filter:drop-shadow(0 1px 1px #28527766);
+  animation:copos 12s linear infinite;
+}
+.guia {position:absolute;top:0;left:0;width:100%;height:48px}
+.bombilla {animation:encender 3s ease-in-out infinite alternate}
+@keyframes encender {from{opacity:.58}to{opacity:1}}
+@keyframes nevar {
+  0% {transform:translate(0,0)}
+  50% {transform:translate(14px,90px)}
+  100% {transform:translate(0,180px)}
+}
+@keyframes copos {
+  0% {transform:translate(0,0)}
+  25% {transform:translate(-18px,90px)}
+  75% {transform:translate(18px,270px)}
+  100% {transform:translate(0,360px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .copos,.bombilla {animation:none}
+}

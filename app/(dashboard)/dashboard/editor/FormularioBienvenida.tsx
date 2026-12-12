@@ -348,7 +348,7 @@ export default function FormularioBienvenida({
           )}
           {(perfil || bienvenida) && vistaPanel === "diseno" && (
             <fieldset disabled={operacion !== null} className="space-y-3 rounded-xl border border-[var(--border-card)] p-3 text-sm">
-              <legend className="px-1 font-semibold">Fondos animados · Plus</legend>
+              <legend className="px-1 font-semibold">Fondo animado · Plus</legend>
               {plusActivo ? (
                 <>
                   <label className="block">Efecto sobre el color de fondo
@@ -367,7 +367,7 @@ export default function FormularioBienvenida({
                 </>
               ) : (
                 <div className="space-y-2">
-                  <p>Desbloquea Aurora, Atardecer, Estrellas y Burbujas. También podrás ocultar «Creado con Linkes.bio».</p>
+                  <p>Desbloquea el fondo animado con Perfil Plus. También podrás ocultar «Creado con Linkes.bio».</p>
                   <a className="inline-flex font-semibold underline" href="/suscripcion/perfil-plus" target="_blank" rel="noopener noreferrer">Ver Perfil Plus</a>
                 </div>
               )}

@@ -39,7 +39,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
     { id: "anual" as const, nombre: "Plus anual", precio: "14,40", nota: "Equivale a USD 1,20 al mes", icono: CalendarDays },
   ];
   const basico = ["Dirección propia para tu perfil", "Enlaces a redes sociales y WhatsApp", "Plantillas gratuitas", "Foto de perfil y colores personalizados"];
-  const plus = ["4 fondos animados", "Insignia Plus en tu foto de perfil", "Visitas y clics por enlace", "Ocultar «Creado con Linkes.bio»"];
+  const plus = ["Fondo animado", "Insignia Plus en tu foto de perfil", "Visitas y clics por enlace", "Ocultar «Creado con Linkes.bio»"];
   const previstas = ["Fondos con imagen o video propio", "Botones animados y con imágenes", "Tipografías y plantillas exclusivas", "Estadísticas por país y dispositivo", "Enlaces programados", "Enlaces con contraseña", "Música con reproductor"];
 
   return (
