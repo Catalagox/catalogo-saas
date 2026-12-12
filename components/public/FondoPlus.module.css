@@ -1,0 +1,32 @@
+.capa {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:paint}
+.capa > div {position:absolute;inset:-12%;background-repeat:repeat}
+.aurora {
+  background:radial-gradient(ellipse at 15% 25%,#15ed995e,transparent 49%),
+    radial-gradient(ellipse at 85% 70%,#865aff66,transparent 50%),
+    radial-gradient(ellipse at 45% 83%,#04c7e652,transparent 45%);
+  animation:fluir 12s ease-in-out infinite alternate;
+}
+.ocaso {
+  background:radial-gradient(ellipse at 8% 80%,#ff528270,transparent 54%),
+    radial-gradient(ellipse at 85% 12%,#ffb02b66,transparent 48%),
+    radial-gradient(ellipse at 60% 58%,#cb3ca840,transparent 50%);
+  animation:fluir 15s ease-in-out infinite alternate-reverse;
+}
+.capa .estrellas,.capa .burbujas {inset:-240px 0 0;animation:subir 24s linear infinite}
+.estrellas {
+  background-image:radial-gradient(circle at 13% 26%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 82% 64%,#b5dfff 0 1px,transparent 2px),
+    radial-gradient(circle at 46% 82%,#fceab5 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 63% 14%,#ffffff91 0 1px,transparent 2px);
+  background-size:137px 120px,191px 240px,247px 240px,213px 120px;
+}
+.capa .burbujas {
+  background-image:radial-gradient(circle at 20% 32%,#00cde421 0 15px,#50ddf563 16px,transparent 17px),
+    radial-gradient(circle at 75% 72%,#bcbaff30 0 28px,#baaaff55 29px,transparent 30px),
+    radial-gradient(circle at 84% 12%,#24e89a47 0 7px,transparent 8px);
+  background-size:207px 240px,307px 240px,173px 120px;
+  animation-duration:16s;
+}
+@keyframes fluir {from{transform:translate(-8%,-6%) scale(1.08)}to{transform:translate(8%,6%) scale(1.23)}}
+@keyframes subir {from{transform:translateY(240px)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.capa > div{animation:none!important}}

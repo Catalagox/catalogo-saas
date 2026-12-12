@@ -3,7 +3,7 @@
 import { accesoLinkes, type PeriodoPlus } from "@/lib/sitios/acceso-linkes";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Check, LockKeyhole, BadgeCheck, Crown, Link2, CalendarDays } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, X, LockKeyhole, BadgeCheck, Crown, Link2, CalendarDays } from "lucide-react";
 import styles from "./PlanesPerfil.module.css";
 
 export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }: { cuenta?: string; activo: boolean; tieneCliente: boolean }) {
@@ -38,8 +38,9 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
     { id: "mensual" as const, nombre: "Plus mensual", precio: "2", nota: "Pago mes a mes", icono: Crown },
     { id: "anual" as const, nombre: "Plus anual", precio: "14,40", nota: "Equivale a USD 1,20 al mes", icono: CalendarDays },
   ];
-  const basico = ["Dirección propia para tu perfil", "Enlaces a tus redes y WhatsApp", "Plantillas gratuitas"];
-  const plus = ["Todos los beneficios del perfil gratis", "Insignia Plus en tu foto de perfil", "Visitas a tu perfil", "Clics por enlace", "Oculta «Creado con Linkes.bio»"];
+  const basico = ["Dirección propia para tu perfil", "Enlaces a redes sociales y WhatsApp", "Plantillas gratuitas", "Foto de perfil y colores personalizados"];
+  const plus = ["4 fondos animados", "Insignia Plus en tu foto de perfil", "Visitas y clics por enlace", "Ocultar «Creado con Linkes.bio»"];
+  const previstas = ["Fondos con imagen o video propio", "Botones animados y con imágenes", "Tipografías y plantillas exclusivas", "Estadísticas por país y dispositivo", "Enlaces programados", "Enlaces con contraseña", "Música con reproductor"];
 
   return (
     <section className={styles.fondo}>
@@ -49,7 +50,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
         </Link>
         <div className={styles.titulo}>
           <h1>{activo ? "Tu plan Perfil Plus" : cuenta ? <>Elige el plan para <span>tu perfil</span></> : <>Elige tu plan de <span>Perfil Plus</span></>}</h1>
-          <p>{activo ? "Tu suscripción está activa." : cuenta ? "Empieza gratis o descubre qué enlaces reciben más clics con Perfil Plus." : "Mantén tu perfil gratis o elige Plus para destacar tu foto y consultar tus estadísticas."}</p>
+          <p>{activo ? "Tu acceso a Perfil Plus está activo." : cuenta ? "Empieza gratis o descubre qué enlaces reciben más clics con Perfil Plus." : "Mantén tu perfil gratis o elige Plus para destacar tu foto y consultar tus estadísticas."}</p>
         </div>
         {!activo && <div className={styles.tres}>
           {planes.map(({id, nombre, precio, nota, icono: Icono}) => (
@@ -61,9 +62,21 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
               <h2>{nombre}</h2>
               <div className={styles.precio}><strong>${precio}</strong> USD / {id === "anual" ? "año" : "mes"}</div>
               <p>{nota}</p>
-              <ul>{(id === "gratis" ? basico : plus).map(texto =>
-                <li key={texto}>{texto.startsWith("Insignia") ? <BadgeCheck size={18} style={{ color: "white" }} fill="#1685f8" stroke="white" aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}{texto}</li>
-              )}</ul>
+              <ul>
+                {basico.map(texto => <li key={texto}><Check size={18} aria-hidden="true" />{texto}</li>)}
+                {plus.map(texto => <li key={texto} className={id === "gratis" ? styles.excluida : undefined}>
+                  {id === "gratis" ? <><X size={18} aria-hidden="true" /><span className="sr-only">No incluido: </span></>
+                    : texto.startsWith("Insignia") ? <BadgeCheck size={18} fill="#1685f8" stroke="white" aria-hidden="true" />
+                    : <Check size={18} aria-hidden="true" />}{texto}
+                </li>)}
+              </ul>
+              <details className={styles.futuro}>
+                <summary>En estudio para Plus</summary>
+                <p>Estas ideas aún no están disponibles y no forman parte de la compra.</p>
+                <ul>{previstas.map(texto => <li key={texto}>
+                  {id === "gratis" ? <X size={16} aria-hidden="true" /> : <span aria-hidden="true">–</span>}{texto}
+                </li>)}</ul>
+              </details>
               {id === "gratis" && !cuenta ? (
                 <Link className={styles.actual} href="/dashboard">Seguir con mi plan gratis <ArrowUpRight size={18} aria-hidden="true" /></Link>
               ) : <button type="button" disabled={Boolean(cargando)}
@@ -78,7 +91,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
         {tieneCliente && <button type="button" disabled={Boolean(cargando)} onClick={() => void continuar("portal")} className={styles.portal}>
           {cargando === "portal" ? "Abriendo Stripe…" : "Gestionar suscripción"}
         </button>}
-        {activo && !tieneCliente && <p className={styles.pie}>Tu perfil ya tiene acceso a las funciones Plus.</p>}
+        {activo && !tieneCliente && <p className={styles.pie}>Tienes acceso de cortesía. No se generará un cobro por esta cortesía.</p>}
         {!activo && <p className={styles.pie}><LockKeyhole size={15} aria-hidden="true" />
           {cuenta ? "Registro en Catalagox y pagos con Stripe." : "Los planes de pago se renuevan automáticamente. Confirma el pago en Stripe."}
         </p>}

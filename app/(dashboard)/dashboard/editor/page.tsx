@@ -89,7 +89,7 @@ export default async function EditorPagina({
     }
   }
 
-  const { data: plan } = await supabase.from("perfil_plus").select("vence_el").eq("catalogo_id", sitio.id).maybeSingle();
+  const { data: plan } = await supabase.from("perfil_plus_acceso").select("vence_el").eq("catalogo_id", sitio.id).maybeSingle();
 
   const identidadGoogle = user.identities?.find((identidad) => identidad.provider === "google");
   const fotoGoogle = identidadGoogle?.identity_data?.avatar_url ?? identidadGoogle?.identity_data?.picture;

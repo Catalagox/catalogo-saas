@@ -1,3 +1,10 @@
+export const fondosPlus = { aurora: "Aurora", ocaso: "Atardecer", estrellas: "Estrellas", burbujas: "Burbujas" } as const;
+export type FondoAnimado = keyof typeof fondosPlus;
+export function validarFondo(valor: unknown): FondoAnimado | undefined {
+  return typeof valor === "string" && Object.prototype.hasOwnProperty.call(fondosPlus, valor)
+    ? valor as FondoAnimado : undefined;
+}
+
 export const tiposBloque = {
   titulo: { etiqueta: "Título", maximo: 120 },
   texto: { etiqueta: "Descripción", maximo: 1000 },
@@ -96,6 +103,7 @@ export type DisenoPerfil = {
   imagenGaleria?: string;
   temaBienvenida?: "azul" | "terracota";
   fotoPlus?: string;
+  animacion?: FondoAnimado;
   ocultarCredito?: boolean;
   fondo?: string;
   fondoMain?: string;
@@ -160,6 +168,7 @@ export function leerDisenoPerfil(bloques: BloqueSitio[]): DisenoPerfil {
     imagenGaleria: typeof diseno?.imagenGaleria === "string" ? diseno.imagenGaleria : undefined,
     foto: enlaceHttps(typeof diseno?.foto === "string" ? diseno.foto : undefined) ?? undefined,
     fotoPlus: typeof diseno?.fotoPlus === "string" && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(diseno.fotoPlus) ? diseno.fotoPlus : undefined,
+    animacion: validarFondo(diseno?.animacion),
     ocultarCredito: diseno?.ocultarCredito === true ? true : undefined,
     fondo: colorPerfil(diseno?.fondo),
     fondoMain: colorPerfil(diseno?.fondoMain),

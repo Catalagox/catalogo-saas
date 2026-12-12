@@ -24,7 +24,7 @@ export async function cuentaPerfil() {
   const cuenta = await sitioPaginaDeSesion();
   if (!cuenta) return null;
   const { supabase, sitio } = cuenta;
-  const { data: plan, error: errorPlan } = await supabase.from("perfil_plus")
+  const { data: plan, error: errorPlan } = await supabase.from("perfil_plus_acceso")
     .select("stripe_customer_id, vence_el").eq("catalogo_id", sitio.id).maybeSingle();
   if (errorPlan) throw errorPlan;
   return { ...cuenta, plan, activo: Boolean(plan?.vence_el && Date.parse(plan.vence_el) > Date.now()) };

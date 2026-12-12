@@ -2,13 +2,15 @@ import { Fragment, type CSSProperties } from "react";
 import estilos from "./BienvenidaServicios.module.css";
 import { ArrowUpRight, BriefcaseBusiness, Plus } from "lucide-react";
 import { colorPerfil, enlaceHttps, leerTipografiaBienvenida, type BloqueSitio, type DisenoPerfil, type SeleccionPerfil } from "@/lib/sitios/bloques";
+import FondoPlus from "./FondoPlus";
 import EnlacePerfil from "./EnlacePerfil";
 import { obtenerIconoPerfil } from "./iconosPerfil";
 import { imagenPortadaBienvenida, obtenerContenidoBienvenida } from "@/lib/sitios/bienvenida";
 
 const fuentes = { serif: 'Georgia, "Times New Roman", serif', verdana: "Verdana, Geneva, sans-serif" };
 
-export default function BienvenidaServicios({ bloques, diseno, vistaPrevia, onEditar, onAgregarServicio, onEditarNombre }: {
+export default function BienvenidaServicios({ plusActivo = false, bloques, diseno, vistaPrevia, onEditar, onAgregarServicio, onEditarNombre }: {
+  plusActivo?: boolean;
   bloques: BloqueSitio[];
   diseno: DisenoPerfil;
   vistaPrevia: boolean;
@@ -113,8 +115,10 @@ export default function BienvenidaServicios({ bloques, diseno, vistaPrevia, onEd
         onEditar({ tipo: objetivo.closest("header") ? "fondo" : "main" });
       } : undefined}
       style={{ fontFamily: diseno.fuenteBienvenida ? fuentes[diseno.fuenteBienvenida] : undefined, backgroundColor: diseno.fondoMain ?? "#ffffff", color: diseno.texto ?? "#122923", "--bienvenida-boton": tema.boton, "--bienvenida-contacto": tema.contacto } as CSSProperties}>
-      <article className="flex w-full flex-1 flex-col">
+      <article className="relative isolate flex w-full flex-1 flex-col">
+        {plusActivo && <FondoPlus efecto={diseno.animacion} />}
         <header className="relative isolate overflow-hidden px-5 pb-32 pt-8 @min-[700px]:pb-36 @min-[700px]:pt-12 text-center text-white sm:px-9" style={{ backgroundColor: diseno.fondo ?? "#071f24" }}>
+          {plusActivo && <FondoPlus efecto={diseno.animacion} />}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-45 [background-image:radial-gradient(circle,#86dabb_1px,transparent_1.5px)] [background-position:center_bottom] [background-size:13px_13px] [mask-image:linear-gradient(0deg,black,transparent_75%)]" />
           {onEditar && <button type="button" aria-label="Editar fondo del encabezado"
             className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px]"
@@ -200,7 +204,7 @@ export default function BienvenidaServicios({ bloques, diseno, vistaPrevia, onEd
       )
         )}</Fragment>
       ))}
-      <footer className="mt-auto border-t border-[#dfded4] bg-white/65">
+      {!(plusActivo && diseno.ocultarCredito) && <footer className="mt-auto border-t border-[#dfded4] bg-white/65">
         <div className="mx-auto flex max-w-6xl justify-center px-5 py-5">
           <a href="https://linkes.bio/" target={vistaPrevia ? "_blank" : undefined} rel={vistaPrevia ? "noopener noreferrer" : undefined}
             className="inline-flex items-center gap-2 rounded-full border border-[#dfded4] bg-white px-4 py-2 text-xs font-semibold hover:underline focus-visible:outline-2">
@@ -209,7 +213,7 @@ export default function BienvenidaServicios({ bloques, diseno, vistaPrevia, onEd
             Creado con Linkes.bio
           </a>
         </div>
-      </footer>
+      </footer>}
       </article>
     </div>
   );

@@ -3,6 +3,7 @@
 import { Badge, Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { colorPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, obtenerFotoPerfil, type BloqueSitio, type SeleccionPerfil } from "@/lib/sitios/bloques";
+import FondoPlus from "./FondoPlus";
 import BienvenidaServicios from "./BienvenidaServicios";
 import EnlacePerfil from "./EnlacePerfil";
 
@@ -58,7 +59,7 @@ export default function BloquesPagina({
   }, [slugMedido]);
 
   if (esBienvenidaServicios(bloques)) {
-    return <BienvenidaServicios bloques={bloques} diseno={diseno} vistaPrevia={vistaPrevia} onEditar={onEditar} onAgregarServicio={onAgregarServicio} onEditarNombre={onEditarNombre} />;
+    return <BienvenidaServicios plusActivo={plusActivo} bloques={bloques} diseno={diseno} vistaPrevia={vistaPrevia} onEditar={onEditar} onAgregarServicio={onAgregarServicio} onEditarNombre={onEditarNombre} />;
   }
 
   if (perfil) {
@@ -83,9 +84,10 @@ export default function BloquesPagina({
 
     return (
       <div
-        className={`relative min-h-[inherit] flex-1 px-4 py-8 text-center text-white sm:px-7 sm:py-12 ${diseno.fondo ? "" : "bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-950"}`}
+        className={`relative isolate min-h-[inherit] flex-1 px-4 py-8 text-center text-white sm:px-7 sm:py-12 ${diseno.fondo ? "" : "bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-950"}`}
         style={{ backgroundColor: diseno.fondo, color: diseno.texto }}
       >
+        {plusActivo && <FondoPlus efecto={diseno.animacion} />}
         {onEditar && (
           <button type="button" aria-label="Editar fondo exterior" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px]" onClick={() => onEditar({ tipo: "fondo" })} />
         )}

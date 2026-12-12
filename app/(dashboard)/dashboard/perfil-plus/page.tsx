@@ -38,7 +38,7 @@ export default async function PerfilPlusPage({ searchParams }: {
           </>}
         </section>
       )}
-      {cuenta.activo && (
+      {cuenta.activo && cuenta.plan?.stripe_customer_id && (
         <div className="flex justify-end"><PerfilPlusDirecto activo={cuenta.activo} /></div>
       )}
     </section>

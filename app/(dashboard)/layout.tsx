@@ -181,7 +181,7 @@ export default function DashboardLayout({
             origen = origen || localStorage.getItem("marca-panel:" + catalogo.id);
           } catch { /* Usar la marca de la cuenta. */ }
           setLinkes(marcaPanel(catalogo.tipo_sitio, origen, catalogo.dominio_enlace_publico));
-          const { data: plan } = await supabase.from("perfil_plus").select("vence_el")
+          const { data: plan } = await supabase.from("perfil_plus_acceso").select("vence_el")
             .eq("catalogo_id", catalogo.id).maybeSingle();
           if (!active) return;
           setPerfilPlusActivo(Boolean(plan?.vence_el && Date.parse(plan.vence_el) > Date.now()));

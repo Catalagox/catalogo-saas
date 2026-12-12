@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Blocks, Layers, Palette } from "lucide-react";
 import EditorSitio, { usePanelEditor, type AvisoEditor } from "@/components/dashboard/editor/EditorSitio";
 import BloquesPagina from "@/components/public/BloquesPagina";
-import { accesosPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, leerFuenteBienvenida, tiposBloque, type BloqueSitio, type DisenoEnlace, type DisenoPerfil, type DisenoTarjetasBienvenida, type DisenoTituloBienvenida, type SeleccionPerfil, type TipoBloque } from "@/lib/sitios/bloques";
+import { fondosPlus, validarFondo, accesosPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, leerFuenteBienvenida, tiposBloque, type BloqueSitio, type DisenoEnlace, type DisenoPerfil, type DisenoTarjetasBienvenida, type DisenoTituloBienvenida, type SeleccionPerfil, type TipoBloque } from "@/lib/sitios/bloques";
 import { serviciosEjemploBienvenida } from "@/lib/sitios/bienvenida";
 import { galeriaPlantillas, imagenBienvenida } from "@/lib/sitios/galeria";
 import { completarEnlace, mostrarEnlace, prefijoRed, prefijoWhatsApp } from "@/lib/sitios/enlaces-editor";
@@ -342,6 +342,33 @@ export default function FormularioBienvenida({
               ))}
             </div>
           )}
+          {(perfil || bienvenida) && vistaPanel === "diseno" && (
+            <fieldset disabled={operacion !== null} className="space-y-3 rounded-xl border border-[var(--border-card)] p-3 text-sm">
+              <legend className="px-1 font-semibold">Fondos animados · Plus</legend>
+              {plusActivo ? (
+                <>
+                  <label className="block">Efecto sobre el color de fondo
+                    <select className={inputClass} value={diseno.animacion ?? ""}
+                      onChange={(e) => cambiarDiseno({ animacion: validarFondo(e.target.value) })}>
+                      <option value="">Sin animación</option>
+                      {Object.entries(fondosPlus).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
+                    </select>
+                  </label>
+                  <p className="text-xs text-[var(--text-secondary)]">Con movimiento reducido, el fondo se muestra estático.</p>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={diseno.ocultarCredito === true}
+                      onChange={(e) => cambiarDiseno({ ocultarCredito: e.target.checked || undefined })} />
+                    Ocultar «Creado con Linkes.bio»
+                  </label>
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <p>Desbloquea Aurora, Atardecer, Estrellas y Burbujas. También podrás ocultar «Creado con Linkes.bio».</p>
+                  <a className="inline-flex font-semibold underline" href="/suscripcion/perfil-plus" target="_blank" rel="noopener noreferrer">Ver Perfil Plus</a>
+                </div>
+              )}
+            </fieldset>
+          )}
           {bienvenida && vistaPanel === "diseno" && (
             <fieldset className="space-y-3" disabled={operacion !== null}>
             <label className="block text-sm font-semibold">
@@ -409,15 +436,6 @@ export default function FormularioBienvenida({
             <div className="space-y-3">
               {vistaPanel === "componentes" && !seleccion && (
                 <p className="text-sm">Elige un elemento en la vista previa o desde Secciones para editarlo.</p>
-              )}
-              {vistaPanel === "diseno" && (
-                plusActivo ? (
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={diseno.ocultarCredito === true}
-                      onChange={(evento) => cambiarDiseno({ ocultarCredito: evento.target.checked || undefined })} />
-                    Ocultar «Creado con Linkes.bio»
-                  </label>
-                ) : <a className="block text-sm underline" href="/suscripcion/perfil-plus">Oculta «Creado con Linkes.bio» con Perfil Plus</a>
               )}
               {vistaPanel === "diseno" && (
                 <div className="flex flex-wrap gap-2">

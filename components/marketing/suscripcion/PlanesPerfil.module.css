@@ -49,3 +49,10 @@
 .fondo article button,.actual {line-height:1.4}
 .fondo article li {overflow-wrap:anywhere}
 @media(max-width:380px){.fondo article button,.fondo article .actual {font-size:14px}}
+.fondo li.excluida {color:#bbbdbd}
+.fondo li.excluida svg {color:#ff8888}
+.futuro {font-size:14px;margin:0 0 24px;border-top:1px solid #ffffff25}
+.futuro summary {cursor:pointer;padding:14px 0 0;font-weight:600;color:#ced3d0}
+.fondo .futuro ul {margin:12px 0 0;padding:0;border:0;gap:7px}
+.fondo .futuro li {font-size:13px;color:#c9ccca}
+.fondo .futuro li svg {color:#ff8888}
