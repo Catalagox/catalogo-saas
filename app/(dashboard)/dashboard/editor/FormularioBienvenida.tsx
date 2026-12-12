@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Blocks, Layers, Palette } from "lucide-react";
 import EditorSitio, { usePanelEditor, type AvisoEditor } from "@/components/dashboard/editor/EditorSitio";
 import BloquesPagina from "@/components/public/BloquesPagina";
-import { fondosPlus, validarFondo, accesosPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, leerFuenteBienvenida, tiposBloque, type BloqueSitio, type DisenoEnlace, type DisenoPerfil, type DisenoTarjetasBienvenida, type DisenoTituloBienvenida, type SeleccionPerfil, type TipoBloque } from "@/lib/sitios/bloques";
+import GaleriaFondos from "@/components/dashboard/editor/GaleriaFondos";
+import { accesosPerfil, enlaceHttps, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, leerFuenteBienvenida, tiposBloque, type BloqueSitio, type DisenoEnlace, type DisenoPerfil, type DisenoTarjetasBienvenida, type DisenoTituloBienvenida, type SeleccionPerfil, type TipoBloque } from "@/lib/sitios/bloques";
 import { serviciosEjemploBienvenida } from "@/lib/sitios/bienvenida";
 import { galeriaPlantillas, imagenBienvenida } from "@/lib/sitios/galeria";
 import { completarEnlace, mostrarEnlace, prefijoRed, prefijoWhatsApp } from "@/lib/sitios/enlaces-editor";
@@ -351,13 +352,7 @@ export default function FormularioBienvenida({
               <legend className="px-1 font-semibold">Fondo animado · Plus</legend>
               {plusActivo ? (
                 <>
-                  <label className="block">Efecto sobre el color de fondo
-                    <select className={inputClass} value={diseno.animacion ?? ""}
-                      onChange={(e) => cambiarDiseno({ animacion: validarFondo(e.target.value) })}>
-                      <option value="">Sin animación</option>
-                      {Object.entries(fondosPlus).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
-                    </select>
-                  </label>
+                  <GaleriaFondos diseno={diseno} bienvenida={bienvenida} cambiar={cambiarDiseno} />
                   <p className="text-xs text-[var(--text-secondary)]">Con movimiento reducido, el fondo se muestra estático.</p>
                   <label className="flex items-center gap-2">
                     <input type="checkbox" checked={diseno.ocultarCredito === true}
@@ -387,7 +382,7 @@ export default function FormularioBienvenida({
                 <option value="terracota">Terracota</option>
               </select>
             </label>
-            <ColorEditor nombre="Fondo del encabezado" valor={diseno.fondo} inicial="#071f24" cambiar={(fondo) => cambiarDiseno({ fondo })} />
+            {!plusActivo && <ColorEditor nombre="Fondo del encabezado" valor={diseno.fondo} inicial="#071f24" cambiar={(fondo) => cambiarDiseno({ fondo })} />}
             <ColorEditor nombre="Fondo de la página" valor={diseno.fondoMain} inicial="#ffffff" cambiar={(fondoMain) => cambiarDiseno({ fondoMain })} />
             <ColorEditor nombre="Color del texto" valor={diseno.texto} inicial="#122923" cambiar={(texto) => cambiarDiseno({ texto })} />
             <label className="block text-sm font-semibold">
@@ -468,8 +463,8 @@ export default function FormularioBienvenida({
               {vistaPanel === "diseno" && (
                 <fieldset ref={elementoSeleccionado} disabled={operacion !== null} className="space-y-3 rounded-xl border border-green-500 p-3">
                   <legend className="px-1 text-sm font-semibold">Fondo de la página</legend>
-                  <ColorEditor nombre="Color de toda la página" valor={diseno.fondoMain ?? diseno.fondo} inicial="#052e26"
-                    cambiar={(fondo) => cambiarDiseno({ fondo, fondoMain: undefined })} />
+                  {!plusActivo && <ColorEditor nombre="Color de toda la página" valor={diseno.fondoMain ?? diseno.fondo} inicial="#052e26"
+                    cambiar={(fondo) => cambiarDiseno({ fondo, fondoMain: undefined })} />}
                   <p className="text-xs text-[var(--text-secondary)]">
                     Este color cubre toda la página, incluidos los bordes y el centro.
                   </p>

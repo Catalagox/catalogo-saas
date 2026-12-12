@@ -104,6 +104,7 @@ export type DisenoPerfil = {
   temaBienvenida?: "azul" | "terracota";
   fotoPlus?: string;
   animacion?: FondoAnimado;
+  coloresFondos?: Partial<Record<FondoAnimado | "simple", string>>;
   ocultarCredito?: boolean;
   fondo?: string;
   fondoMain?: string;
@@ -147,6 +148,20 @@ export function leerTipografiaBienvenida(titulo: DisenoTituloBienvenida | undefi
     } : undefined;
 }
 
+export const coloresIniciales: Record<FondoAnimado, string> = {
+  aurora: "#073535", ocaso: "#65183d", estrellas: "#0b1640",
+  burbujas: "#08578a", navidad: "#ba2929",
+};
+
+function leerColores(valor: DisenoPerfil["coloresFondos"]) {
+  const colores: NonNullable<DisenoPerfil["coloresFondos"]> = {};
+  for (const clave of ["simple", ...Object.keys(fondosPlus)] as (FondoAnimado | "simple")[]) {
+    const color = colorPerfil(valor?.[clave]);
+    if (color) colores[clave] = color;
+  }
+  return Object.keys(colores).length ? colores : undefined;
+}
+
 export function leerDisenoPerfil(bloques: BloqueSitio[]): DisenoPerfil {
   const diseno = bloques.find((bloque) => bloque.estilo && bloque.disenoPerfil)?.disenoPerfil;
   const tarjetas = diseno?.tarjetasBienvenida;
@@ -168,6 +183,7 @@ export function leerDisenoPerfil(bloques: BloqueSitio[]): DisenoPerfil {
     imagenGaleria: typeof diseno?.imagenGaleria === "string" ? diseno.imagenGaleria : undefined,
     foto: enlaceHttps(typeof diseno?.foto === "string" ? diseno.foto : undefined) ?? undefined,
     fotoPlus: typeof diseno?.fotoPlus === "string" && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(diseno.fotoPlus) ? diseno.fotoPlus : undefined,
+    coloresFondos: leerColores(diseno?.coloresFondos),
     animacion: validarFondo(diseno?.animacion),
     ocultarCredito: diseno?.ocultarCredito === true ? true : undefined,
     fondo: colorPerfil(diseno?.fondo),
