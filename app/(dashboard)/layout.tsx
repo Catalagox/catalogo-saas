@@ -313,7 +313,7 @@ export default function DashboardLayout({
 
   const interfaz = (
     <>
-      {!esEditor && <SantaVolando />}
+      {!esEditor && <SantaVolando decoracion="panel" />}
       {catalogoId && <NuevoEditorTiendaBanner />}
       {esEditor ? (
         <main className="h-full min-h-0 w-full flex-1 overflow-hidden">

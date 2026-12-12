@@ -1,5 +1,6 @@
 "use client";
 
+import { Navidad } from "../public/FondoPlus";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import useTemporadaNavidena from "./useTemporadaNavidena";
@@ -17,13 +18,13 @@ const confeti = Array.from({ length: 24 }, (_, indice) => ({
   } as CSSProperties,
 }));
 
-export default function SantaVolando() {
+export default function SantaVolando({ decoracion }: { decoracion?: "panel" | "portada" }) {
   const activa = useTemporadaNavidena();
   if (!activa) return null;
 
   return (
     <div aria-hidden="true" className={styles.cielo}>
-      {confeti.map(({ id, estilo }) => (
+      {decoracion ? <Navidad luces={decoracion === "panel"} sobreClaro /> : confeti.map(({ id, estilo }) => (
         <span key={id} className={styles.confeti} style={estilo} />
       ))}
       <div className={styles.trayectoria}>

@@ -35,7 +35,7 @@ export default async function InicioLinkes() {
 
   return (
     <div className="bg-[#f3f9f4] pt-16 text-[#14251c]">
-      <SantaVolando />
+      <SantaVolando decoracion="portada" />
       <PortadaLinkes registro={registro} />
       <VentajasLinkes />
       <PasosLinkes />

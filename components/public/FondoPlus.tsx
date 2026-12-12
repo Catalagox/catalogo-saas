@@ -12,18 +12,23 @@ export default function FondoPlus({ efecto }: { efecto?: FondoAnimado }) {
 const luces = ["#ff5858", "#ffdb73", "#38e999", "#80d9ff", "#ffdb73", "#ff5858", "#38e999"];
 const copos = [[34, 51, 7], [159, 214, 10], [286, 107, 5], [74, 319, 5], [356, 290, 8]];
 
-function Navidad() {
+export function Navidad({ nieve = true, luces: conLuces = true, sobreClaro = false }: {
+  nieve?: boolean;
+  luces?: boolean;
+  sobreClaro?: boolean;
+} = {}) {
   // Cada vista del editor y de la galería necesita sus propios identificadores SVG.
   const id = "invierno" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <>
-      <div className={css.nevada} />
+      {nieve && <div className={css.capa} style={{ inset: 0, zIndex: 0, opacity: sobreClaro ? .68 : 1 }}>
+      <div className={css.nevada} style={sobreClaro ? { filter: "drop-shadow(0 1px 1px #36679399)" } : undefined} />
       <svg className={css.copos} width="100%" height="100%" focusable="false">
         <defs>
           <pattern id={id} width="410" height="360" patternUnits="userSpaceOnUse">
             {copos.map(([x,y,r]) => (
               <g key={x} transform={`translate(${x} ${y}) scale(${r/10}) rotate(${x})`}
-                fill="none" stroke="white" strokeLinecap="round" strokeWidth="1.45">
+                fill="none" stroke={sobreClaro ? "#c1e0f5" : "white"} strokeLinecap="round" strokeWidth="1.45">
                 {[0,60,120,180,240,300].map(a =>
                   <path key={a} transform={`rotate(${a})`} d="M0 0V-10 M-3 -8L0 -5L3 -8" />
                 )}
@@ -33,7 +38,8 @@ function Navidad() {
         </defs>
         <rect width="100%" height="100%" fill={`url(#${id})`} />
       </svg>
-      <svg className={css.guia} width="100%" height="48" focusable="false">
+      </div>}
+      {conLuces && <svg className={css.guia} width="100%" height="48" focusable="false">
         <defs>
           <radialGradient id={id+"halo"}>
             <stop stopColor="white" stopOpacity=".55" />
@@ -55,7 +61,7 @@ function Navidad() {
           </pattern>
         </defs>
         <rect width="100%" height="48" fill={`url(#${id}cable)`} />
-      </svg>
+      </svg>}
     </>
   );
 }
