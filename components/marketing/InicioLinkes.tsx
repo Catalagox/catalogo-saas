@@ -1,7 +1,6 @@
 import { accesoLinkes } from "@/lib/sitios/acceso-linkes";
 import { origenCuenta } from "@/lib/sitios/origen-cuenta";
 import type { Metadata } from "next";
-import SantaVolando from "@/components/navidad/SantaVolando";
 import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
 import PortadaLinkes from "./linkes/PortadaLinkes";
 import VentajasLinkes from "./linkes/VentajasLinkes";
@@ -35,7 +34,6 @@ export default async function InicioLinkes() {
 
   return (
     <div className="bg-[#f3f9f4] pt-16 text-[#14251c]">
-      <SantaVolando decoracion="portada" />
       <PortadaLinkes registro={registro} />
       <VentajasLinkes />
       <PasosLinkes />

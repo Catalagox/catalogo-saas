@@ -4,7 +4,11 @@ import Link from "next/link";
 import { FaWhatsapp, FaEnvelope, FaArrowLeft } from "react-icons/fa";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
-export const metadata: Metadata = createPageMetadata({
+import { headers } from "next/headers";
+import { esHostLinkes } from "@/lib/sitios/direccion-publica";
+import { metadataLinkes } from "@/components/marketing/InicioLinkes";
+
+const contactoCatalagox: Metadata = createPageMetadata({
   title: "Contacto | Catalagox",
 
   description:
@@ -23,6 +27,23 @@ export const metadata: Metadata = createPageMetadata({
     "soporte ecommerce Latinoamérica",
   ],
 });
+
+export async function generateMetadata(): Promise<Metadata> {
+  if (!esHostLinkes((await headers()).get("host"))) return contactoCatalagox;
+
+  const title = "Contacto | Linkes.bio";
+  const description = "Escríbenos por WhatsApp o correo si necesitas ayuda con tu perfil, tus enlaces o tu plan de Linkes.bio.";
+  const url = "https://linkes.bio/contacto";
+  return {
+    ...metadataLinkes,
+    title: { absolute: title },
+    description,
+    keywords: ["contacto Linkes.bio", "soporte Linkes.bio"],
+    alternates: { canonical: url },
+    openGraph: { ...metadataLinkes.openGraph, title, description, url },
+    twitter: { ...metadataLinkes.twitter, title, description },
+  };
+}
 
 export default function ContactoPage() {
   return (

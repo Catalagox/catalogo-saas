@@ -42,7 +42,7 @@ export default async function PublicLayout({
           to-gray-100
         "
       >
-        {!isLinkes && <SantaVolando decoracion="portada" />}
+        <SantaVolando decoracion="portada" />
         <MarcoCuenta cuenta={await origenCuenta()} isLinkes={isLinkes}>
           {children}
         </MarcoCuenta>

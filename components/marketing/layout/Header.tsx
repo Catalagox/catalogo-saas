@@ -208,7 +208,7 @@ export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" 
     transition-all
     duration-300
 
-    max-[480px]:border-gray-300
+    ${isLinkes && !headerSolid ? "" : "max-[480px]:border-gray-300"}
 
     ${
       headerSolid
@@ -219,7 +219,7 @@ export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" 
           shadow-sm
         `
         : `
-          border-white/10
+          ${isLinkes ? "border-[#143c29]/10 shadow-[0_2px_6px_rgba(20,60,41,0.025)]" : "border-white/10"}
           bg-transparent
           py-3
         `
