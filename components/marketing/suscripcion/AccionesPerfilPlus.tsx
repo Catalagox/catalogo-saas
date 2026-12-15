@@ -1,17 +1,35 @@
 "use client";
 
 import { accesoLinkes, type PeriodoPlus } from "@/lib/sitios/acceso-linkes";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, X, LockKeyhole, BadgeCheck, Crown, Link2, CalendarDays } from "lucide-react";
 import styles from "./PlanesPerfil.module.css";
 
-export default function AccionesPerfilPlus({ activo, tieneCliente, publico = false }: { publico?: boolean; activo: boolean; tieneCliente: boolean }) {
+export default function AccionesPerfilPlus({ activo, tieneCliente, publico = false, venceEl, ahora }: { venceEl?: string; ahora?: number; publico?: boolean; activo: boolean; tieneCliente: boolean }) {
+  const router = useRouter();
+  const [fecha, setFecha] = useState("");
+  useEffect(() => {
+    if (!activo || !venceEl || !ahora) return;
+    const fin = Date.parse(venceEl);
+    if (!Number.isFinite(fin)) return;
+    setFecha(new Date(fin).toLocaleString("es", {dateStyle: "long", timeStyle: "short"}));
+    // Reconsultar al servidor antes de ofrecer una compra, por si hubo renovación.
+    const timer = window.setTimeout(() => router.refresh(),
+      Math.min(86400000, Math.max(1000, fin - ahora + 500)));
+    const revisar = () => { if (!document.hidden) router.refresh(); };
+    document.addEventListener("visibilitychange", revisar);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", revisar);
+    };
+  }, [activo, venceEl, ahora, router]);
   const [cargando, setCargando] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
 
   async function continuar(periodo: PeriodoPlus | "portal") {
-    if (cargando) return;
+    if (cargando || (activo && periodo !== "portal")) return;
     if (publico && periodo !== "portal") {
       window.location.assign(accesoLinkes(true, periodo));
       return;
@@ -45,9 +63,9 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, publico = fal
   const gestion = (<>
         {aviso && <p className={styles.error} role="alert">{aviso}</p>}
         {tieneCliente && <button type="button" disabled={Boolean(cargando)} onClick={() => void continuar("portal")} className={styles.portal}>
-          {cargando === "portal" ? "Abriendo Stripe…" : "Gestionar suscripción"}
+          {cargando === "portal" ? "Abriendo Stripe…" : "Gestionar facturación"}
         </button>}
-        {activo && !tieneCliente && <p className={styles.pie}>Tienes acceso de cortesía. No se generará un cobro por esta cortesía.</p>}
+        {activo && <p className={styles.pie} aria-live="polite">Acceso vigente{fecha ? " hasta el " + fecha : ""}. Podrás elegir un plan al terminar tu acceso si no se renueva.</p>}
   </>);
 
   return (
@@ -87,7 +105,10 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, publico = fal
                   {id === "gratis" ? <X size={16} aria-hidden="true" /> : <span aria-hidden="true">–</span>}{texto}
                 </li>)}</ul>
               </details>
-              {activo ? null : id === "gratis" && !publico ? (
+              {activo ? (id === "gratis" ? <Link className={styles.actual} href="/dashboard">Volver al panel</Link> :
+                <button type="button" disabled style={{opacity:0.8,cursor:"not-allowed"}}>
+                  <LockKeyhole size={16} aria-hidden="true" /> Plus activo
+                </button>) : id === "gratis" && !publico ? (
                 <Link className={styles.actual} href="/dashboard">Seguir con mi plan gratis <ArrowUpRight size={18} aria-hidden="true" /></Link>
               ) : <button type="button" disabled={Boolean(cargando)}
                 onClick={() => id === "gratis" ? window.location.assign(accesoLinkes()) : void continuar(id)}>

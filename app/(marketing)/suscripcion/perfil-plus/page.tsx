@@ -6,5 +6,5 @@ export default async function PlanesPerfilPlus() {
   const cuenta = await cuentaPerfil();
   if (!cuenta) redirect("/dashboard");
 
-  return <AccionesPerfilPlus activo={cuenta.activo} tieneCliente={Boolean(cuenta.plan?.stripe_customer_id)} />;
+  return <AccionesPerfilPlus activo={cuenta.activo} venceEl={cuenta.plan?.vence_el ?? undefined} ahora={Date.now()} tieneCliente={Boolean(cuenta.plan?.stripe_customer_id)} />;
 }

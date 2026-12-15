@@ -19,6 +19,9 @@ export async function POST(req: Request) {
     if (!["mensual", "anual", "portal"].includes(body?.periodo)) {
       return NextResponse.json({ error: "Elige un período válido." }, { status: 400 });
     }
+    if (body.periodo !== "portal" && cuenta.activo) {
+      return NextResponse.json({ error: "Tu acceso a Perfil Plus sigue activo. Podrás contratar al vencer." }, { status: 409 });
+    }
     const clave = process.env.STRIPE_SECRET_KEY;
     if (!clave) return errorConfiguracion("Falta STRIPE_SECRET_KEY en este entorno.");
     const stripe = new Stripe(clave);
@@ -67,6 +70,11 @@ export async function POST(req: Request) {
         catalogo_id: cuenta.sitio.id, stripe_customer_id: customer,
       }, { onConflict: "catalogo_id", ignoreDuplicates: true });
       if (error) throw error;
+      // Una cortesía puede haber creado la fila antes del primer pago.
+      const { error: vinculo } = await admin.from("perfil_plus")
+        .update({ stripe_customer_id: customer }).eq("catalogo_id", cuenta.sitio.id)
+        .is("stripe_customer_id", null);
+      if (vinculo) throw vinculo;
     }
     const { data: fila, error } = await admin.from("perfil_plus").update({ checkout_en_curso: true })
       .eq("catalogo_id", cuenta.sitio.id).eq("checkout_en_curso", false)
