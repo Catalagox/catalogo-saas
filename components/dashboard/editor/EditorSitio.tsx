@@ -72,7 +72,7 @@ export function usePanelEditor(subiendoImagenRef: { current: boolean }) {
   useEffect(() => {
     if (!panelAbierto) return;
     const cerrarConEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || subiendoImagenRef.current) {
+      if (event.key !== "Escape" || document.querySelector("dialog[open]") || subiendoImagenRef.current) {
         return;
       }
       setPanelAbierto(false);
@@ -164,6 +164,8 @@ function AccionesPublicacion({ ruta, tipo }: SitioPublicado) {
 }
 
 type Props = {
+  herramientasPagina?: ReactNode;
+  regresarContenido?: () => void;
   nombre: string;
   mostrarPasoAlta?: boolean;
   rutaPaginaPublicada?: string;
@@ -174,7 +176,7 @@ type Props = {
   salidaBloqueada: () => boolean;
   hayCambios: boolean;
   configValida: boolean;
-  guardarBorrador: () => Promise<void>;
+  guardarBorrador?: () => Promise<void>;
   publicar?: () => Promise<void>;
   faltaBorrador?: boolean;
   publicadoEnEstaSesion?: boolean;
@@ -192,11 +194,26 @@ type Props = {
 };
 
 export default function EditorSitio({
-  nombre, mostrarPasoAlta = false, volver, textoEstado, operacion, subiendoImagen = false,
+  herramientasPagina, regresarContenido, nombre, mostrarPasoAlta = false, volver, textoEstado, operacion, subiendoImagen = false,
   salidaBloqueada, hayCambios, configValida, guardarBorrador, publicar, faltaBorrador = false,
   publicadoEnEstaSesion = false, publicarConCambios = false, dispositivo, setDispositivo, seleccion,
   etiquetaPanel, estadoPreview, aviso, cerrarAviso, panel, opciones, vistaPrevia, rutaPaginaPublicada,
 }: Props) {
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const fuera = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenu(false);
+    };
+    const tecla = (event: KeyboardEvent) => { if (event.key === "Escape") setMenu(false); };
+    document.addEventListener("pointerdown", fuera);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("pointerdown", fuera);
+      document.removeEventListener("keydown", tecla);
+    };
+  }, [menu]);
   const [avisoEnlace, setAvisoEnlace] = useState<{ texto: string; error: boolean } | null>(null);
 
   useEffect(() => {
@@ -234,6 +251,30 @@ export default function EditorSitio({
   }, [hayCambios, bloqueado]);
   const claseControl =
     "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs lg:min-h-10 lg:gap-2 lg:px-3 lg:py-2 lg:text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50";
+  const accionesEnlace = (<>
+            <a href="/dashboard/qr" target="_blank" rel="noopener noreferrer"
+              aria-label="Configurar enlace" title="Configurar enlace"
+              className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
+              <Link2 size={17} aria-hidden="true" />
+              <span className={herramientasPagina ? "inline" : "hidden xl:inline"}>Configurar enlace</span>
+            </a>
+            {rutaPaginaPublicada && (
+              <>
+              <a href={rutaPaginaPublicada} target="_blank" rel="noopener noreferrer"
+                aria-label="Ver mi página" title="Ver mi página"
+                className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
+                <ExternalLink size={17} aria-hidden="true" />
+                <span className={herramientasPagina ? "inline" : "hidden xl:inline"}>Ver mi página</span>
+              </a>
+              <button type="button" onClick={() => void copiarEnlacePagina()}
+                aria-label="Copiar enlace" title="Copiar enlace"
+                className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
+                <Copy size={17} aria-hidden="true" />
+                <span className={herramientasPagina ? "inline" : "hidden xl:inline"}>Copiar enlace</span>
+              </button>
+              </>
+            )}
+  </>);
   return (
     <div className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)]">
       {/* Barra superior fija */}
@@ -287,31 +328,23 @@ export default function EditorSitio({
               </p>
             </div>
           </div>
-          <div className="order-2 flex min-w-0 flex-wrap items-center justify-end gap-1.5 lg:order-3 lg:flex-nowrap lg:gap-3">
-            <a href="/dashboard/qr" target="_blank" rel="noopener noreferrer"
-              aria-label="Configurar enlace" title="Configurar enlace"
-              className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
-              <Link2 size={17} aria-hidden="true" />
-              <span className="hidden xl:inline">Configurar enlace</span>
-            </a>
-            {rutaPaginaPublicada && (
-              <>
-              <a href={rutaPaginaPublicada} target="_blank" rel="noopener noreferrer"
-                aria-label="Ver mi página" title="Ver mi página"
-                className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
-                <ExternalLink size={17} aria-hidden="true" />
-                <span className="hidden xl:inline">Ver mi página</span>
-              </a>
-              <button type="button" onClick={() => void copiarEnlacePagina()}
-                aria-label="Copiar enlace" title="Copiar enlace"
-                className={`${claseControl} border-[var(--border-card)] hover:bg-[var(--bg-card-hover)]`}>
-                <Copy size={17} aria-hidden="true" />
-                <span className="hidden xl:inline">Copiar enlace</span>
-              </button>
-              </>
-            )}
+          <div data-acciones="" className="order-2 flex min-w-0 flex-wrap items-center justify-end gap-1.5 lg:order-3 lg:flex-nowrap lg:gap-3">
+            {herramientasPagina ? (
+              <div ref={menuRef} className="relative">
+                <button type="button" aria-label="Enlaces de la página" title="Enlaces de la página"
+                  className={`${claseControl} border-[var(--border-card)]`} aria-expanded={menu}
+                  onClick={() => setMenu(!menu)}>
+                  <Link2 size={18} /><span className="hidden lg:inline">Enlaces</span><ChevronDown className="hidden lg:block" size={14} />
+                </button>
+                {menu && <div data-menu-enlaces="" onClick={() => setMenu(false)}>
+                  {accionesEnlace}
+                </div>}
+              </div>
+            ) : accionesEnlace}
+            {guardarBorrador && (
             <button
               type="button"
+              aria-label="Guardar borrador"
               disabled={bloqueado || !hayCambios || !configValida}
               title={
                 subiendoImagen
@@ -339,6 +372,7 @@ export default function EditorSitio({
                   : "Guardar"}
               </span>
             </button>
+            )}
             {publicar && (
             <button
               type="button"
@@ -358,7 +392,7 @@ export default function EditorSitio({
               onClick={() => void publicar()}
               className={`${claseControl} border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary-hover)]`}
             >
-              {operacion === "publicar" ? (
+              {operacion === "publicar" || (publicarConCambios && operacion === "guardar") ? (
                 <Loader2
                   size={17}
                   className="animate-spin"
@@ -367,8 +401,8 @@ export default function EditorSitio({
               ) : (
                 <Upload size={17} aria-hidden="true" />
               )}
-              {operacion === "publicar"
-                ? "Publicando..."
+              {publicarConCambios && operacion === "guardar" ? "Guardando…" : operacion === "publicar"
+                ? "Publicando…"
                 : publicadoEnEstaSesion && !hayCambios
                   ? "Publicado"
                   : "Publicar"}
@@ -489,7 +523,7 @@ export default function EditorSitio({
           </button>
         </div>
       )}
-      <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
+      <div data-espacio="" className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
         {/* El panel móvil permanece asomado; escritorio mantiene el sidebar. */}
         <div
           ref={panelRef}
@@ -505,12 +539,15 @@ export default function EditorSitio({
           } as CSSProperties}
           className={`fixed inset-x-0 bottom-0 z-[100] flex h-[var(--panel-altura)] w-full min-h-0 flex-col overflow-hidden rounded-t-2xl border-t border-[var(--border-card)] bg-[var(--bg-secondary)] shadow-[0_-8px_30px_rgba(0,0,0,0.15)] lg:static lg:z-auto lg:h-full lg:w-80 lg:shrink-0 lg:rounded-none lg:border-t-0 lg:shadow-none ${arrastrando ? "" : "transition-[height] duration-200 ease-out motion-reduce:transition-none"}`}
         >
-          <div className="flex h-16 shrink-0 items-center gap-1 border-b border-[var(--border-card)] px-2 lg:hidden">
+          {herramientasPagina && !panelAbierto && !arrastrando && (
+            <div className="shrink-0 lg:hidden">{herramientasPagina}</div>
+          )}
+          <div data-tirador="" data-cerrado={Boolean(herramientasPagina && !panelAbierto && !arrastrando)} className="flex h-16 shrink-0 items-center gap-1 border-b border-[var(--border-card)] px-2 lg:hidden">
             <button
               type="button"
               aria-label="Volver a todas las secciones"
-              disabled={!seleccion?.volver || subiendoImagen || operacion !== null}
-              onClick={seleccion?.volver}
+              disabled={(!seleccion?.volver && !regresarContenido) || subiendoImagen || operacion !== null}
+              onClick={regresarContenido ?? seleccion?.volver}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
             >
               <ChevronLeft size={19} aria-hidden="true" />
@@ -554,10 +591,10 @@ export default function EditorSitio({
               type="button"
               disabled={subiendoImagen}
               onClick={alternarPanel}
-              aria-label={panelAbierto ? "Bajar opciones y ver el sitio" : "Subir opciones"}
+              aria-label={panelAbierto ? herramientasPagina ? "Listo, volver a la vista previa" : "Bajar opciones y ver el sitio" : "Subir opciones"}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
             >
-              {panelAbierto ? <ChevronDown size={19} aria-hidden="true" /> : <ChevronUp size={19} aria-hidden="true" />}
+              {herramientasPagina && panelAbierto ? <span className="text-sm font-bold text-[var(--color-primary)]">Listo</span> : panelAbierto ? <ChevronDown size={19} aria-hidden="true" /> : <ChevronUp size={19} aria-hidden="true" />}
             </button>
           </div>
           <div

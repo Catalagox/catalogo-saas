@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 function getLogoUrl(logoPath?: string | null): string {
   if (!logoPath) {
-    return "https://catalagox.com/og-image.png.png";
+    return "https://linkes.bio/logo-linkes.bio/android-chrome-512x512.png";
   }
   if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) {
     return logoPath;

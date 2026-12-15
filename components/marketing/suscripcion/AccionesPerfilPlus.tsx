@@ -6,14 +6,14 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, X, LockKeyhole, BadgeCheck, Crown, Link2, CalendarDays } from "lucide-react";
 import styles from "./PlanesPerfil.module.css";
 
-export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }: { cuenta?: string; activo: boolean; tieneCliente: boolean }) {
+export default function AccionesPerfilPlus({ activo, tieneCliente, publico = false }: { publico?: boolean; activo: boolean; tieneCliente: boolean }) {
   const [cargando, setCargando] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
 
   async function continuar(periodo: PeriodoPlus | "portal") {
     if (cargando) return;
-    if (cuenta && periodo !== "portal") {
-      window.location.assign(cuenta + accesoLinkes(true, periodo));
+    if (publico && periodo !== "portal") {
+      window.location.assign(accesoLinkes(true, periodo));
       return;
     }
     setCargando(periodo);
@@ -45,12 +45,12 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
   return (
     <section className={styles.fondo}>
       <div className={styles.contenido}>
-        <Link href={cuenta ? "/" : "/dashboard"} className={styles.volver}>
-          <ArrowLeft size={17} aria-hidden="true" /> {cuenta ? "Volver al inicio" : "Volver a mi panel"}
+        <Link href={publico ? "/perfil" : "/dashboard"} className={styles.volver}>
+          <ArrowLeft size={17} aria-hidden="true" /> {publico ? "Volver a perfiles" : "Volver a mi panel"}
         </Link>
         <div className={styles.titulo}>
-          <h1>{activo ? "Tu plan Perfil Plus" : cuenta ? <>Elige el plan para <span>tu perfil</span></> : <>Elige tu plan de <span>Perfil Plus</span></>}</h1>
-          <p>{activo ? "Tu acceso a Perfil Plus está activo." : cuenta ? "Empieza gratis o descubre qué enlaces reciben más clics con Perfil Plus." : "Mantén tu perfil gratis o elige Plus para destacar tu foto y consultar tus estadísticas."}</p>
+          <h1>{activo ? "Tu plan Perfil Plus" : publico ? <>Elige el plan para <span>tu perfil</span></> : <>Elige tu plan de <span>Perfil Plus</span></>}</h1>
+          <p>{activo ? "Tu acceso a Perfil Plus está activo." : publico ? "Empieza gratis o descubre qué enlaces reciben más clics con Perfil Plus." : "Mantén tu perfil gratis o elige Plus para destacar tu foto y consultar tus estadísticas."}</p>
         </div>
         {!activo && <div className={styles.tres}>
           {planes.map(({id, nombre, precio, nota, icono: Icono}) => (
@@ -77,10 +77,10 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
                   {id === "gratis" ? <X size={16} aria-hidden="true" /> : <span aria-hidden="true">–</span>}{texto}
                 </li>)}</ul>
               </details>
-              {id === "gratis" && !cuenta ? (
+              {id === "gratis" && !publico ? (
                 <Link className={styles.actual} href="/dashboard">Seguir con mi plan gratis <ArrowUpRight size={18} aria-hidden="true" /></Link>
               ) : <button type="button" disabled={Boolean(cargando)}
-                onClick={() => id === "gratis" ? window.location.assign(cuenta + accesoLinkes()) : void continuar(id)}>
+                onClick={() => id === "gratis" ? window.location.assign(accesoLinkes()) : void continuar(id)}>
                 {cargando === id ? "Abriendo Stripe…" : id === "gratis" ? "Crear perfil gratis" : "Elegir plan " + id}
                 <ArrowUpRight size={18} aria-hidden="true" />
               </button>}
@@ -93,7 +93,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, cuenta = "" }
         </button>}
         {activo && !tieneCliente && <p className={styles.pie}>Tienes acceso de cortesía. No se generará un cobro por esta cortesía.</p>}
         {!activo && <p className={styles.pie}><LockKeyhole size={15} aria-hidden="true" />
-          {cuenta ? "Registro en Catalagox y pagos con Stripe." : "Los planes de pago se renuevan automáticamente. Confirma el pago en Stripe."}
+          {publico ? "Registro en Linkes.bio y pagos con Stripe." : "Los planes de pago se renuevan automáticamente. Confirma el pago en Stripe."}
         </p>}
       </div>
     </section>

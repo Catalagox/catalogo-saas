@@ -100,7 +100,7 @@ export default function BloquesPagina({
           )}
           {(iniciales || fotoUrl || onEditar) && (
             <div className="pointer-events-none relative mb-6 flex justify-center">
-              {onEditar ? <button type="button" aria-label="Editar foto de perfil" className={`pointer-events-auto ${editable} rounded-full`} onClick={() => onEditar({ tipo: "foto" })}>{foto}</button> : foto}
+              {onEditar ? <button type="button" data-bloque-editor="foto" aria-label="Editar foto de perfil" className={`pointer-events-auto ${editable} rounded-full`} onClick={() => onEditar({ tipo: "foto" })}>{foto}</button> : foto}
             </div>
           )}
           {bloques.map((bloque) => {
@@ -114,7 +114,7 @@ export default function BloquesPagina({
               return (
                 <Tag key={bloque.id} className={`relative pointer-events-none ${clase}`}>
                   {onEditar
-                    ? <button type="button" className={`pointer-events-auto ${editable}`} onClick={editar}>{bloque.texto || "Editar texto"}</button>
+                    ? <button type="button" className={`pointer-events-auto ${editable}`} data-bloque-editor={bloque.id} onClick={editar}>{bloque.texto || "Editar texto"}</button>
                     : bloque.texto}
                 </Tag>
               );
@@ -148,7 +148,7 @@ export default function BloquesPagina({
             ? "whitespace-pre-wrap" : "rounded-xl bg-green-600 px-5 py-3 font-semibold text-white";
           return (
             <div key={bloque.id}>
-              <button type="button" onClick={() => onEditar({ tipo: "bloque", id: bloque.id })}
+              <button type="button" data-bloque-editor={bloque.id} onClick={() => onEditar({ tipo: "bloque", id: bloque.id })}
                 className={`min-h-11 max-w-full rounded-lg focus-visible:outline-2 hover:outline-1 ${clase}`}>
                 {contenido}
               </button>

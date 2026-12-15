@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { updateSession } from "@/lib/supabase/proxy";
-import { DOMINIO_CATALAGOX, DOMINIO_LINKES, esHostLinkes, esSlugSubdominio, rutasReservadas } from "@/lib/sitios/direccion-publica";
+import { DOMINIO_CATALAGOX, DOMINIO_LINKES, esHostLinkes, esSlugSubdominio } from "@/lib/sitios/direccion-publica";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 function limpiarHost(host: string | null): string {
@@ -27,8 +27,10 @@ function esDominioDeCatalagox(host: string): boolean {
   );
 }
 
-const paginasCompartidas = new Set([
+const paginasDeMarca = new Set([
   "/", "/contacto", "/suscripcion", "/sobre-nosotros", "/terminos", "/privacidad",
+  "/crear-pagina-web", "/crear-pagina-web/plantillas", "/auth", "/onboarding",
+  "/suscripcion/perfil-plus", "/suscripcion/perfiles", "/elegir-plantilla",
 ]);
 
 function esRutaInterna(pathname: string): boolean {
@@ -164,42 +166,39 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destino);
   }
 
-  if (esHostLinkes(host)) {
-    // Las páginas públicas y sus solicitudes RSC deben conservar el mismo origen.
-    if (paginasCompartidas.has(pathname.replace(/\/$/, "") || "/")) {
-      return NextResponse.next();
-    }
-    if (esRutaInterna(pathname)) {
-      const destino = new URL(`https://www.${DOMINIO_CATALAGOX}`);
-      destino.pathname = pathname;
-      destino.search = request.nextUrl.search;
-      return NextResponse.redirect(destino);
-    }
-    if (rutasReservadas.has(pathname.split("/")[1])) {
-      return new NextResponse("Página no encontrada", { status: 404 });
-    }
-    return NextResponse.next();
+  const ruta = pathname.replace(/\/$/, "") || "/";
+  const anterior = host === DOMINIO_CATALAGOX || host === "www." + DOMINIO_CATALAGOX;
+  // Las tiendas, las devoluciones de autenticación y las API conservan su origen.
+  if (anterior && ["GET", "HEAD"].includes(request.method) &&
+      (paginasDeMarca.has(ruta) || ruta === "/dashboard" || ruta.startsWith("/dashboard/"))) {
+    const destino = new URL("https://linkes.bio");
+    destino.pathname = pathname;
+    destino.search = request.nextUrl.search;
+    return NextResponse.redirect(destino, 307);
   }
 
-  /*
-   * Los dominios propios de Catalagox continúan usando
-   * el comportamiento normal y la protección de sesión.
-   */
-  if (!host || esDominioDeCatalagox(host)) {
+  if (!host || esDominioDeCatalagox(host) || esHostLinkes(host)) {
+    // La ruta pública de una tienda antigua llamada perfil sigue libre en catalagox.com.
+    if (!anterior && ruta === "/perfil") {
+      const destino = request.nextUrl.clone();
+      destino.pathname = "/inicio-linkes";
+      return NextResponse.rewrite(destino);
+    }
+    if (ruta === "/inicio-linkes") {
+      return NextResponse.redirect(new URL("https://linkes.bio/perfil"));
+    }
     return updateSession(request);
   }
 
   /*
    * Si alguien intenta abrir una ruta administrativa desde
-   * un dominio personalizado, lo enviamos a Catalagox.
+   * un dominio personalizado, lo enviamos a Linkes.bio.
    */
   if (esRutaInterna(pathname)) {
-    const urlCatalagox = new URL(
-      `${pathname}${request.nextUrl.search}`,
-      "https://catalagox.com",
-    );
-
-    return NextResponse.redirect(urlCatalagox);
+    const destino = new URL("https://linkes.bio");
+    destino.pathname = pathname;
+    destino.search = request.nextUrl.search;
+    return NextResponse.redirect(destino);
   }
 
   const slug = await buscarSlugPorDominio(host) ?? await buscarSlugDePlataforma(host);
@@ -265,7 +264,7 @@ export async function proxy(request: NextRequest) {
                 "
               >
                 Este dominio todavía no está conectado con una
-                tienda activa de Catalagox.
+                tienda activa de Linkes.bio.
               </p>
             </main>
           </body>

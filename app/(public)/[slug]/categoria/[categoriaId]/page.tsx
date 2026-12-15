@@ -46,7 +46,7 @@ function usaRutaConSlug(host: string): boolean {
 
 function obtenerLogoUrl(logoPath?: string | null): string {
   if (!logoPath) {
-    return "https://catalagox.com/og-image.png.png";
+    return "https://linkes.bio/logo-linkes.bio/android-chrome-512x512.png";
   }
 
   if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) {
@@ -162,7 +162,7 @@ export default async function CategoriaPage({ params }: PageProps) {
     notFound();
   }
 
-  // 2. Mantener la validación de acceso de Catalagox.
+  // 2. Mantener la validación de acceso de Linkes.bio.
   const { data: accesoGratis, error: errorAcceso } = await supabase.rpc(
     "catalogo_con_acceso_gratis",
     {

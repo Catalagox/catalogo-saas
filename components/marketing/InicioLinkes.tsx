@@ -12,7 +12,7 @@ import RegistroLinkes from "./linkes/RegistroLinkes";
 const titulo = "Linkes.bio | Todos tus enlaces en un solo lugar";
 const descripcion = "Crea gratis tu perfil de enlaces. Reúne Instagram, TikTok, WhatsApp y tu web en una sola dirección para compartir en tu bio.";
 const base = `https://${DOMINIO_LINKES}`;
-const imagen = `${base}/plantillas/perfil-enlaces-miniatura.webp`;
+const imagen = `${base}/logo-linkes.bio/linkes-social-v1.jpg`;
 export const metadataLinkes: Metadata = {
   metadataBase: new URL(base),
   title: { absolute: titulo },
@@ -20,8 +20,8 @@ export const metadataLinkes: Metadata = {
   applicationName: "Linkes.bio",
   authors: [{ name: "Linkes.bio" }], creator: "Linkes.bio", publisher: "Linkes.bio",
   keywords: ["link en bio", "perfil de enlaces", "enlace para Instagram", "todos mis enlaces", "crear perfil gratis"],
-  alternates: { canonical: base },
-  openGraph: { title: titulo, description: descripcion, url: base, siteName: "Linkes.bio", locale: "es_AR", type: "website", images: [{ url: imagen, width: 1100, height: 688, alt: "Ejemplo de un perfil de enlaces" }] },
+  alternates: { canonical: base + "/perfil" },
+  openGraph: { title: titulo, description: descripcion, url: base + "/perfil", siteName: "Linkes.bio", locale: "es_AR", type: "website", images: [{ url: imagen, width: 1200, height: 630, alt: "Logotipo de Linkes.bio" }] },
   twitter: { card: "summary_large_image", title: titulo, description: descripcion, images: [imagen] },
   icons: { icon: [{ url: "/logo-linkes.bio/favicon.ico?v=20261215" }, { url: "/logo-linkes.bio/favicon-32x32.png?v=20261215", sizes: "32x32", type: "image/png" }, { url: "/logo-linkes.bio/favicon-16x16.png?v=20261215", sizes: "16x16", type: "image/png" }], shortcut: "/logo-linkes.bio/favicon.ico?v=20261215", apple: "/logo-linkes.bio/apple-touch-icon.png?v=20261215" },
   manifest: "/logo-linkes.bio/site.webmanifest?v=20261215",

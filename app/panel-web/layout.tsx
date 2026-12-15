@@ -194,7 +194,7 @@ export default function PanelWebLayout({
                 href="/panel-web"
                 className="text-xl font-black tracking-tight text-green-600"
               >
-                CATALAGOX
+                Linkes.bio
               </Link>
 
               <button
@@ -260,7 +260,7 @@ export default function PanelWebLayout({
                 className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-100"
               >
                 <ArrowLeft size={19} />
-                Ir a Catalagox
+                Ir a Linkes.bio
               </Link>
 
               <button
@@ -277,7 +277,7 @@ export default function PanelWebLayout({
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-4 lg:hidden">
               <span className="font-black text-green-600">
-                CATALAGOX
+                Linkes.bio
               </span>
 
               <button

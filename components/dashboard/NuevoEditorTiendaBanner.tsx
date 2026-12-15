@@ -225,7 +225,7 @@ export function NuevoEditorTiendaBanner() {
             className="mt-5 space-y-4 text-sm leading-7 text-white/95 sm:text-base"
           >
             <p>
-              ¡Tenemos novedades en Catalagox!
+              ¡Tenemos novedades en Linkes.bio!
               Ahora puedes personalizar tu tienda online
               con nuestro <strong>nuevo editor de diseño</strong>.
             </p>

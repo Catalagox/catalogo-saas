@@ -68,8 +68,8 @@ function obtenerStripe(): Stripe {
 
 function obtenerBaseUrl(): string {
   const configurada =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://www.catalagox.com";
+    process.env.LINKES_APP_URL ||
+    "https://linkes.bio";
 
   const url = new URL(configurada);
 
@@ -77,7 +77,7 @@ function obtenerBaseUrl(): string {
     process.env.NODE_ENV === "production" &&
     url.protocol !== "https:"
   ) {
-    throw new Error("NEXT_PUBLIC_SITE_URL debe utilizar HTTPS");
+    throw new Error("LINKES_APP_URL debe utilizar HTTPS");
   }
 
   return url.origin;

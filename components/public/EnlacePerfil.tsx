@@ -37,7 +37,7 @@ export default function EnlacePerfil({ bloque, vistaPrevia, editar, editarIcono,
     <ArrowUpRight size={17} aria-hidden="true" className={href ? "opacity-80" : "invisible"} />
   </>;
   if (editar && editarIcono) return (
-    <div className="relative">
+    <div data-bloque-editor={bloque.id} className="relative">
       <button type="button" className={clase + " cursor-pointer hover:brightness-125 focus-visible:outline-2"} style={estilo} onClick={editar}>{contenido}</button>
       <button type="button" aria-label={`Cambiar icono de ${bloque.texto || "este enlace"}`}
         className={`absolute left-3 top-1/2 size-11 -translate-y-1/2 cursor-pointer hover:outline-1 focus-visible:outline-2 ${bordeIcono}`}

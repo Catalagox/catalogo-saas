@@ -3,17 +3,17 @@ import type { Metadata } from "next";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Términos y Condiciones | Catalagox",
+  title: "Términos y Condiciones | Linkes.bio",
 
   description:
-    "Consulta los términos y condiciones de uso de Catalagox, la plataforma para crear tiendas online, catálogos virtuales y gestionar pedidos por WhatsApp.",
+    "Consulta los términos y condiciones de uso de Linkes.bio, la plataforma para crear tiendas online, catálogos virtuales y gestionar pedidos por WhatsApp.",
 
   path: "/terminos",
 
   keywords: [
     "términos y condiciones",
-    "condiciones de uso Catalagox",
-    "Catalagox",
+    "condiciones de uso Linkes.bio",
+    "Linkes.bio",
     "tienda online",
     "tienda virtual",
     "plataforma ecommerce",
@@ -50,7 +50,7 @@ export default function TerminosPage() {
             </h2>
 
             <p>
-              <strong className="text-slate-900">Catalagox</strong> es una plataforma digital que permite a comercios y emprendedores crear, gestionar y personalizar sus propias <strong className="text-slate-900">tiendas online</strong> y catálogos virtuales accesibles mediante enlace web o código QR, optimizados para la recepción de pedidos por WhatsApp. El servicio opera globalmente desde la República Argentina.
+              <strong className="text-slate-900">Linkes.bio</strong> es una plataforma digital que permite a comercios y emprendedores crear, gestionar y personalizar sus propias <strong className="text-slate-900">tiendas online</strong> y catálogos virtuales accesibles mediante enlace web o código QR, optimizados para la recepción de pedidos por WhatsApp. El servicio opera globalmente desde la República Argentina.
             </p>
           </div>
 
@@ -93,7 +93,7 @@ export default function TerminosPage() {
             </h2>
 
             <p>
-              El código fuente, diseño, marca, marcas registradas, logotipos y arquitectura del sistema de <strong className="text-slate-900">Catalagox</strong> son propiedad exclusiva del titular del servicio y están protegidos por las leyes de propiedad intelectual vigentes.
+              El código fuente, diseño, marca, marcas registradas, logotipos y arquitectura del sistema de <strong className="text-slate-900">Linkes.bio</strong> son propiedad exclusiva del titular del servicio y están protegidos por las leyes de propiedad intelectual vigentes.
             </p>
           </div>
 
@@ -103,7 +103,7 @@ export default function TerminosPage() {
             </h2>
 
             <p>
-              Catalagox actúa como un facilitador tecnológico. No participamos ni nos hacemos responsables por las transacciones comerciales, pagos externos, entregas, envíos ni reclamos de garantía efectuados entre el usuario vendedor y los compradores finales de sus tiendas online.
+              Linkes.bio actúa como un facilitador tecnológico. No participamos ni nos hacemos responsables por las transacciones comerciales, pagos externos, entregas, envíos ni reclamos de garantía efectuados entre el usuario vendedor y los compradores finales de sus tiendas online.
             </p>
           </div>
 

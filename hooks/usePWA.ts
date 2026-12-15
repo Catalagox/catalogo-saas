@@ -73,7 +73,7 @@ export function usePWA() {
     } else if (isAndroid) {
       // Fallback si la carga asíncrona del Dashboard retrasó el evento nativo
       alert(
-        "Para instalar CatalagoX: abre el menú de los 3 puntos (⋮) en Chrome y presiona 'Añadir a la pantalla de inicio'."
+        "Para instalar Linkes.bio: abre el menú de los 3 puntos (⋮) en Chrome y presiona 'Añadir a la pantalla de inicio'."
       );
     }
   };

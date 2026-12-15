@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     const clave = process.env.STRIPE_SECRET_KEY;
     if (!clave) return errorConfiguracion("Falta STRIPE_SECRET_KEY en este entorno.");
     const stripe = new Stripe(clave);
-    const origen = new URL(process.env.NEXT_PUBLIC_SITE_URL || req.url);
+    const origen = new URL(process.env.LINKES_APP_URL || "https://linkes.bio");
     if (origen.protocol !== "https:" && origen.hostname !== "localhost" && origen.hostname !== "127.0.0.1") {
       throw new Error("La URL de facturación requiere HTTPS.");
     }

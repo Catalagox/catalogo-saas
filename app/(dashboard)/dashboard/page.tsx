@@ -249,6 +249,21 @@ export default function DashboardPage() {
           </Link>
           )}
         </div>
+        {esTienda && catalogo.slug && catalogo.slug !== "perfil" &&
+          (!catalogo.dominio_enlace_publico || catalogo.dominio_enlace_publico === "catalagox.com") && (
+          <aside className="flex flex-col gap-4 rounded-xl border border-emerald-600/40 bg-emerald-500/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h2 className="font-bold">Tu tienda también está en Linkes.bio</h2>
+              <p className="mt-1 break-all text-sm font-semibold">
+                {urlPublica(catalogo.slug, false, catalogo.formato_enlace_publico, "linkes.bio")}
+              </p>
+              <p className="mt-2 text-sm">Elige qué enlace compartir. Puedes seguir usando tus códigos QR impresos.</p>
+            </div>
+            <Link href="/dashboard/qr" className="shrink-0 rounded-lg bg-emerald-700 px-4 py-3 text-center text-sm font-bold text-white hover:bg-emerald-800">
+              Ver nuevo enlace
+            </Link>
+          </aside>
+        )}
         {!esTienda && (
           <section aria-labelledby="mi-pagina-titulo" className="card-dashboard rounded-2xl p-5">
             <h2 id="mi-pagina-titulo" className="text-xl font-bold">
@@ -354,7 +369,7 @@ export default function DashboardPage() {
 
           {esTienda && (
           <a
-            href={`/${catalogo.slug}`}
+            href={urlPublica(catalogo.slug, false, catalogo.formato_enlace_publico, catalogo.dominio_enlace_publico)}
             target="_blank"
             rel="noopener noreferrer"
             className={`${cardClass} card-dashboard-highlight`}

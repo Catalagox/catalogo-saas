@@ -27,7 +27,7 @@ export function InstallIOSModal({
             id="instalar-ios-titulo"
             className="text-lg font-bold text-[var(--text-primary)]"
           >
-            Instalar CatalagoX
+            Instalar Linkes.bio
           </h3>
 
           <button

@@ -240,7 +240,7 @@ export default function HeroPaginaWeb() {
           <div className="relative z-10 w-full max-w-[570px]">
             <Image
               src="/Carlos.png"
-              alt="Emprendedor utilizando Catalagox"
+              alt="Emprendedor utilizando Linkes.bio"
               width={700}
               height={700}
               priority
@@ -307,7 +307,7 @@ export default function HeroPaginaWeb() {
         >
           <Image
             src="/Carlos.png"
-            alt="Emprendedor utilizando Catalagox"
+            alt="Emprendedor utilizando Linkes.bio"
             width={700}
             height={700}
             priority

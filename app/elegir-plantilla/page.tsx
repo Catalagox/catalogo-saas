@@ -284,7 +284,7 @@ export default function ElegirPlantillaPage() {
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="text-2xl font-black text-green-600">
-            CATALAGOX
+            Linkes.bio
           </Link>
 
           <Link
@@ -301,7 +301,7 @@ export default function ElegirPlantillaPage() {
         <div className="mx-auto mb-10 max-w-3xl text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-green-100 px-4 py-2 text-sm font-semibold text-green-700">
             <LayoutTemplate size={17} />
-            Plantillas Catalagox
+            Plantillas Linkes.bio
           </div>
 
           <h1 className="text-3xl font-black tracking-tight sm:text-5xl">
@@ -499,16 +499,16 @@ export default function ElegirPlantillaPage() {
                   <legend className="mb-2 text-sm font-bold">¿Cómo quieres tu enlace?</legend>
                   <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${tipoEnlace === "ruta" ? "border-green-600 bg-green-50" : "border-gray-200"}`}>
                     <input type="radio" name="tipoEnlace" checked={tipoEnlace === "ruta"} onChange={() => setTipoEnlace("ruta")} className="mt-1 accent-green-600" />
-                    <span className="break-all text-sm font-semibold">catalagox.com/{slug || "mi-negocio"}</span>
+                    <span className="break-all text-sm font-semibold">linkes.bio/{slug || "mi-negocio"}</span>
                   </label>
                   <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${tipoEnlace === "subdominio" ? "border-green-600 bg-green-50" : "border-gray-200"}`}>
                     <input type="radio" name="tipoEnlace" checked={tipoEnlace === "subdominio"} onChange={() => setTipoEnlace("subdominio")} className="mt-1 accent-green-600" />
-                    <span className="break-all text-sm font-semibold">{slug || "mi-negocio"}.catalagox.com</span>
+                    <span className="break-all text-sm font-semibold">{slug || "mi-negocio"}.linkes.bio</span>
                   </label>
                 </fieldset>
                 <div className="rounded-xl bg-gray-50 p-4">
                   <p className="text-xs text-gray-500">Enlace elegido (se activará al implementar la publicación)</p>
-                  <p className="mt-1 break-all text-sm font-bold text-green-700">{tipoEnlace === "ruta" ? `https://catalagox.com/${slug || "mi-negocio"}` : `https://${slug || "mi-negocio"}.catalagox.com`}</p>
+                  <p className="mt-1 break-all text-sm font-bold text-green-700">{tipoEnlace === "ruta" ? `https://linkes.bio/${slug || "mi-negocio"}` : `https://${slug || "mi-negocio"}.linkes.bio`}</p>
                 </div>
                 {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</p>}
                 <button type="submit" disabled={creando} className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3.5 font-bold text-white hover:bg-green-700 disabled:cursor-wait disabled:opacity-60">

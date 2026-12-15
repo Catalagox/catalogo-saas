@@ -7,16 +7,16 @@ import { FaRocket, FaEye, FaStore } from "react-icons/fa6";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Sobre Nosotros | Catalagox - Tu Tienda Online Profesional",
+  title: "Sobre Nosotros | Linkes.bio - Tu Tienda Online Profesional",
 
   description:
-    "Conoce la historia, misión y visión de Catalagox. Impulsamos la transformación digital de emprendedores y negocios en Latinoamérica con herramientas para vender online.",
+    "Conoce la historia, misión y visión de Linkes.bio. Impulsamos la transformación digital de emprendedores y negocios en Latinoamérica con herramientas para vender online.",
 
   path: "/sobre-nosotros",
 
   keywords: [
-    "sobre Catalagox",
-    "historia de Catalagox",
+    "sobre Linkes.bio",
+    "historia de Linkes.bio",
     "crear tienda online",
     "ecommerce Latinoamérica",
     "vender por Internet",
@@ -56,7 +56,7 @@ export default async function SobreNosotrosPage() {
           {/* HISTORIA */}
           <div className="space-y-6 text-slate-600 leading-relaxed text-base sm:text-lg">
             <p>
-              <strong className="text-slate-900">Catalagox</strong> nació con la convicción de que cualquier negocio,
+              <strong className="text-slate-900">Linkes.bio</strong> nació con la convicción de que cualquier negocio,
               sin importar su tamaño, debe tener la posibilidad de crear su propia
               <strong className="text-slate-900"> tienda online profesional</strong> de manera simple, rápida y accesible.
             </p>

@@ -11,6 +11,7 @@ import LucesHeader from "@/components/navidad/LucesHeader";
 import useTemporadaNavidena from "@/components/navidad/useTemporadaNavidena";
 
 import {
+  FaLink,
   FaBars,
   FaTimes,
   FaUserPlus,
@@ -29,6 +30,9 @@ const NAVIGATION_ITEMS = [
     icon: FaHome,
   },
   {
+    label: "Perfil", href: "/perfil", icon: FaLink,
+  },
+  {
     label: "Contacto",
     href: "/contacto",
     icon: FaEnvelope,
@@ -43,7 +47,8 @@ const NAVIGATION_ITEMS = [
 export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" }: { baseLinkes?: string; isLinkes?: boolean; cuenta?: string }) {
   const signupHref = isLinkes ? cuenta + accesoLinkes() : "/auth?modo=registro";
   const navideno = useTemporadaNavidena();
-  const pathname = usePathname();
+  const actual = usePathname();
+  const pathname = actual === "/inicio-linkes" ? "/perfil" : actual;
   const router = useRouter();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,7 +67,7 @@ export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" 
   // AUTENTICACIÓN
   // ---------------------------------------------------------
   useEffect(() => {
-    if (isLinkes) return;
+
     let isMounted = true;
 
     const checkSession = async () => {
@@ -276,7 +281,7 @@ export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" 
             return (
               <Link
                 key={item.href}
-                href={baseLinkes + item.href}
+                href={isLinkes && item.href === "/suscripcion" ? "/suscripcion/perfiles" : baseLinkes + item.href}
                 aria-current={isActive ? "page" : undefined}
                 className="
           group
@@ -431,7 +436,7 @@ export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" 
               >
                 <FaUserPlus aria-hidden="true" />
 
-                <span>{isLinkes ? "Crear cuenta" : "Crear página gratis"}</span>
+                <span>Crear cuenta</span>
               </Link>
             </>
           )}
@@ -628,7 +633,7 @@ export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" 
                 return (
                   <Link
                     key={item.href}
-                    href={baseLinkes + item.href}
+                    href={isLinkes && item.href === "/suscripcion" ? "/suscripcion/perfiles" : baseLinkes + item.href}
                     onClick={() => setMenuOpen(false)}
                     aria-current={isActive ? "page" : undefined}
                     className={`
@@ -819,7 +824,7 @@ export default function Header({ isLinkes = false, cuenta = "", baseLinkes = "" 
                 >
                   <FaUserPlus aria-hidden="true" />
 
-                  <span>{isLinkes ? "Crear cuenta" : "Crear página gratis"}</span>
+                  <span>Crear cuenta</span>
                 </Link>
               </>
             )}

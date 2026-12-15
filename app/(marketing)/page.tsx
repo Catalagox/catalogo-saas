@@ -1,40 +1,25 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import InicioLinkes, { metadataLinkes } from "@/components/marketing/InicioLinkes";
-import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import Hero from "@/components/marketing/Hero";
 import RedirectIfLoggedIn from "@/components/marketing/auth/RedirectIfLoggedIn";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
-const metadataCatalagox: Metadata = {
+export const metadata: Metadata = {
   ...createPageMetadata({
-    title: "Crea tu página web en minutos | Catalagox",
+    title: "Crea tu página web en minutos | Linkes.bio",
 
     description:
-      "Crea una página web sin programar con Catalagox. Elige una plantilla para presentar tus servicios o reúne tus redes y contactos en un perfil de enlaces.",
+      "Crea una página web sin programar con Linkes.bio. Elige una plantilla para presentar tus servicios o reúne tus redes y contactos en un perfil de enlaces.",
 
     path: "/",
 
-    image: "/plantillas/perfil-enlaces-miniatura.webp",
-    imageDimensions: { width: 1100, height: 688 },
-    imageAlt: "Vista previa de un perfil de enlaces creado con Catalagox",
+    image: "/logo-linkes.bio/linkes-social-v1.jpg",
+    imageDimensions: { width: 1200, height: 630 },
+    imageAlt: "Logotipo de Linkes.bio",
   }),
   keywords: ["crear página web gratis", "página web de servicios", "perfil de enlaces", "plantillas de páginas web", "crear sitio web para mi negocio"],
 };
 
-async function esLinkes() {
-  const host = (await headers()).get("host");
-  return esHostLinkes(host);
-}
-
-export async function generateMetadata() {
-  return await esLinkes() ? metadataLinkes : metadataCatalagox;
-}
-
-export default async function Home() {
-  if (await esLinkes()) return <InicioLinkes />;
-
-
+export default function Home() {
   return (
     <>
       <RedirectIfLoggedIn />

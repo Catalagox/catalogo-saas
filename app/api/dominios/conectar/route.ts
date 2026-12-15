@@ -189,7 +189,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error: "Este dominio está reservado por Catalagox.",
+          error: "Este dominio está reservado por Linkes.bio.",
         },
         { status: 400 },
       );

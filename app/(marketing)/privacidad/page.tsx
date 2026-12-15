@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Política de Privacidad | Catalagox",
+  title: "Política de Privacidad | Linkes.bio",
 
   description:
-    "Consulta la Política de Privacidad de Catalagox y conoce cómo protegemos los datos personales de los usuarios y de sus tiendas online.",
+    "Consulta la Política de Privacidad de Linkes.bio y conoce cómo protegemos los datos personales de los usuarios y de sus tiendas online.",
 
   path: "/privacidad",
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = createPageMetadata({
     "protección de datos personales",
     "privacidad ecommerce",
     "privacidad tienda online",
-    "Catalagox",
+    "Linkes.bio",
     "Ley 25.326",
     "datos personales",
   ],
@@ -49,7 +49,7 @@ export default function PrivacidadPage() {
             </h2>
 
             <p className="mb-3">
-              En <strong className="text-slate-900">catalagox</strong> recopilamos la información estrictamente necesaria para la creación, configuración y funcionamiento de tu <strong className="text-slate-900">tienda online</strong>:
+              En <strong className="text-slate-900">Linkes.bio</strong> recopilamos la información estrictamente necesaria para la creación, configuración y funcionamiento de tu <strong className="text-slate-900">tienda online</strong>:
             </p>
 
             <ul className="list-disc pl-6 space-y-2 marker:text-emerald-600">
@@ -67,7 +67,7 @@ export default function PrivacidadPage() {
             </h2>
 
             <p>
-              Los datos recolectados se utilizan exclusivamente para habilitar y administrar tus cuentas en la plataforma, procesar las suscripciones activas de tu tienda online, brindar soporte técnico continuo y enviar notificaciones operativas relevantes sobre el servicio de <strong className="text-slate-900">catalagox</strong>.
+              Los datos recolectados se utilizan exclusivamente para habilitar y administrar tus cuentas en la plataforma, procesar las suscripciones activas de tu tienda online, brindar soporte técnico continuo y enviar notificaciones operativas relevantes sobre el servicio de <strong className="text-slate-900">Linkes.bio</strong>.
             </p>
           </div>
 
@@ -97,7 +97,7 @@ export default function PrivacidadPage() {
             </h2>
 
             <p>
-              Los datos vinculados a tu tienda online se conservarán de manera segura mientras mantengas una cuenta activa en <strong className="text-slate-900">catalagox</strong> o hasta que solicites expresamente la baja del servicio y eliminación de tus registros.
+              Los datos vinculados a tu tienda online se conservarán de manera segura mientras mantengas una cuenta activa en <strong className="text-slate-900">Linkes.bio</strong> o hasta que solicites expresamente la baja del servicio y eliminación de tus registros.
             </p>
           </div>
         </div>

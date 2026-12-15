@@ -1,0 +1,4 @@
+.claro, .oscuro { object-fit: contain; object-position: left center; }
+.oscuro { display: none; }
+:global(.dashboard-theme[data-theme="dark"]) .claro { display: none; }
+:global(.dashboard-theme[data-theme="dark"]) .oscuro { display: block; }

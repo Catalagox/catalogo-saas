@@ -344,7 +344,7 @@ export default function Minimalista({
               </button>
 
               <p className="mt-3 text-xs text-gray-400">
-                La galería gratuita de Catalagox se añadirá
+                La galería gratuita de Linkes.bio se añadirá
                 próximamente.
               </p>
 
@@ -520,13 +520,13 @@ export default function Minimalista({
           })}
         </section>
 
-        {/* Marca Catalagox */}
+        {/* Marca Linkes.bio */}
         <div className="mt-14 flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 shadow-sm">
           <Globe2 size={15} className="text-green-600" />
           <span className="text-xs font-semibold text-gray-500">
             Creado con{" "}
             <span className="font-extrabold text-gray-800">
-              Catalagox
+              Linkes.bio
             </span>
           </span>
         </div>

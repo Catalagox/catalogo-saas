@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
 
 function getLogoUrl(logoPath?: string | null): string {
   if (!logoPath) {
-    return "https://catalagox.com/og-image.png.png";
+    return "https://linkes.bio/logo-linkes.bio/android-chrome-512x512.png";
   }
 
   if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) {
@@ -263,7 +263,7 @@ export async function generateMetadata({
     const bienvenida = esBienvenidaServicios(bloques);
     const foto = bienvenida ? imagenPortadaBienvenida(diseno)
       : perfil ? obtenerFotoPerfil(diseno) : undefined;
-    const imagen = new URL(foto ?? "/Logotipo/logo-verde.png", url).href;
+    const imagen = new URL(foto ?? "/logo-linkes.bio/logo.png", url).href;
 
     return {
       title: titulo,

@@ -51,10 +51,10 @@ export default async function OnboardingPage({
     ? metadataCountry
     : "";
 
-  const linkes = new URL(nextPath, "https://www.catalagox.com").searchParams.get("origen") === "linkes";
+
   return (
     <>
-    {linkes && <div className="flex justify-center bg-white py-3"><LogoPanel size="md" linkes /></div>}
+    <div className="flex justify-center bg-white py-3"><LogoPanel size="md" linkes /></div>
     <OnboardingForm
       initialCountryCode={initialCountryCode}
       nextPath={nextPath}

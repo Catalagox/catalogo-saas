@@ -20,9 +20,7 @@ export default function QRCodeCard({ slug }: QRCodeCardProps) {
   const qrContainerRef = useRef<HTMLDivElement>(null);
 
   const slugLimpio = slug.trim();
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.catalagox.com"
-  ).replace(/\/+$/, "");
+  const baseUrl = "https://www.catalagox.com";
 
   const link = `${baseUrl}/${encodeURIComponent(slugLimpio)}`;
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Blocks, Layers, Palette } from "lucide-react";
+import ui from "./EditorPagina.module.css";
+import { obtenerIconoPerfil } from "@/components/public/iconosPerfil";
+import { Plus, Layers, Palette, ChevronRight, ChevronLeft, Image as Foto, Type, AlignLeft, Pencil, ArrowUp, ArrowDown, Trash2, Shapes, Smile } from "lucide-react";
 import EditorSitio, { usePanelEditor, type AvisoEditor } from "@/components/dashboard/editor/EditorSitio";
 import BloquesPagina from "@/components/public/BloquesPagina";
 import GaleriaFondos from "@/components/dashboard/editor/GaleriaFondos";
@@ -14,8 +16,8 @@ import RecortarFoto from "./RecortarFoto";
 import { supabase } from "@/lib/supabaseClient";
 
 const vistasPanel = [
-  { id: "secciones", nombre: "Secciones", Icono: Layers },
-  { id: "componentes", nombre: "Componentes", Icono: Blocks },
+  { id: "secciones", nombre: "Contenido", Icono: Layers },
+  { id: "componentes", nombre: "Agregar", Icono: Plus },
   { id: "diseno", nombre: "Diseño", Icono: Palette },
 ] as const;
 
@@ -55,7 +57,6 @@ export default function FormularioBienvenida({
   const [diseno, setDiseno] = useState(() => ({ ...leerDisenoPerfil(inicial), ...(bienvenida ? { titulosBienvenidaEditables: true } : {}) }));
   const [vistaPanel, setVistaPanel] = useState<(typeof vistasPanel)[number]["id"]>("secciones");
   const [seleccion, setSeleccion] = useState<SeleccionPerfil | null>(null);
-  const elementoSeleccionado = useRef<HTMLFieldSetElement>(null);
   const [operacion, setOperacion] = useState<"guardar" | "publicar" | null>(null);
   const [borradorDisponible, setBorradorDisponible] = useState(tieneBorrador);
   const [publicadoEnEstaSesion, setPublicadoEnEstaSesion] = useState(false);
@@ -73,10 +74,60 @@ export default function FormularioBienvenida({
   const hayCambios = !borradorDisponible || JSON.stringify(datos) !== JSON.stringify(guardado)
     || JSON.stringify(diseno) !== JSON.stringify(leerDisenoPerfil(guardado));
 
+  const contenedor = useRef<HTMLDivElement>(null);
+  const lienzo = useRef<HTMLDivElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
+  const idActivo = seleccion?.tipo === "bloque" ? seleccion.id : seleccion?.tipo === "foto" ? "foto" : undefined;
   useEffect(() => {
-    if (!seleccion) return;
-    elementoSeleccionado.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const nodo = contenedor.current;
+    const viewport = window.visualViewport;
+    if (!nodo || !viewport) return;
+    const ajustar = () => {
+      if (viewport.scale !== 1) return;
+      nodo.style.setProperty("--alto-visible", viewport.height + "px");
+      nodo.style.setProperty("--desplazamiento", viewport.offsetTop + "px");
+      nodo.dataset.teclado = String(window.innerHeight - viewport.height > 130);
+      const campo = document.activeElement;
+      if (nodo.dataset.teclado === "true" && campo instanceof HTMLElement && lista.current?.contains(campo)) {
+        requestAnimationFrame(() => campo.scrollIntoView({block: "nearest"}));
+      }
+    };
+    ajustar();
+    viewport.addEventListener("resize", ajustar);
+    viewport.addEventListener("scroll", ajustar);
+    return () => {
+      viewport.removeEventListener("resize", ajustar);
+      viewport.removeEventListener("scroll", ajustar);
+    };
+  }, []);
+  useEffect(() => {
+    if (lista.current) lista.current.scrollTop = 0;
   }, [seleccion, vistaPanel]);
+  const posicionActiva = datos.findIndex(b => b.id === idActivo);
+  useEffect(() => {
+    const visor = lienzo.current;
+    if (!visor || !idActivo) return;
+    const elemento = Array.from(visor.querySelectorAll<HTMLElement>("[data-bloque-editor]"))
+      .find(item => item.dataset.bloqueEditor === idActivo);
+    if (!elemento) return;
+    elemento.dataset.activo = "true";
+    const ubicar = () => {
+      const caja = visor.getBoundingClientRect();
+      const rect = elemento.getBoundingClientRect();
+      if (rect.top < caja.top + 10 || rect.bottom > caja.bottom - 10)
+        visor.scrollTop += rect.top - caja.top - (caja.height - rect.height) / 2;
+    };
+    const observador = new ResizeObserver(ubicar);
+    observador.observe(visor);
+    ubicar();
+    return () => { observador.disconnect(); delete elemento.dataset.activo; };
+  }, [idActivo, panel.panelAbierto, dispositivo, posicionActiva]);
+
+  function mostrarVista(id: typeof vistaPanel) {
+    setSeleccion(null);
+    setVistaPanel(id);
+    panel.abrirPanel();
+  }
 
   function editarElemento(elemento: SeleccionPerfil) {
     setVistaPanel(elemento.tipo === "bloque" || elemento.tipo === "foto" ? "componentes" : "diseno");
@@ -111,8 +162,7 @@ export default function FormularioBienvenida({
     }
   }
 
-  async function guardar(publicarDespues = false) {
-    if (guardandoRef.current || subiendoRef.current || !hayCambios) return;
+  async function guardarParaPublicar() {
 
     const normalizados = datos.map((bloque) => ({
       ...bloque,
@@ -157,7 +207,6 @@ export default function FormularioBienvenida({
     }
 
     setAviso(null);
-    guardandoRef.current = true;
     setOperacion("guardar");
 
     try {
@@ -174,27 +223,23 @@ export default function FormularioBienvenida({
       setDiseno(leerDisenoPerfil(bloques));
       setBorradorDisponible(true);
       setPublicadoEnEstaSesion(false);
-      if (!publicarDespues) setAviso({ tipo: "exito", texto: "Borrador guardado." });
       return true;
     } catch (error) {
       console.error("No se pudo guardar el borrador de bienvenida:", error);
       setAviso({ tipo: "error", texto: "No se pudo guardar el borrador. Inténtalo de nuevo." });
-    } finally {
-      guardandoRef.current = false;
-      setOperacion(null);
+      return false;
     }
   }
 
   async function publicar() {
-    if (guardandoRef.current || subiendoRef.current) return;
-    if (hayCambios && (!bienvenida || !await guardar(true))) return;
-    if (!hayCambios && !borradorDisponible) return;
-
+    if (guardandoRef.current || subiendoRef.current || (publicadoEnEstaSesion && !hayCambios)) return;
     guardandoRef.current = true;
-    setOperacion("publicar");
     setAviso(null);
-
+    let listo = false;
     try {
+      if ((hayCambios || !borradorDisponible) && !(await guardarParaPublicar())) return;
+      listo = true;
+      setOperacion("publicar");
       const respuesta = await fetch("/api/sitios/publicar", { method: "POST" });
       const { slug: data, url, error } = await respuesta.json();
       if (!respuesta.ok) throw new Error(error);
@@ -211,7 +256,9 @@ export default function FormularioBienvenida({
       });
     } catch (error) {
       console.error("No se pudo publicar la página:", error);
-      setAviso({ tipo: "error", texto: "No se pudo publicar la página. Inténtalo de nuevo." });
+      setAviso({ tipo: "error", texto: listo
+        ? "Tu borrador está guardado. No pudimos confirmar la publicación. Pulsa Publicar para reintentar."
+        : "No pudimos guardar los cambios. Inténtalo de nuevo." });
     } finally {
       guardandoRef.current = false;
       setOperacion(null);
@@ -290,21 +337,36 @@ export default function FormularioBienvenida({
   const vistaDiseno = { ...diseno, foto: enlaceHttps(diseno.foto?.trim()) ?? undefined };
   const inputClass = "mt-2 block w-full min-w-0 rounded-xl border border-[var(--border-card)] bg-[var(--bg-main)] px-3 py-2";
 
+  const activo = seleccion?.tipo === "bloque" ? datos.find(b => b.id === seleccion.id) : undefined;
+  const detalle = vistaPanel === "componentes" && Boolean(seleccion);
+  const navegacion = (
+    <nav aria-label="Herramientas del editor" className={ui.tabs}>
+      {vistasPanel.filter(({ id }) => perfil || bienvenida || id !== "diseno").map(({ id, nombre, Icono }) => (
+        <button key={id} type="button" aria-pressed={!detalle && vistaPanel === id}
+          onClick={() => mostrarVista(id)} disabled={subiendo || operacion !== null}>
+          <Icono size={19} aria-hidden="true" />{nombre}
+        </button>
+      ))}
+    </nav>
+  );
   return (
     <>
+    <div ref={contenedor} className={ui.editor} data-abierto={panel.panelAbierto || panel.arrastrando}>
     <EditorSitio
+      herramientasPagina={navegacion}
+      regresarContenido={() => mostrarVista("secciones")}
       rutaPaginaPublicada={rutaPublica}
       nombre={nombre}
       mostrarPasoAlta={mostrarPasoAlta}
       volver="/dashboard"
-      textoEstado={operacion === "publicar" ? "Publicando página…" : operacion === "guardar" ? "Guardando borrador..." : hayCambios ? "Cambios sin guardar" : "Sin cambios pendientes"}
+      textoEstado={operacion === "guardar" ? "Guardando…" : operacion === "publicar" ? "Publicando…"
+        : hayCambios ? "Sin publicar" : publicadoEnEstaSesion ? "En línea" : "Borrador guardado"}
       operacion={operacion}
       salidaBloqueada={() => guardandoRef.current || subiendoRef.current}
       subiendoImagen={subiendo}
       hayCambios={hayCambios}
       configValida={datos.some((bloque) => bloque.tipo === "titulo" && !bloque.rol && bloque.texto.trim())}
-      guardarBorrador={async () => { await guardar(); }}
-      publicarConCambios={bienvenida}
+      publicarConCambios
       publicar={publicar}
       faltaBorrador={!borradorDisponible}
       publicadoEnEstaSesion={publicadoEnEstaSesion}
@@ -313,40 +375,42 @@ export default function FormularioBienvenida({
       etiquetaPanel={seleccion?.tipo === "foto" ? bienvenida ? "Editar imagen de portada" : "Editar foto de perfil"
         : seleccion?.tipo === "fondo" ? (perfil ? "Fondo de la página" : "Editar fondo exterior")
         : seleccion?.tipo === "main" ? (perfil ? "Fondo de la página" : "Editar fondo del contenido")
-        : seleccion?.tipo === "bloque" ? `Editar ${datos.find((bloque) => bloque.id === seleccion.id)?.texto.trim() || "componente"}`
-        : perfil ? "Perfil de enlaces" : "Bienvenida"}
+        : seleccion?.tipo === "bloque" ? `Editar ${activo?.tipo === "enlace" ? activo.texto.trim() || "enlace" : activo?.tipo === "titulo" ? "título" : "texto"}`
+        : vistaPanel === "componentes" ? "Agregar elemento" : vistaPanel === "diseno" ? "Diseño de página" : "Contenido"}
       estadoPreview="actualizada"
       aviso={aviso}
       cerrarAviso={() => setAviso(null)}
       panel={panel}
       opciones={
         <div className="flex h-full min-h-0 flex-col">
-          <nav aria-label="Panel de edición" className="grid shrink-0 grid-cols-3 border-b border-[var(--border-card)]">
-            {vistasPanel.filter(({ id }) => perfil || bienvenida || id !== "diseno").map(({ id, nombre, Icono }) => (
-              <button key={id} type="button" aria-pressed={vistaPanel === id}
-                onClick={() => { if (id !== vistaPanel) { setSeleccion(null); setVistaPanel(id); } }}
-                className="flex flex-col items-center gap-1.5 border-b-2 border-transparent px-1 py-3 text-xs font-semibold hover:bg-green-500/10 aria-pressed:border-green-500 aria-pressed:bg-green-500/10">
-                <Icono size={19} aria-hidden="true" />
-                {nombre}
-              </button>
-            ))}
-          </nav>
-          <div key={vistaPanel} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+          {!detalle && <div className={ui.navegacion}>{navegacion}</div>}
+          {detalle && <button type="button" className={ui.volver} disabled={subiendo || operacion !== null} onClick={() => mostrarVista("secciones")}>
+            <ChevronLeft size={17} /> Volver al contenido
+          </button>}
+          <div ref={lista} className={ui.lista}>
           {vistaPanel === "secciones" && (
-            <div className="space-y-4">
-              {([{ titulo: "Presentación", enlaces: false }, { titulo: "Enlaces", enlaces: true }]).map(({ titulo, enlaces }) => (
-                <section key={titulo} className="space-y-2 rounded-xl border border-[var(--border-card)] p-3">
-                  <h2 className="font-semibold">{titulo}</h2>
-                  {!enlaces && (perfil || bienvenida) && <button type="button" onClick={() => editarElemento({ tipo: "foto" })} className="block w-full rounded-lg px-2 py-1.5 text-left text-sm hover:bg-green-500/10">{bienvenida ? "Imagen de portada" : "Foto de perfil"}</button>}
-                  {datos.filter((bloque) => (bloque.tipo === "enlace") === enlaces).map((bloque) => (
-                    <button key={bloque.id} type="button" onClick={() => editarElemento({ tipo: "bloque", id: bloque.id })} className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-sm hover:bg-green-500/10">
-                      {bloque.texto || tiposBloque[bloque.tipo].etiqueta}
-                    </button>
-                  ))}
+            <>
+              <div className={ui.intro}><h2>Tu página</h2><p>Elige un elemento de la lista o tócalo en la vista previa para editarlo.</p></div>
+              {[false,true].map(enlaces => (
+                <section key={String(enlaces)} className={ui.grupo}>
+                  <h3>{enlaces ? "Enlaces y contacto" : "Presentación"}</h3>
+                  {!enlaces && (perfil || bienvenida) && <button type="button" onClick={() => editarElemento({ tipo: "foto" })}>
+                    <Foto size={18} /><span>{bienvenida ? "Imagen de portada" : "Foto de perfil"}</span><ChevronRight size={16} />
+                  </button>}
+                  {datos.filter(b => (b.tipo === "enlace") === enlaces).map(b => {
+                    const Icono = enlaces ? obtenerIconoPerfil(b.icono ?? "enlace").Icono : b.tipo === "titulo" ? Type : AlignLeft;
+                    return <button key={b.id} type="button" onClick={() => editarElemento({ tipo: "bloque", id: b.id })}>
+                      <Icono size={18} /><span>{b.texto.trim() || tiposBloque[b.tipo].etiqueta}
+                      {enlaces && !b.url?.trim() && <small>Sin destino</small>}</span><ChevronRight size={16} />
+                    </button>;
+                  })}
+                  {enlaces && <button type="button" className={ui.agregar} onClick={() => mostrarVista("componentes")}><Plus size={18} />Agregar elemento</button>}
                 </section>
               ))}
-            </div>
+            </>
           )}
+          {vistaPanel === "componentes" && !seleccion && <div className={ui.intro}><h2>Agregar elemento</h2><p>Elige qué quieres añadir a tu página.</p></div>}
+          {vistaPanel === "diseno" && <div className={ui.intro}><h2>Diseño de página</h2><p>Estos ajustes se aplican a toda la página.</p></div>}
           {(perfil || bienvenida) && vistaPanel === "diseno" && (
             <fieldset disabled={operacion !== null} className="space-y-3 rounded-xl border border-[var(--border-card)] p-3 text-sm">
               <legend className="px-1 font-semibold">Fondo animado · Plus</legend>
@@ -433,11 +497,9 @@ export default function FormularioBienvenida({
           )}
           {perfil && vistaPanel !== "secciones" && (
             <div className="space-y-3">
-              {vistaPanel === "componentes" && !seleccion && (
-                <p className="text-sm">Elige un elemento en la vista previa o desde Secciones para editarlo.</p>
-              )}
+
               {seleccion?.tipo === "foto" && (
-                <fieldset ref={elementoSeleccionado} disabled={operacion !== null} className="space-y-2 rounded-xl border border-green-500 p-3">
+                <fieldset disabled={operacion !== null} className="space-y-2 rounded-xl border border-green-500 p-3">
                   <legend className="px-1 text-sm font-semibold">Foto de perfil</legend>
                   <label className="block text-sm">
                     URL directa de la imagen
@@ -461,7 +523,7 @@ export default function FormularioBienvenida({
                 </fieldset>
               )}
               {vistaPanel === "diseno" && (
-                <fieldset ref={elementoSeleccionado} disabled={operacion !== null} className="space-y-3 rounded-xl border border-green-500 p-3">
+                <fieldset disabled={operacion !== null} className="space-y-3 rounded-xl border border-green-500 p-3">
                   <legend className="px-1 text-sm font-semibold">Fondo de la página</legend>
                   {!plusActivo && <ColorEditor nombre="Color de toda la página" valor={diseno.fondoMain ?? diseno.fondo} inicial="#052e26"
                     cambiar={(fondo) => cambiarDiseno({ fondo, fondoMain: undefined })} />}
@@ -477,11 +539,11 @@ export default function FormularioBienvenida({
             const seleccionado = seleccion?.tipo === "bloque" && seleccion.id === bloque.id;
             if (!seleccionado) return null;
             return (
-            <fieldset key={bloque.id} ref={seleccionado ? elementoSeleccionado : undefined} disabled={operacion !== null}
-              className={`min-w-0 space-y-2 rounded-xl border p-3 ${seleccionado ? "border-green-500" : "border-[var(--border-card)]"}`}>
+            <fieldset key={bloque.id} disabled={operacion !== null}
+              className={ui.ficha}>
               <legend className="px-1 text-sm font-semibold">{bloque.rol === "marca" ? "Nombre debajo de la foto" : bloque.tipo === "enlace" && bloque.texto ? `Editar ${bloque.texto}` : tiposBloque[bloque.tipo].etiqueta}</legend>
               <label className="block text-sm">
-                Texto
+                {bloque.tipo === "enlace" ? "Texto del botón" : "Texto"}
                 <textarea
                   rows={bloque.tipo === "texto" ? 3 : 1}
                   className={inputClass}
@@ -490,11 +552,11 @@ export default function FormularioBienvenida({
                   onChange={(evento) => actualizar(indice, { texto: evento.target.value })}
                 />
               </label>
-              {bienvenida && (bloque.id === datos.find((item) => item.tipo === "titulo" && !item.rol)?.id
+              {bienvenida && <details className={ui.acordeon}><summary><Type size={17} /> Tipografía</summary>{(bloque.id === datos.find((item) => item.tipo === "titulo" && !item.rol)?.id
                 ? <AjustesTituloBienvenida valor={diseno.tituloBienvenida}
                     cambiar={(tituloBienvenida) => cambiarDiseno({ tituloBienvenida })} />
                 : <AjustesTituloBienvenida valor={bloque.tipografiaBienvenida} secundario tamanoBase={bloque.rol === "marca" ? 24 : bloque.rol?.startsWith("titulo-") ? 18 : 16}
-                    cambiar={(tipografiaBienvenida) => actualizar(indice, { tipografiaBienvenida })} />)}
+                    cambiar={(tipografiaBienvenida) => actualizar(indice, { tipografiaBienvenida })} />)}</details>}
               {bienvenida && bloque.rol === "servicio" && (
                 <GaleriaIconos valor={bloque.icono ?? "enlace"} solicitud={seleccion.galeria ? seleccion : undefined} elegir={(icono) => actualizar(indice, { icono })} />
               )}
@@ -518,15 +580,19 @@ export default function FormularioBienvenida({
               {(perfil || bienvenida) && bloque.tipo === "enlace" && (
                 <AparienciaEnlace bloque={bloque} solicitudGaleria={seleccion.galeria ? seleccion : undefined} cambiar={(cambio) => actualizar(indice, cambio)} aplicarATodos={aplicarIconos} cantidadEnlaces={datos.filter((item) => item.tipo === "enlace").length} />
               )}
-              <div className="flex flex-wrap gap-3 text-sm">
-                <button type="button" disabled={destinoMovimiento(indice, -1) < 0} onClick={() => mover(indice, -1)} className="disabled:opacity-40">Subir</button>
-                <button type="button" disabled={destinoMovimiento(indice, 1) < 0 || destinoMovimiento(indice, 1) >= datos.length} onClick={() => mover(indice, 1)} className="disabled:opacity-40">Bajar</button>
-                <button type="button" onClick={() => cambiarBloques(datos.filter((item) => item.id !== bloque.id))}>Quitar</button>
+              <div className={ui.orden}>
+                <button type="button" disabled={destinoMovimiento(indice, -1) < 0} onClick={() => mover(indice, -1)} className="disabled:opacity-40"><ArrowUp size={15} />Subir</button>
+                <button type="button" disabled={destinoMovimiento(indice, 1) < 0 || destinoMovimiento(indice, 1) >= datos.length} onClick={() => mover(indice, 1)} className="disabled:opacity-40"><ArrowDown size={15} />Bajar</button>
+                <button type="button" onClick={() => {
+                  if (!window.confirm("¿Quitar este elemento de la página?")) return;
+                  cambiarBloques(datos.filter(item => item.id !== bloque.id));
+                  mostrarVista("secciones");
+                }}><Trash2 size={15} />Quitar</button>
               </div>
             </fieldset>
             );
           })}
-          {vistaPanel === "componentes" && (perfil || bienvenida) && (
+          {vistaPanel === "componentes" && !seleccion && (perfil || bienvenida) && (
             <label className="block text-sm font-semibold">
               Agregar una red o contacto
               <select
@@ -547,7 +613,7 @@ export default function FormularioBienvenida({
               </select>
             </label>
           )}
-          {vistaPanel === "componentes" && <div className="flex flex-wrap gap-2">
+          {vistaPanel === "componentes" && !seleccion && <div className={ui.nuevos}>
             {puedeAgregarServicio && !datos.some((bloque) => bloque.rol === "servicio") && datos.length + serviciosEjemploBienvenida.length <= 20 && (
               <button type="button" className="rounded-lg border border-[var(--border-card)] px-2 py-1 text-sm"
                 onClick={() => cambiarBloques([...datos, ...serviciosEjemploBienvenida.map((ejemplo): BloqueSitio => ({
@@ -577,13 +643,17 @@ export default function FormularioBienvenida({
         </div>
       }
       vistaPrevia={
-        <div className="h-full overflow-auto p-4">
+        <div className={ui.escena}>
+          <div className={ui.ayuda}><Pencil size={14} aria-hidden="true" /> Toca un elemento para editarlo</div>
+          <div ref={lienzo} className={ui.visor}>
           <section className={`mx-auto flex min-h-full flex-col overflow-hidden rounded-2xl bg-white text-gray-900 ${dispositivo === "movil" ? "max-w-sm" : ""}`}>
             <BloquesPagina bloques={datos} perfil={perfil} diseno={vistaDiseno} plusActivo={plusActivo} onEditar={editarElemento} onAgregarServicio={puedeAgregarServicio ? agregarServicio : undefined} onEditarNombre={bienvenida ? editarNombreBienvenida : undefined} vistaPrevia />
           </section>
+          </div>
         </div>
       }
     />
+    </div>
     {fotoParaRecortar && (
       <RecortarFoto archivo={fotoParaRecortar} cerrar={() => setFotoParaRecortar(undefined)}
         confirmar={(foto) => {
@@ -758,7 +828,10 @@ function AparienciaEnlace({ bloque, solicitudGaleria, cambiar, aplicarATodos, ca
   }
 
   return (
-    <div className="space-y-3 border-t border-[var(--border-card)] pt-3 text-sm">
+    <div className={ui.aspecto}>
+      <details className={ui.acordeon}>
+        <summary><Shapes size={17} />Estilo del botón</summary>
+        <div className="space-y-3">
       <label className="flex flex-wrap items-center justify-between gap-2">
         Forma
         <select value={diseno.forma ?? "suave"} onChange={(evento) => ajustar({ forma: evento.target.value as DisenoEnlace["forma"] })}>
@@ -778,8 +851,11 @@ function AparienciaEnlace({ bloque, solicitudGaleria, cambiar, aplicarATodos, ca
       </label>
       <ColorEditor nombre="Color del botón" valor={diseno.color} inicial="#167052" cambiar={(color) => ajustar({ color })} />
       <ColorEditor nombre="Color del texto" valor={diseno.colorTexto} inicial="#ffffff" cambiar={(colorTexto) => ajustar({ colorTexto })} />
-      <div className="space-y-3 border-t border-[var(--border-card)] pt-3">
-        <h3 className="font-semibold">Icono del enlace</h3>
+        </div>
+      </details>
+      <details className={ui.acordeon} open={solicitudGaleria ? true : undefined}>
+        <summary><Smile size={17} />Icono del enlace</summary>
+        <div className="space-y-3">
         <GaleriaIconos valor={bloque.icono} solicitud={solicitudGaleria} elegir={(icono) => cambiar({ icono })} />
         <label className="flex flex-wrap items-center justify-between gap-2">
           Forma del fondo del icono
@@ -800,7 +876,8 @@ function AparienciaEnlace({ bloque, solicitudGaleria, cambiar, aplicarATodos, ca
             Aplicar estilo a todos los iconos
           </button>
         )}
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

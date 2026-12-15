@@ -6,7 +6,6 @@ import { FaGlobeAmericas, FaStore } from "react-icons/fa";
 import SelectorPaises from "@/components/ui/SelectorPaises";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
 import {
-  DOMINIO_CATALAGOX,
   DOMINIO_LINKES,
   esSlugSubdominio,
   normalizarDireccion,
@@ -24,8 +23,6 @@ interface OnboardingFormProps {
 const OPCIONES_DIRECCION = [
   { dominio: DOMINIO_LINKES, formato: "subdominio" },
   { dominio: DOMINIO_LINKES, formato: "ruta" },
-  { dominio: DOMINIO_CATALAGOX, formato: "ruta" },
-  { dominio: DOMINIO_CATALAGOX, formato: "subdominio" },
 ] as const;
 
 type OpcionDireccion = (typeof OPCIONES_DIRECCION)[number];
@@ -77,7 +74,7 @@ export default function OnboardingForm({
     (plantilla !== null && typeof plantilla === "object");
 
   const direccion = normalizarDireccion(nombreUsuario);
-  const direccionValida = direccion.length >= 3 && esSlugSubdominio(direccion);
+  const direccionValida = direccion !== "perfil" && direccion.length >= 3 && esSlugSubdominio(direccion);
   const direccionPrevia = direccionValida ? direccion : "tu-nombre";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -173,8 +170,8 @@ export default function OnboardingForm({
         throw new Error("No pudimos confirmar la creación de tu sitio.");
       }
 
-      const siguiente = new URL(destinoAnterior, "https://www.catalagox.com");
-      const marca = siguiente.searchParams.get("origen") === "linkes" ? "linkes" : "catalagox";
+      const siguiente = new URL(destinoAnterior, "https://linkes.bio");
+      const marca = "linkes";
       if (esPagina) {
         // Preferencia visual por cuenta. Nunca determina permisos ni pagos.
         try {
@@ -200,7 +197,7 @@ export default function OnboardingForm({
   if (!plantilla) {
     const preferencia = new URL(
       rutaInterna(nextPath),
-      `https://${DOMINIO_CATALAGOX}`,
+      `https://${DOMINIO_LINKES}`,
     ).searchParams.get("plantillas");
 
     const categoriaInicial =

@@ -100,7 +100,7 @@ export default function FormNombreMenu({
 
         <div className="break-all rounded-xl border border-[var(--border-card)] bg-[var(--bg-secondary)] p-3 text-sm text-[var(--text-secondary)]">
           {slug
-            ? `catalagox.com/${slug}`
+            ? `/${slug}`
             : "Escribe un nombre para ver el enlace"}
         </div>
       </div>

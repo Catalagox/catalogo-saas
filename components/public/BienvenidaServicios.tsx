@@ -60,7 +60,7 @@ export default function BienvenidaServicios({ plusActivo = false, bloques, disen
   function texto(bloque: BloqueSitio | undefined, respaldo = "", clase = "") {
     if (!bloque) return respaldo;
     return onEditar
-      ? <button type="button" className={`${interactivo} ${clase}`} title={clase ? bloque.texto : undefined} onClick={() => onEditar({ tipo: "bloque", id: bloque.id })}>{bloque.texto || respaldo}</button>
+      ? <button type="button" className={`${interactivo} ${clase}`} title={clase ? bloque.texto : undefined} data-bloque-editor={bloque.id} onClick={() => onEditar({ tipo: "bloque", id: bloque.id })}>{bloque.texto || respaldo}</button>
       : bloque.texto;
   }
 
@@ -88,7 +88,7 @@ export default function BienvenidaServicios({ plusActivo = false, bloques, disen
         className={`${claseIcono} focus-visible:outline-2`} style={estiloIcono}
         onClick={() => onEditar({ tipo: "bloque", id: bloque.id, galeria: true })}>{icono}</button>
       <button type="button" className="min-h-10 min-w-0 break-words text-left text-sm font-semibold focus-visible:outline-2"
-        onClick={() => onEditar({ tipo: "bloque", id: bloque.id })}><span className={estilos.tipografia} style={estiloTexto(bloque)}>{bloque.texto}</span></button>
+        data-bloque-editor={bloque.id} onClick={() => onEditar({ tipo: "bloque", id: bloque.id })}><span className={estilos.tipografia} style={estiloTexto(bloque)}>{bloque.texto}</span></button>
     </div>;
     const href = enlaceHttps(bloque.url);
     return href && !vistaPrevia ? <a href={href} className={clase} style={colores}>{contenido}</a> : <span className={clase} style={colores}>{contenido}</span>;
@@ -128,7 +128,7 @@ export default function BienvenidaServicios({ plusActivo = false, bloques, disen
           </h1>
         </header>
         {onEditar ? (
-          <button type="button" aria-label="Cambiar imagen de portada" className={marco} onClick={() => onEditar({ tipo: "foto" })}>{portada}</button>
+          <button type="button" data-bloque-editor="foto" aria-label="Cambiar imagen de portada" className={marco} onClick={() => onEditar({ tipo: "foto" })}>{portada}</button>
         ) : <div className={marco}>{portada}</div>}
         <section className="mx-auto w-full max-w-3xl px-5 pb-5 pt-5 text-center sm:px-8">
           {(marca?.texto.trim() || titulo?.texto.trim() || onEditarNombre) && (
@@ -161,7 +161,7 @@ export default function BienvenidaServicios({ plusActivo = false, bloques, disen
         }}>
           {servicios.map((servicio) => {
             const Icono = servicio.icono ? obtenerIconoPerfil(servicio.icono).Icono : BriefcaseBusiness;
-            return <li key={servicio.id} data-editar-contenido onClick={onEditar ? (evento) => {
+            return <li key={servicio.id} data-bloque-editor={onEditar ? servicio.id : undefined} data-editar-contenido onClick={onEditar ? (evento) => {
               if (evento.target instanceof Element && !evento.target.closest("button, a")) onEditar({ tipo: "bloque", id: servicio.id });
             } : undefined} className={`flex items-start gap-3 rounded-2xl border font-semibold ${bordeTarjeta} ${sombraTarjeta} ${estilos.tarjeta}`}
               style={{ backgroundColor: tarjetas?.fondo ?? "#ffffff", color: tarjetas?.texto ?? "#122923", padding: relleno }}>

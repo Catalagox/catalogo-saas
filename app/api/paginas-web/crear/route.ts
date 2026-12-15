@@ -26,6 +26,7 @@ const SLUGS_RESERVADOS = new Set([
   "static",
   "assets",
   "catalagox",
+  "perfil",
 ]);
 
 export async function POST(request: Request) {

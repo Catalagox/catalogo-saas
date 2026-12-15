@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 
 export default function QRPage() {
+  const [tiendaAnterior, setTiendaAnterior] = useState(false);
+  const [migrada, setMigrada] = useState(false);
+  const [errorDominio, setErrorDominio] = useState("");
   const [esPagina, setEsPagina] = useState(false);
   const [publicada, setPublicada] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
@@ -61,6 +64,8 @@ export default function QRPage() {
       if (errorPublicacion) { setErrorCarga(true); return; }
       setPublicada(Boolean(publicacion));
     }
+    setTiendaAnterior(data.tipo_sitio === "tienda" && data.slug !== "perfil" &&
+      (data.dominio_enlace_publico == null || data.dominio_enlace_publico === "catalagox.com"));
     setEsPagina(pagina);
     setDominio(data.dominio_enlace_publico);
     setSlug(data.slug);
@@ -70,11 +75,43 @@ export default function QRPage() {
     setNuevoSlug(data.slug);
   };
 
+  async function actualizarDominio() {
+    if (!tiendaAnterior || !slug || guardandoSlug || nuevoFormato !== formato) return;
+    const destino = urlPublica(slug, false, formato, "linkes.bio");
+    if (!window.confirm("¿Usar " + destino + " para compartir tu tienda y generar nuevos códigos QR?")) return;
+    setGuardandoSlug(true);
+    setErrorDominio("");
+    setAvisoSlug(null);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Inicia sesión de nuevo para actualizar tu enlace.");
+      const cambio = supabase.from("catalogos")
+        .update({ dominio_enlace_publico: "linkes.bio" })
+        .eq("user_id", user.id).eq("tipo_sitio", "tienda").eq("slug", slug)
+        .eq("formato_enlace_publico", formato);
+      const consulta = dominio == null
+        ? cambio.is("dominio_enlace_publico", null)
+        : cambio.eq("dominio_enlace_publico", "catalagox.com");
+      const { data, error } = await consulta.select("dominio_enlace_publico").maybeSingle();
+      if (error || data?.dominio_enlace_publico !== "linkes.bio") {
+        throw new Error("No pudimos confirmar el cambio. Recarga la página y comprueba tu enlace.");
+      }
+      setDominio("linkes.bio");
+      setTiendaAnterior(false);
+      setMigrada(true);
+      setCopiado(false);
+    } catch (e) {
+      setErrorDominio(e instanceof Error ? e.message : "No pudimos actualizar el enlace.");
+    } finally {
+      setGuardandoSlug(false);
+    }
+  }
+
   async function guardarDireccion(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (!slug || guardandoSlug) return;
     const direccion = esPagina ? normalizarDireccion(nuevoSlug) : slug;
-    if (direccion !== slug && (direccion.length < 3 || direccion.length > 60 || rutasReservadas.has(direccion))) {
+    if (direccion !== slug && (direccion.length < 3 || direccion.length > 60 || direccion === "perfil" || rutasReservadas.has(direccion))) {
       setAvisoSlug({ texto: "Usa entre 3 y 60 caracteres y elige una dirección que no esté reservada.", error: true });
       return;
     }
@@ -280,6 +317,29 @@ export default function QRPage() {
       />
 
       <div className="bg-[var(--bg-card)] border border-[var(--border-card)] rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+        {tiendaAnterior && (
+          <section className="mx-auto mb-7 max-w-md rounded-xl border border-emerald-600/40 bg-emerald-500/10 p-4 text-left">
+            <h2 className="text-lg font-bold">Actualiza tu enlace gratis</h2>
+            <p className="mt-2 text-sm">Solo cambia el dominio que usas para compartir. Tu tienda, tus productos y tu plan siguen iguales.</p>
+            <p className="mt-4 text-xs font-bold uppercase">Enlace actual</p>
+            <p className="break-all text-sm">{urlMenu}</p>
+            <p className="mt-3 text-xs font-bold uppercase">Nuevo enlace</p>
+            <a className="block break-all text-sm font-semibold underline underline-offset-4" target="_blank" rel="noopener noreferrer"
+              href={urlPublica(slug, false, formato, "linkes.bio")}>
+              {urlPublica(slug, false, formato, "linkes.bio")} <ExternalLink size={14} className="inline" />
+            </a>
+            <p className="mt-3 text-sm">Puedes abrir el nuevo enlace antes de decidir. Por ahora, el anterior y los QR impresos seguirán funcionando.</p>
+            <button type="button" onClick={actualizarDominio} disabled={guardandoSlug || nuevoFormato !== formato}
+              className="mt-4 w-full rounded-lg bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">
+              {guardandoSlug ? "Guardando…" : "Usar Linkes.bio"}
+            </button>
+            {nuevoFormato !== formato && <p className="mt-2 text-sm">Primero guarda el nuevo formato o vuelve a seleccionar el actual.</p>}
+            {errorDominio && <p className="mt-2 text-sm" role="alert">{errorDominio}</p>}
+          </section>
+        )}
+        {migrada && <p role="status" className="mb-5 rounded-lg bg-emerald-500/10 p-4 font-semibold">
+          ¡Enlace actualizado! Ya puedes copiarlo o descargar el nuevo QR.
+        </p>}
         {/* QR */}
         <div className="bg-white p-5 rounded-2xl w-fit mx-auto mb-6 shadow-lg">
           <div ref={qrRef}>
@@ -304,13 +364,11 @@ export default function QRPage() {
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto w-full">
-          {esPagina && (
             <button type="button" onClick={copiarLink}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-tertiary)] px-4 py-3 font-medium hover:bg-[var(--bg-card-hover)] sm:col-span-3">
               {copiado ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
               <span role="status">{copiado ? "Enlace copiado" : "Copiar enlace"}</span>
             </button>
-          )}
           <button
             onClick={handleShare}
             className="flex items-center justify-center gap-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-text-inverse)] px-4 py-3 rounded-xl font-semibold transition shadow-sm w-full"

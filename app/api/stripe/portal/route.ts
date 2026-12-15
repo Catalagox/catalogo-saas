@@ -42,7 +42,7 @@ export async function POST() {
 
     const stripe = new Stripe(secretKey);
     const baseUrl =
-      process.env.NEXT_PUBLIC_SITE_URL || "https://www.catalagox.com";
+      process.env.LINKES_APP_URL || "https://linkes.bio";
 
     const session = await stripe.billingPortal.sessions.create({
       customer: catalogo.stripe_customer_id,

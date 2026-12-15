@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import AbanicoPlantillas from "../linkes/AbanicoPlantillas";
 import { motion } from "framer-motion";
 import {
   FaEye,
@@ -10,7 +11,7 @@ import {
 } from "react-icons/fa";
 
 const GALERIA_URL = "/crear-pagina-web/plantillas";
-const MINIATURA = "/plantillas/perfil-enlaces-miniatura.webp";
+
 
 const TUTORIALES = [
   "Crea tu cuenta y elige una plantilla",
@@ -59,7 +60,7 @@ export default function SeccionTutoriales() {
               text-gray-700
               sm:text-lg
             ">
-              Explora las plantillas de Catalagox, elige una para tu página y personalízala antes de publicarla.
+              Explora las plantillas de Linkes.bio, elige una para tu página y personalízala antes de publicarla.
             </p>
 
             {/* LISTA DE TUTORIALES */}
@@ -115,164 +116,11 @@ export default function SeccionTutoriales() {
 
           </motion.div>
 
-          {/* VISTA PREVIA DE PLANTILLA */}
-          <motion.div
-            initial={{ opacity: 0, x: 35 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
-            className="relative mx-auto w-full max-w-xl"
-          >
-            <div className="
-              relative
-              overflow-hidden
-              rounded-3xl
-              bg-[#101828]
-              p-5
-              shadow-2xl
-              shadow-black/10
-              sm:p-8
-            ">
+          <Link href={`${GALERIA_URL}?demo=perfil-enlaces`} aria-label="Ver demo del perfil de enlaces"
+            className="block w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
+            <AbanicoPlantillas />
+          </Link>
 
-              {/* DECORACIÓN */}
-              <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-green-500/20 blur-3xl" />
-
-              <div className="relative z-10">
-
-                {/* CABECERA */}
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-green-400">
-                      Plantilla de página web
-                    </p>
-
-                    <h3 className="mt-1 text-xl font-black text-white sm:text-2xl">
-                      Catalagox
-                    </h3>
-                  </div>
-                </div>
-
-                {/* MINIATURA DE PLANTILLA */}
-                <Link
-                  href={`${GALERIA_URL}?demo=perfil-enlaces`}
-                  aria-label="Ver vista previa de Perfil de enlaces"
-                  className="
-                    group
-                    relative
-                    mt-7
-                    block
-                    aspect-video
-                    overflow-hidden
-                    rounded-2xl
-                    border
-                    border-white/10
-                    bg-[#1C2938]
-                  "
-                >
-                  {/* IMAGEN DE PLANTILLA */}
-                  <div
-                    className="
-                      absolute
-                      inset-0
-                      bg-cover
-                      bg-center
-                      transition-transform
-                      duration-500
-                      group-hover:scale-105
-                    "
-                    style={{
-                      backgroundImage: `url("${MINIATURA}")`,
-                    }}
-                  />
-
-                  {/* CAPA OSCURA */}
-                  <div className="
-                    absolute
-                    inset-0
-                    bg-black/10
-                    transition-colors
-                    duration-300
-                    group-hover:bg-black/30
-                  " />
-
-                  {/* ICONO DE VISTA PREVIA */}
-                  <div className="
-                    absolute
-                    inset-0
-                    flex
-                    items-center
-                    justify-center
-                  ">
-                    <div className="
-                      flex
-                      h-16
-                      w-20
-                      items-center
-                      justify-center
-                      rounded-2xl
-                      bg-emerald-700
-                      shadow-xl
-                      shadow-black/30
-                      transition-all
-                      duration-300
-                      group-hover:scale-110
-                      group-hover:bg-emerald-800
-                      sm:h-20
-                      sm:w-24
-                    ">
-                      <FaEye className="ml-1 text-2xl text-white sm:text-3xl" />
-                    </div>
-                  </div>
-
-                  {/* ETIQUETA DE VISTA PREVIA */}
-                  <div className="
-                    absolute
-                    bottom-3
-                    left-3
-                    rounded-lg
-                    bg-black/80
-                    px-3
-                    py-1.5
-                    text-xs
-                    font-bold
-                    text-white
-                  ">
-                    VER DEMO
-                  </div>
-                </Link>
-
-                {/* PIE DEL PANEL */}
-                <div className="mt-6 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-bold text-white">
-                      Perfil de enlaces
-                    </p>
-
-                    <p className="mt-1 text-xs text-gray-400">
-                      Tus redes y contactos en una sola página.
-                    </p>
-                  </div>
-
-                  <FaEye className="shrink-0 text-3xl text-emerald-400" />
-                </div>
-
-              </div>
-            </div>
-
-            {/* ELEMENTO DECORATIVO */}
-            <div className="
-              absolute
-              -bottom-4
-              -left-4
-              -z-10
-              h-28
-              w-28
-              rounded-3xl
-              bg-[var(--marketing-primary)]
-              opacity-30
-              blur-2xl
-            " />
-          </motion.div>
 
         </div>
       </div>

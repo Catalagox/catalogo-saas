@@ -412,11 +412,11 @@ function AuthForm() {
       ? "Crea tu cuenta"
       : "Recupera tu contraseña";
 
-  const linkes = new URL(redirect, "https://www.catalagox.com").searchParams.get("origen") === "linkes";
+
   const description = isVerify
     ? `Introduce el código de 6 dígitos enviado a ${email.trim().toLowerCase()}`
     : isLogin
-    ? (linkes ? "Accede al panel de Linkes.bio" : "Accede al panel de Catalagox")
+    ? "Accede al panel de Linkes.bio"
     : isRegister
       ? "Regístrate con tu correo. Después podrás elegir una plantilla para tu sitio."
       : "Te enviaremos un código para crear una contraseña nueva";
@@ -424,7 +424,7 @@ function AuthForm() {
   return (
     <div className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8 md:p-10">
       <div className="mb-8 text-center">
-        {linkes && <div className="mb-4"><LogoPanel size="md" linkes /></div>}
+        <div className="mb-4"><LogoPanel size="md" linkes /></div>
         <h1 className="text-3xl font-extrabold text-gray-900">{title}</h1>
 
         <p className="mt-2 text-gray-500">{description}</p>

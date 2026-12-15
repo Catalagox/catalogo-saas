@@ -1,16 +1,14 @@
-"use client";
-import { useSyncExternalStore } from "react";
-const subscribe = () => () => {};
-const servidor = () => "https://linkes.bio";
-import { inicioLinkes } from "@/lib/sitios/acceso-linkes";
-import Logo from "@/components/marketing/ui/Logo";
+import Image from "next/image";
+import Link from "next/link";
+import { logoBlanco } from "@/components/marketing/ui/logoBlanco";
+import styles from "./LogoPanel.module.css";
 
-export default function LogoPanel({ linkes, size }: { linkes: boolean; size: "sm" | "md" }) {
-  const inicio = useSyncExternalStore(subscribe, inicioLinkes, servidor);
-  if (!linkes) return <Logo size={size} variant="dashboard" />;
+export default function LogoPanel({ size }: { linkes: boolean; size: "sm" | "md" }) {
   return (
-    <span className="inline-flex rounded-xl bg-white px-2">
-      <Logo size={size} variant="dashboard" isLinkes href={inicio} />
-    </span>
+    <Link href="/" aria-label="Linkes.bio, ir al inicio"
+      className={`relative inline-flex max-w-full shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 ${size === "md" ? "h-12 w-48" : "h-10 w-36 sm:w-40"}`}>
+      <Image src="/logo-linkes.bio/logo.png" alt="" fill unoptimized className={styles.claro} />
+      <Image src={logoBlanco} alt="" fill unoptimized className={styles.oscuro} />
+    </Link>
   );
 }

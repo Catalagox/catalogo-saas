@@ -5,10 +5,10 @@ import { createPageMetadata } from "@/components/marketing/seo/metadata";
 import BeneficiosPaginaWeb from "@/components/marketing/crear-pagina-web/BeneficiosPaginaWeb";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Crea tu Página Web para tu Negocio | Catalagox",
+  title: "Crea tu Página Web para tu Negocio | Linkes.bio",
 
   description:
-    "Crea tu propia página web sin programar. Presenta tu negocio, muestra tus servicios y comparte tus datos de contacto con Catalagox.",
+    "Crea tu propia página web sin programar. Presenta tu negocio, muestra tus servicios y comparte tus datos de contacto con Linkes.bio.",
 
   path: "/crear-pagina-web",
 
@@ -22,9 +22,9 @@ export const metadata: Metadata = createPageMetadata({
     "página web para servicios",
   ],
 
-  image: "/og-image.png",
+  image: "/logo-linkes.bio/linkes-social-v1.jpg",
 
-  imageAlt: "Catalagox - Crea páginas web para negocios",
+  imageAlt: "Linkes.bio - Crea páginas web para negocios",
 });
 
 export default function CrearPaginaWeb() {

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Check, Globe, LayoutTemplate, Link2, QrCode, ShoppingBag, Store } from "lucide-react";
+import styles from "./suscripcion/PlanesPerfil.module.css";
+import { ArrowUpRight, CalendarDays, Crown, Check, Globe, LayoutTemplate, Link2, QrCode, ShoppingBag, Store } from "lucide-react";
 import FloatingWhatsapp from "@/components/marketing/FloatingWhatsapp";
 import SeccionTutoriales from "@/components/marketing/home/SeccionTutoriales";
 import HeroPrincipal from "@/components/marketing/home/HeroPrincipal";
@@ -22,30 +23,18 @@ const sitios = [
   { titulo: "Menú QR", texto: "Comparte la carta de tu restaurante con un código QR.", icono: QrCode },
 ];
 
-type TarjetaPlan = {
-  titulo: string;
-  precio: string;
-  periodo: string;
-  nota?: string;
-  prestaciones: string[];
-  href: string;
-  accion: string;
-};
-
-const beneficiosPerfilPlus = ["Estadísticas de visitas y clics", "Oculta «Creado con Linkes.bio»"];
-
-const planes: TarjetaPlan[] = [
-  { titulo: "Página gratis", precio: "0", periodo: "", prestaciones: ["Página de bienvenida o perfil de enlaces", "Publicación con enlace propio"], href: registro, accion: "Crear cuenta" },
-  { titulo: "Perfil Plus mensual", precio: "2", periodo: "/mes", prestaciones: beneficiosPerfilPlus, href: registro, accion: "Empezar con una página" },
-  { titulo: "Perfil Plus anual", precio: "14,40", periodo: "/año", nota: "Ahorra 40 % frente al pago mensual", prestaciones: beneficiosPerfilPlus, href: registro, accion: "Empezar con una página" },
-  ...PLANES_TIENDA.map((plan) => ({
-    titulo: plan.title,
-    precio: plan.price,
-    periodo: plan.period,
-    nota: "subPriceText" in plan ? plan.subPriceText : undefined,
-    prestaciones: plan.features.slice(0, 4),
-    href: "/suscripcion",
-    accion: "Ver planes de tienda",
+const basico = ["Página de bienvenida o perfil de enlaces", "Dirección propia", "Redes sociales y WhatsApp", "Foto de perfil y colores personalizados"];
+const plus = [...basico, "Fondos animados", "Insignia Plus", "Estadísticas de visitas y clics", "Oculta «Creado con Linkes.bio»"];
+const planes = [
+  { titulo: "Página gratis", precio: "0", periodo: "", nota: "Sin tarjeta", prestaciones: basico, href: registro, accion: "Crear cuenta", icono: Link2, ahorro: "" },
+  { titulo: "Perfil Plus mensual", precio: "2", periodo: "/mes", nota: "Pago mes a mes", prestaciones: plus, href: "/suscripcion/perfiles#plus-mensual", accion: "Ver Perfil Plus", icono: Crown, ahorro: "" },
+  { titulo: "Perfil Plus anual", precio: "14,40", periodo: "/año", nota: "Equivale a USD 1,20 al mes", prestaciones: plus, href: "/suscripcion/perfiles#plus-anual", accion: "Ver Perfil Plus", icono: CalendarDays, ahorro: "40 %" },
+  ...PLANES_TIENDA.map(plan => ({
+    titulo: plan.title, precio: plan.price, periodo: plan.period,
+    nota: plan.subPriceText ?? plan.badgeText,
+    prestaciones: plan.features, href: "/suscripcion#plan-" + plan.key,
+    accion: "Ver planes de tienda", ahorro: plan.key === "pro_annual" ? "10 %" : "",
+    icono: plan.key === "pro_annual" ? CalendarDays : plan.key === "basic_monthly" ? Store : Crown,
   })),
 ];
 
@@ -79,22 +68,28 @@ export default function Hero() {
 
       <BeneficiosSection />
       <EstadisticasSection />
-      <section id="planes" className="scroll-mt-20 border-y border-sky-100 bg-sky-50 px-5 py-16 text-slate-950 sm:px-8 lg:px-10" aria-labelledby="titulo-planes">
-        <div className="mx-auto max-w-7xl">
-          <h2 id="titulo-planes" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Planes de Catalagox</h2>
-          <p className="mt-3 max-w-2xl text-slate-700">Publica una página gratis. Elige Perfil Plus si quieres más personalización o contrata un plan para vender con tu tienda online.</p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {planes.map(({ titulo, precio, periodo, nota, prestaciones, href, accion }) => (
-              <article key={titulo} className="flex min-h-[355px] flex-col rounded-3xl border border-blue-800 bg-gradient-to-br from-slate-900 to-blue-950 p-7 text-white shadow-lg shadow-blue-950/15 sm:p-8">
-                <h3 className="text-lg font-bold">{titulo}</h3>
-                <p className="mt-3 text-sm text-sky-100"><strong className="text-4xl font-black text-white">USD {precio}</strong> {periodo}</p>
-                {nota && <p className="mt-2 text-sm font-semibold text-sky-200">{nota}</p>}
-                <ul className="my-6 space-y-3 border-t border-blue-800/70 pt-5">
-                  {prestaciones.map((prestacion) => (
-                    <li key={prestacion} className="flex gap-2 text-sm text-blue-50"><Check size={17} aria-hidden="true" className="shrink-0 text-sky-300" />{prestacion}</li>
-                  ))}
-                </ul>
-                <Link href={href} className="mt-auto flex items-center justify-between gap-2 rounded-xl bg-sky-100 px-4 py-3 text-sm font-bold text-blue-950 hover:bg-white">{accion}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+      <section id="planes" className={`${styles.fondo} ${styles.portada}`} aria-labelledby="titulo-planes">
+        <div className={styles.contenido}>
+          <div className={styles.titulo}>
+            <h2 id="titulo-planes">Planes de <span>Linkes.bio</span></h2>
+            <p>Empieza con una página gratis, personaliza tu perfil o abre tu tienda online.</p>
+          </div>
+          <div className={styles.tres}>
+            {planes.map(({ titulo, precio, periodo, nota, prestaciones, href, accion, icono: Icono, ahorro }) => (
+              <article key={titulo} className={ahorro ? styles.anual : styles.tarjeta}>
+                <div className={styles.fila}>
+                  <Icono size={26} aria-hidden="true" />
+                  {ahorro && <span>Ahorra {ahorro}</span>}
+                </div>
+                <h3>{titulo}</h3>
+                <div className={styles.precio}><strong>${precio}</strong> USD {periodo}</div>
+                <p>{nota}</p>
+                <ul>{prestaciones.map(item => (
+                  <li key={item}><Check size={18} aria-hidden="true" />{item}</li>
+                ))}</ul>
+                <Link href={href} className={styles.actual} aria-label={accion + " · " + titulo}>
+                  {accion} <ArrowUpRight size={18} aria-hidden="true" />
+                </Link>
               </article>
             ))}
           </div>

@@ -111,8 +111,8 @@ export default function PanelWebPage() {
 
   const enlace =
     pagina.tipo_enlace === "subdominio"
-      ? `https://${pagina.slug}.catalagox.com`
-      : `https://catalagox.com/${pagina.slug}`;
+      ? `https://${pagina.slug}.linkes.bio`
+      : `https://linkes.bio/${pagina.slug}`;
 
   const nombrePlantilla =
     pagina.plantilla_id.charAt(0).toUpperCase() +
@@ -208,8 +208,8 @@ export default function PanelWebPage() {
 
             <p className="mt-1 text-sm text-gray-500">
               {pagina.tipo_enlace === "subdominio"
-                ? "Elegiste utilizar un subdominio de Catalagox."
-                : "Elegiste utilizar un enlace de Catalagox."}
+                ? "Elegiste utilizar un subdominio de Linkes.bio."
+                : "Elegiste utilizar un enlace de Linkes.bio."}
             </p>
 
             <div className="mt-5 break-all rounded-xl bg-gray-50 p-4 text-sm font-semibold text-green-700">

@@ -3,14 +3,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import Script from "next/script";
-import { headers } from "next/headers";
-import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import { metadataLinkes } from "@/components/marketing/InicioLinkes";
-import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
-
-function esMarcaLinkes(host: string | null) {
-  return esHostLinkes(host) || host?.toLowerCase().split(":")[0].endsWith("." + DOMINIO_LINKES);
-}
 
 const inter = localFont({
   src: "./fonts/inter-latin.woff2",
@@ -18,90 +11,17 @@ const inter = localFont({
   display: "swap",
 });
 
-const metadataCatalagox: Metadata = {
-  metadataBase: new URL("https://catalagox.com"),
+export const dynamic = "force-dynamic";
 
-  title: {
-    default: "Catalagox | Crea tu pagina web, Catálogo Digital y Menú QR",
-    template: "%s | Catalagox",
-  },
-
-  description:
-    "Crea tu pagina web, catálogos digitales y menús QR para tu negocio en minutos. Crea una página gratis o elige un plan para tu tienda online. Ideal para restaurantes, tiendas y emprendedores en el mundo.",
-
-  keywords: [
-    "crear catálogo digital",
-    "crear pagina web para negocios",
-    "crear menú QR",
-    "crear pagina web",
-    "crear catálogo online",
-    "crear catálogo para negocios",
-    "crear menú digital restaurante",
-    "crear menú QR Argentina",
-    "crear catálogos digitales Argentina",
-  ],
-
-  authors: [{ name: "Catalagox" }],
-  creator: "Catalagox",
-  publisher: "Catalagox",
-
-  openGraph: {
-    title: "Catalagox | Crea tu pagina web, Catálogo Digital y Menú QR",
-    description:
-      "Crea tu pagina web, catálogo digital o menú QR profesional en minutos.",
-    url: "https://catalagox.com",
-    siteName: "Catalagox",
-    locale: "es_AR",
-    type: "website",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "Catalagox | Paginas web, Catálogos Digitales y Menús QR",
-    description:
-      "Crea tu pagina web, catálogo digital o menú QR profesional para tu negocio.",
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-  },
-
-  icons: {
-    icon: [
-      { url: "/favicon.ico?v=20261215" },
-      { url: "/favicon-96x96.png?v=20261215", sizes: "96x96", type: "image/png" },
-    ],
-    shortcut: "/favicon.ico?v=20261215",
-    apple: "/apple-touch-icon.png",
-  },
-
-  manifest: "/site.webmanifest",
-
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Catalagox",
-  },
+export const metadata: Metadata = {
+  metadataBase: new URL("https://linkes.bio"),
+  title: "Linkes.bio | Páginas web, perfiles y tiendas online",
+  description: "Crea tu página, reúne tus enlaces o vende con una tienda online en Linkes.bio.",
+  applicationName: "Linkes.bio",
+  icons: metadataLinkes.icons,
+  manifest: metadataLinkes.manifest,
+  appleWebApp: metadataLinkes.appleWebApp,
 };
-
-export async function generateMetadata(): Promise<Metadata> {
-  if (esMarcaLinkes((await headers()).get("host"))) return metadataLinkes;
-  const ahora = Date.now();
-  if (ahora < Date.parse("2026-12-01T00:00:00-03:00") ||
-      ahora >= Date.parse("2027-01-07T00:00:00-03:00")) return metadataCatalagox;
-  return {
-    ...metadataCatalagox,
-    icons: {
-      icon: [
-        { url: "/navidad/favicon-navidad.ico?v=20261215" },
-        { url: "/navidad/favicon-navidad-96x96.png?v=20261215", sizes: "96x96", type: "image/png" },
-      ],
-      shortcut: "/navidad/favicon-navidad.ico?v=20261215",
-      apple: "/apple-touch-icon.png",
-    },
-  };
-}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -131,7 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           `}
         </Script>
 
-        {/* TIKTOK PIXEL - CATALAGOX */}
+        {/* TIKTOK PIXEL - Linkes.bio */}
         <Script id="tiktok-pixel" strategy="afterInteractive">
           {`
             !function (w, d, t) {

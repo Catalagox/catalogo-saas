@@ -69,7 +69,7 @@ export function InstalarAppBanner() {
                   id="instalar-app-titulo"
                   className="font-bold text-[var(--text-primary)]"
                 >
-                  Instala CatalagoX
+                  Instala Linkes.bio
                 </h4>
 
                 <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">

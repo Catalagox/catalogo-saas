@@ -24,7 +24,7 @@
 .anual {background:#1b1d1b;border-color:var(--verde);--accion:var(--verde);--texto:#061008}
 .fila {justify-content:space-between;color:var(--acento);min-height:30px}
 .fila span {background:var(--verde);color:#061008;font-weight:800;font-size:13px;padding:5px 11px;border-radius:5px}
-.fondo h2 {font-weight:750;letter-spacing:-.03em;font-size:25px;margin:20px 0 10px}
+.fondo h2,.portada article h3 {font-weight:750;letter-spacing:-.03em;font-size:25px;margin:20px 0 10px}
 .precio {font-weight:600;font-size:14px}
 .precio strong {color:var(--verde);font-size:clamp(40px,4vw,54px);letter-spacing:-.055em;line-height:1.1;margin-right:5px}
 .fondo article p {font-size:14px;margin-top:8px;color:#bcbfbc}
@@ -56,3 +56,12 @@
 .fondo .futuro ul {margin:12px 0 0;padding:0;border:0;gap:7px}
 .fondo .futuro li {font-size:13px;color:#c9ccca}
 .fondo .futuro li svg {color:#ff8888}
+
+.portada {scroll-margin-top:90px;min-height:0;padding-block:clamp(36px,5vw,76px)}
+.portada .titulo {margin-top:0}
+.portada .titulo h2 {margin:0;font-size:clamp(32px,4vw,54px);line-height:1.08;font-weight:850;letter-spacing:-.045em}
+.portada .titulo h2 span {color:var(--verde)}
+.portada article {min-width:0}
+.portada .anual .actual {border-color:var(--verde)}
+.portada .precio {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px}
+@media(max-width:960px){.portada article {min-height:0}}

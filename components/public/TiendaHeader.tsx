@@ -661,7 +661,7 @@ export default function TiendaHeader({
               )}
             </nav>
             <Link
-              href="https://catalagox.com"
+              href="https://linkes.bio"
               target="_blank"
               rel="noopener noreferrer"
               onClick={cerrarPaneles}
@@ -671,7 +671,7 @@ export default function TiendaHeader({
                 <span className="text-[10px] font-bold uppercase tracking-wider">
                   Tienda creada con
                 </span>
-                <span className="text-base font-extrabold">catalagox.com</span>
+                <span className="text-base font-extrabold">Linkes.bio</span>
               </span>
               <ExternalLink size={20} aria-hidden="true" />
             </Link>
