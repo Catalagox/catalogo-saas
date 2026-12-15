@@ -153,6 +153,9 @@ async function buscarSlugDePlataforma(host: string) {
 export async function proxy(request: NextRequest) {
   const host = limpiarHost(request.headers.get("host"));
   const { pathname } = request.nextUrl;
+  if (pathname === "/site.webmanifest" || pathname === "/logo-linkes.bio/site.webmanifest") {
+    return NextResponse.next();
+  }
 
   if (host === `www.${DOMINIO_LINKES}`) {
     const destino = new URL(`https://${DOMINIO_LINKES}`);

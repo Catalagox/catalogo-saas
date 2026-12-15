@@ -6,7 +6,11 @@ import Script from "next/script";
 import { headers } from "next/headers";
 import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import { metadataLinkes } from "@/components/marketing/InicioLinkes";
-import FaviconNavideno from "@/components/navidad/FaviconNavideno";
+import { DOMINIO_LINKES } from "@/lib/sitios/direccion-publica";
+
+function esMarcaLinkes(host: string | null) {
+  return esHostLinkes(host) || host?.toLowerCase().split(":")[0].endsWith("." + DOMINIO_LINKES);
+}
 
 const inter = localFont({
   src: "./fonts/inter-latin.woff2",
@@ -65,10 +69,10 @@ const metadataCatalagox: Metadata = {
 
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon.ico?v=20261215" },
+      { url: "/favicon-96x96.png?v=20261215", sizes: "96x96", type: "image/png" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/favicon.ico?v=20261215",
     apple: "/apple-touch-icon.png",
   },
 
@@ -82,11 +86,24 @@ const metadataCatalagox: Metadata = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return esHostLinkes((await headers()).get("host")) ? metadataLinkes : metadataCatalagox;
+  if (esMarcaLinkes((await headers()).get("host"))) return metadataLinkes;
+  const ahora = Date.now();
+  if (ahora < Date.parse("2026-12-01T00:00:00-03:00") ||
+      ahora >= Date.parse("2027-01-07T00:00:00-03:00")) return metadataCatalagox;
+  return {
+    ...metadataCatalagox,
+    icons: {
+      icon: [
+        { url: "/navidad/favicon-navidad.ico?v=20261215" },
+        { url: "/navidad/favicon-navidad-96x96.png?v=20261215", sizes: "96x96", type: "image/png" },
+      ],
+      shortcut: "/navidad/favicon-navidad.ico?v=20261215",
+      apple: "/apple-touch-icon.png",
+    },
+  };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const linkes = esHostLinkes((await headers()).get("host"));
   return (
     <html lang="es">
       <head>
@@ -165,7 +182,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
 
       <body className={inter.className}>
-        {!linkes && <FaviconNavideno />}
         {children}
       </body>
     </html>

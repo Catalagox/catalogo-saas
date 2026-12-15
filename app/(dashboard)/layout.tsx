@@ -241,12 +241,7 @@ export default function DashboardLayout({
     const anterior = document.title;
     const titulo = pathname === "/dashboard/editor" ? "Editor de página" : "Mi panel";
     document.title = titulo + " | Linkes.bio";
-    const icono = document.createElement("link");
-    icono.rel = "icon";
-    icono.href = "/logo-linkes.bio/favicon.ico";
-    document.head.appendChild(icono);
     return () => {
-      icono.remove();
       if (document.title === titulo + " | Linkes.bio") document.title = anterior;
     };
   }, [linkes, pathname]);

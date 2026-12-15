@@ -23,8 +23,8 @@ export const metadataLinkes: Metadata = {
   alternates: { canonical: base },
   openGraph: { title: titulo, description: descripcion, url: base, siteName: "Linkes.bio", locale: "es_AR", type: "website", images: [{ url: imagen, width: 1100, height: 688, alt: "Ejemplo de un perfil de enlaces" }] },
   twitter: { card: "summary_large_image", title: titulo, description: descripcion, images: [imagen] },
-  icons: { icon: [{ url: "/logo-linkes.bio/favicon.ico" }, { url: "/logo-linkes.bio/favicon-32x32.png", sizes: "32x32", type: "image/png" }, { url: "/logo-linkes.bio/favicon-16x16.png", sizes: "16x16", type: "image/png" }], shortcut: "/logo-linkes.bio/favicon.ico", apple: "/logo-linkes.bio/apple-touch-icon.png" },
-  manifest: "/logo-linkes.bio/site.webmanifest",
+  icons: { icon: [{ url: "/logo-linkes.bio/favicon.ico?v=20261215" }, { url: "/logo-linkes.bio/favicon-32x32.png?v=20261215", sizes: "32x32", type: "image/png" }, { url: "/logo-linkes.bio/favicon-16x16.png?v=20261215", sizes: "16x16", type: "image/png" }], shortcut: "/logo-linkes.bio/favicon.ico?v=20261215", apple: "/logo-linkes.bio/apple-touch-icon.png?v=20261215" },
+  manifest: "/logo-linkes.bio/site.webmanifest?v=20261215",
   appleWebApp: { capable: true, title: "Linkes.bio", statusBarStyle: "default" },
   robots: { index: true, follow: true },
 };
