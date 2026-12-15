@@ -42,6 +42,14 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, publico = fal
   const plus = ["Fondo animado", "Insignia Plus en tu foto de perfil", "Visitas y clics por enlace", "Ocultar «Creado con Linkes.bio»"];
   const previstas = ["Fondos con imagen o video propio", "Botones animados y con imágenes", "Tipografías y plantillas exclusivas", "Estadísticas por país y dispositivo", "Enlaces programados", "Enlaces con contraseña", "Música con reproductor"];
 
+  const gestion = (<>
+        {aviso && <p className={styles.error} role="alert">{aviso}</p>}
+        {tieneCliente && <button type="button" disabled={Boolean(cargando)} onClick={() => void continuar("portal")} className={styles.portal}>
+          {cargando === "portal" ? "Abriendo Stripe…" : "Gestionar suscripción"}
+        </button>}
+        {activo && !tieneCliente && <p className={styles.pie}>Tienes acceso de cortesía. No se generará un cobro por esta cortesía.</p>}
+  </>);
+
   return (
     <section className={styles.fondo}>
       <div className={styles.contenido}>
@@ -52,7 +60,9 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, publico = fal
           <h1>{activo ? "Tu plan Perfil Plus" : publico ? <>Elige el plan para <span>tu perfil</span></> : <>Elige tu plan de <span>Perfil Plus</span></>}</h1>
           <p>{activo ? "Tu acceso a Perfil Plus está activo." : publico ? "Empieza gratis o descubre qué enlaces reciben más clics con Perfil Plus." : "Mantén tu perfil gratis o elige Plus para destacar tu foto y consultar tus estadísticas."}</p>
         </div>
-        {!activo && <div className={styles.tres}>
+        {activo && gestion}
+        {activo && <h2 className="mt-8 mb-5 text-center text-2xl font-bold">Comparar planes de perfil</h2>}
+        <div className={styles.tres}>
           {planes.map(({id, nombre, precio, nota, icono: Icono}) => (
             <article key={id} id={"plus-" + id} className={id === "anual" ? styles.anual : styles.tarjeta}>
               <div className={styles.fila}>
@@ -77,7 +87,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, publico = fal
                   {id === "gratis" ? <X size={16} aria-hidden="true" /> : <span aria-hidden="true">–</span>}{texto}
                 </li>)}</ul>
               </details>
-              {id === "gratis" && !publico ? (
+              {activo ? null : id === "gratis" && !publico ? (
                 <Link className={styles.actual} href="/dashboard">Seguir con mi plan gratis <ArrowUpRight size={18} aria-hidden="true" /></Link>
               ) : <button type="button" disabled={Boolean(cargando)}
                 onClick={() => id === "gratis" ? window.location.assign(accesoLinkes()) : void continuar(id)}>
@@ -86,12 +96,8 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, publico = fal
               </button>}
             </article>
           ))}
-        </div>}
-        {aviso && <p className={styles.error} role="alert">{aviso}</p>}
-        {tieneCliente && <button type="button" disabled={Boolean(cargando)} onClick={() => void continuar("portal")} className={styles.portal}>
-          {cargando === "portal" ? "Abriendo Stripe…" : "Gestionar suscripción"}
-        </button>}
-        {activo && !tieneCliente && <p className={styles.pie}>Tienes acceso de cortesía. No se generará un cobro por esta cortesía.</p>}
+        </div>
+        {!activo && gestion}
         {!activo && <p className={styles.pie}><LockKeyhole size={15} aria-hidden="true" />
           {publico ? "Registro en Linkes.bio y pagos con Stripe." : "Los planes de pago se renuevan automáticamente. Confirma el pago en Stripe."}
         </p>}
