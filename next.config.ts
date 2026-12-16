@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/:area(auth|dashboard|panel-web|preview-editor|preview-catalogo|onboarding|elegir-plantilla|demo-plantillas|plantilla-demo)/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
