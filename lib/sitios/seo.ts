@@ -4,7 +4,10 @@ export const paginas = ["/", "/perfil", "/crear-pagina-web", "/contacto",
   "/sobre-nosotros", "/suscripcion", "/suscripcion/perfiles", "/privacidad", "/terminos"];
 
 export function hostSeo(valor: string | null) {
-  const host = valor?.toLowerCase().split(":")[0] ?? "";
+  const host = valor?.trim().toLowerCase().split(":")[0].replace(/\.$/, "") ?? "";
+  // www es un alias de la plataforma, nunca un slug de cliente.
+  const base = DOMINIOS_PUBLICOS.find(d => host === "www." + d);
+  if (base) return base;
   if (process.env.NODE_ENV === "development" && ["localhost", "linkes.localhost"].includes(host)) return "linkes.bio";
   return DOMINIOS_PUBLICOS.some(base => host === base ||
     (host.endsWith("." + base) && esSlugSubdominio(host.slice(0, -base.length - 1)))) ? host : null;
