@@ -1,7 +1,7 @@
 import { DOMINIOS_PUBLICOS, esSlugSubdominio, rutasReservadas, urlPublica } from "./direccion-publica";
 
 export const paginas = ["/", "/perfil", "/crear-pagina-web", "/contacto",
-  "/sobre-nosotros", "/suscripcion", "/privacidad", "/terminos"];
+  "/sobre-nosotros", "/suscripcion", "/suscripcion/perfiles", "/privacidad", "/terminos"];
 
 export function hostSeo(valor: string | null) {
   const host = valor?.toLowerCase().split(":")[0] ?? "";

@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/marketing/seo/DatosSeo";
 import BloquesPagina from "@/components/public/BloquesPagina";
 import { cargarBloques, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, obtenerFotoPerfil } from "@/lib/sitios/bloques";
 import { imagenPortadaBienvenida } from "@/lib/sitios/bienvenida";
@@ -358,9 +359,18 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
   const pagina = await obtenerPaginaPublicada(slug);
   if (pagina) {
     const plus = await obtenerPerfilPlusPublico(slug);
+    const bloques = cargarBloques(pagina);
+    const nombre = bloques.find(b => b.tipo === "titulo" && !b.rol && b.texto.trim())?.texto.trim() || pagina.titulo;
+    const url = obtenerUrlTienda(host, slug);
     return (
       <main className="flex min-h-dvh flex-col bg-white text-gray-900">
-        <BloquesPagina bloques={cargarBloques(pagina)} plusActivo={plus} slugEstadisticas={slug} />
+        <JsonLd datos={{
+          "@context": "https://schema.org", "@type": "WebPage", url, name: nombre,
+          ...(esPerfilEnlaces(bloques) && nombre ? {
+            mainEntity: { "@type": "Thing", name: nombre, url },
+          } : {}),
+        }} />
+        <BloquesPagina bloques={bloques} plusActivo={plus} slugEstadisticas={slug} />
       </main>
     );
   }
@@ -435,7 +445,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
       catalogo.instagram,
       catalogo.tiktok,
       catalogo.youtube,
-    ].filter(Boolean),
+    ].filter((valor) => typeof valor === "string" && /^https?:\/\//i.test(valor)),
     contactPoint: catalogo.whatsapp
       ? {
           "@type": "ContactPoint",

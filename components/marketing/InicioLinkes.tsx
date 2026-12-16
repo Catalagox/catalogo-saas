@@ -1,3 +1,4 @@
+import { PaginaSeo } from "@/components/marketing/seo/DatosSeo";
 import { accesoLinkes } from "@/lib/sitios/acceso-linkes";
 import { origenCuenta } from "@/lib/sitios/origen-cuenta";
 import type { Metadata } from "next";
@@ -9,7 +10,7 @@ import PublicoLinkes from "./linkes/PublicoLinkes";
 import PreguntasLinkes from "./linkes/PreguntasLinkes";
 import RegistroLinkes from "./linkes/RegistroLinkes";
 
-const titulo = "Linkes.bio | Todos tus enlaces en un solo lugar";
+const titulo = "Link en bio gratis para Instagram y TikTok | Linkes.bio";
 const descripcion = "Crea gratis tu perfil de enlaces. Reúne Instagram, TikTok, WhatsApp y tu web en una sola dirección para compartir en tu bio.";
 const base = `https://${DOMINIO_LINKES}`;
 const imagen = `${base}/logo-linkes.bio/linkes-social-v1.jpg`;
@@ -34,6 +35,7 @@ export default async function InicioLinkes() {
 
   return (
     <div className="bg-[#f3f9f4] pt-16 text-[#14251c]">
+      <PaginaSeo ruta="/perfil" nombre="Perfil de enlaces" />
       <PortadaLinkes registro={registro} />
       <VentajasLinkes />
       <PasosLinkes />

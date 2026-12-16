@@ -1,11 +1,12 @@
 
+import { PaginaSeo } from "@/components/marketing/seo/DatosSeo";
 import type { Metadata } from "next";
 import HeroPaginaWeb from "@/components/marketing/crear-pagina-web/HeroPaginaWeb";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 import BeneficiosPaginaWeb from "@/components/marketing/crear-pagina-web/BeneficiosPaginaWeb";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Crea tu Página Web para tu Negocio | Linkes.bio",
+  title: "Crea una página web para tu negocio sin programar | Linkes.bio",
 
   description:
     "Crea tu propia página web sin programar. Presenta tu negocio, muestra tus servicios y comparte tus datos de contacto con Linkes.bio.",
@@ -30,6 +31,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function CrearPaginaWeb() {
   return (
     <main className="min-h-screen w-full overflow-hidden">
+      <PaginaSeo ruta="/crear-pagina-web" nombre="Crear una página web" />
       <HeroPaginaWeb />
       <BeneficiosPaginaWeb />
     </main>

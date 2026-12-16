@@ -1,4 +1,5 @@
 
+import { PaginaSeo } from "@/components/marketing/seo/DatosSeo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
@@ -7,10 +8,10 @@ import SuscripcionClient from "@/components/marketing/suscripcion/SuscripcionCli
 
 
 const tienda: Metadata = createPageMetadata({
-  title: "Planes y Precios",
+  title: "Planes y precios para tu tienda online | Linkes.bio",
 
   description:
-    "Conoce los planes Basic y Pro de Linkes.bio. Crea tu tienda online, publica hasta 300 productos y recibe pedidos de tus clientes por WhatsApp.",
+    "Compara los planes de tienda online de Linkes.bio. Publica tu catálogo digital, organiza el stock y recibe pedidos por WhatsApp sin comisiones por venta.",
 
   path: "/suscripcion",
 
@@ -29,6 +30,7 @@ const tienda: Metadata = createPageMetadata({
 export const metadata = tienda;
 export default function SuscripcionPage() {
   return <>
+    <PaginaSeo ruta="/suscripcion" nombre="Planes de tienda online" />
     <div className="bg-black pt-28 text-center text-white"><Link className="underline" href="/suscripcion/perfiles">Ver planes de perfil</Link></div>
     <SuscripcionClient />
   </>;

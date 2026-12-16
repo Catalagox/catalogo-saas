@@ -36,6 +36,7 @@ export default function Footer({ isLinkes = false, baseLinkes = "" }: { baseLink
       titulo: "Producto",
       enlaces: [
         ["Perfil de enlaces", "/perfil"],
+        ["Crear página web", "/crear-pagina-web"],
         [isLinkes ? "Cómo funciona" : "Catálogos digitales", featuresHref],
         [isLinkes ? "Preguntas frecuentes" : "Menús con QR", isLinkes ? "/perfil#preguntas" : featuresHref],
         ["Planes de tienda", "/suscripcion"], ["Planes de perfil", "/suscripcion/perfiles"],

@@ -1,8 +1,14 @@
+import { PaginaSeo } from "@/components/marketing/seo/DatosSeo";
 import AccionesPerfilPlus from "@/components/marketing/suscripcion/AccionesPerfilPlus";
-export const metadata = {
+import { createPageMetadata } from "@/components/marketing/seo/metadata";
+export const metadata = createPageMetadata({
   title: "Planes para tu perfil | Linkes.bio",
-  alternates: { canonical: "https://linkes.bio/suscripcion/perfiles" },
-};
+  path: "/suscripcion/perfiles",
+  description: "Compara el perfil gratis y Perfil Plus. Consulta visitas y clics por enlace, añade fondos animados y elige un plan mensual o anual.",
+});
 export default function Planes() {
-  return <AccionesPerfilPlus activo={false} tieneCliente={false} publico />;
+  return <>
+    <PaginaSeo ruta="/suscripcion/perfiles" nombre="Planes para tu perfil" />
+    <AccionesPerfilPlus activo={false} tieneCliente={false} publico />
+  </>;
 }

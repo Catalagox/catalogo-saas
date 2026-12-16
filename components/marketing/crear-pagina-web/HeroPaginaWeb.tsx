@@ -115,9 +115,7 @@ export default function HeroPaginaWeb() {
               sm:mt-7 sm:text-lg sm:leading-8
             "
           >
-            Crea una página web profesional sin necesidad de programar.
-            Presenta tus servicios, muestra lo que haces y permite que
-            tus clientes conozcan tu negocio desde cualquier lugar.
+            Elige una plantilla, presenta tus servicios y agrega un botón de WhatsApp para que tus clientes puedan pedirte una cotización.
           </p>
 
           {/* BENEFICIOS */}
