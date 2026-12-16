@@ -69,7 +69,7 @@ export default function ExperienciaMovilSection() {
             Menú QR
             <br />
 
-            <span className="text-[var(--marketing-primary)]">
+            <span className="text-[#11763a]">
               para tu restaurante
             </span>
           </h2>
@@ -229,15 +229,13 @@ export default function ExperienciaMovilSection() {
             "
           >
             <Image
-              src="/Imagen-telefono.png"
+              src="/portada/telefono.webp"
               alt="Teléfono con código QR"
-              width={380}
-              height={760}
-              sizes="
-                (max-width: 640px) 250px,
-                (max-width: 768px) 310px,
-                360px
-              "
+              width={720}
+              height={1080}
+              loading="lazy"
+              fetchPriority="low"
+              unoptimized
               className="
                 relative
                 h-auto

@@ -46,7 +46,7 @@ export default function SeccionTutoriales() {
               lg:text-5xl
             ">
               Aprende a crear tu página web
-              <span className="block text-[var(--marketing-primary)]">
+              <span className="block text-[#11763a]">
                 paso a paso.
               </span>
             </h2>
@@ -71,7 +71,7 @@ export default function SeccionTutoriales() {
                   className="flex items-center gap-3 text-sm font-semibold text-[var(--marketing-text-dark)] sm:text-base"
                 >
                   <FaCheckCircle
-                    className="shrink-0 text-[var(--marketing-primary)]"
+                    className="shrink-0 text-[#11763a]"
                   />
                   {tutorial}
                 </li>

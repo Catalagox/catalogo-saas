@@ -1,9 +1,6 @@
-"use client";
-
 import { inicioRegistro } from "@/lib/sitios/direccion-publica";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { FaRocket } from "react-icons/fa";
 
 const HERO_BENEFITS = [
@@ -179,20 +176,7 @@ export default function HeroPrincipal() {
         {/* =====================================================
             CONTENIDO DE TEXTO
         ====================================================== */}
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: 25,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.8,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="
+        <div className="
             mx-auto
             flex
             w-full
@@ -212,20 +196,7 @@ export default function HeroPrincipal() {
           "
         >
           {/* TÍTULO */}
-          <motion.h1
-            initial={{
-              opacity: 0,
-              y: 18,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              delay: 0.25,
-              duration: 0.7,
-            }}
-            className="
+          <h1 className="
               m-0
               w-full
               text-left
@@ -243,23 +214,10 @@ export default function HeroPrincipal() {
           >
             <span className="block">Crea tu página web</span>
             <span className="block">en minutos</span>
-          </motion.h1>
+          </h1>
 
           {/* SUBTÍTULO */}
-          <motion.p
-            initial={{
-              opacity: 0,
-              y: 15,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              delay: 0.4,
-              duration: 0.6,
-            }}
-            className="
+          <p className="
               mt-6
               w-full
               text-left
@@ -275,23 +233,10 @@ export default function HeroPrincipal() {
             "
           >
             Elige una plantilla que se adapte a tu perfil o negocio. Personalízala y comparte tu sitio con tus clientes.
-          </motion.p>
+          </p>
 
           {/* BENEFICIOS */}
-          <motion.ul
-            initial={{
-              opacity: 0,
-              y: 15,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              delay: 0.48,
-              duration: 0.6,
-            }}
-            className="mt-6 w-full space-y-3 text-left"
+          <ul className="mt-6 w-full space-y-3 text-left"
           >
             {HERO_BENEFITS.map((benefit) => (
               <li
@@ -329,25 +274,12 @@ export default function HeroPrincipal() {
                 <span>{benefit}</span>
               </li>
             ))}
-          </motion.ul>
+          </ul>
 
           {/* ===================================================
               BOTONES
           ==================================================== */}
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 15,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              delay: 0.55,
-              duration: 0.6,
-            }}
-            className="
+          <div className="
               mt-7
               flex
               w-full
@@ -472,23 +404,12 @@ export default function HeroPrincipal() {
                 />
               </svg>
             </Link>
-          </motion.div>
+          </div>
 
           {/* ===================================================
               CONFIANZA
           ==================================================== */}
-          <motion.div
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            transition={{
-              delay: 0.75,
-              duration: 0.6,
-            }}
-            className="
+          <div className="
               mt-6
               flex
               w-full
@@ -510,36 +431,24 @@ export default function HeroPrincipal() {
           >
             <span>✓ Página gratis</span>
 
-            <span aria-hidden="true" className="text-gray-300">
+            <span aria-hidden="true" className="text-gray-600">
               •
             </span>
 
             <span>✓ Sin programar</span>
 
-            <span aria-hidden="true" className="text-gray-300">
+            <span aria-hidden="true" className="text-gray-600">
               •
             </span>
 
             <span>✓ Planes de pago opcionales</span>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {/* =====================================================
             ILUSTRACIÓN PRINCIPAL
         ====================================================== */}
-        <motion.div
-          initial={{
-            opacity: 0,
-          }}
-          animate={{
-            opacity: 1,
-          }}
-          transition={{
-            delay: 0.35,
-            duration: 0.8,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="
+        <div className="
             absolute
             bottom-[-10px]
             left-1/2
@@ -639,12 +548,13 @@ export default function HeroPrincipal() {
             "
           >
             <Image
-              src="/Yelimar4.png"
+              src="/portada/portada.webp"
               alt="Mujer mostrando una tienda online desde su teléfono"
-              width={720}
-              height={1440}
-              priority
-              sizes="(max-width: 640px) 245px, (max-width: 768px) 260px, (max-width: 1024px) 285px, (max-width: 1280px) 305px, (max-width: 1536px) 380px, 410px"
+              width={408}
+              height={612}
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
               className="
                 h-auto
                 w-full
@@ -674,7 +584,7 @@ export default function HeroPrincipal() {
               xl:w-[35%]
             "
           />
-        </motion.div>
+        </div>
       </div>
     </div>
   );

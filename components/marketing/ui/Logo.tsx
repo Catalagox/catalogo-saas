@@ -43,7 +43,7 @@ export default function Logo({
     >
       <div className={`relative shrink-0 ${selectedSize.wordmark}`}>
         <Image
-          src="/logo-linkes.bio/logo.png" unoptimized
+          src="/portada/logo.webp" unoptimized
           alt=""
           fill
           sizes={selectedSize.imageWidth}

@@ -58,7 +58,7 @@ export default function SolucionesSection() {
             "
           >
             Catálogos digitales{" "}
-            <span className="text-[var(--marketing-primary)]">
+            <span className="text-[#11763a]">
               para tu negocio
             </span>
           </h2>
@@ -147,7 +147,7 @@ export default function SolucionesSection() {
               Tu colección
               <br />
 
-              <span className="text-[var(--marketing-primary)]">
+              <span className="text-[#11763a]">
                 bien organizada
               </span>
             </h3>
@@ -267,7 +267,7 @@ export default function SolucionesSection() {
                 justify-center
                 rounded-2xl
                 bg-[var(--marketing-bg-white)]
-                text-[var(--marketing-primary)]
+                text-[#11763a]
               "
             >
               <FaMobileAlt aria-hidden="true" className="text-2xl" />
@@ -336,7 +336,7 @@ export default function SolucionesSection() {
                       bg-[var(--marketing-bg-white)]
                       text-xs
                       font-bold
-                      text-[var(--marketing-primary)]
+                      text-[#11763a]
                     "
                   >
                     ✓

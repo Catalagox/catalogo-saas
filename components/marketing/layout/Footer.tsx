@@ -1,6 +1,5 @@
 import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa6";
 import Image from "next/image";
-import { logoBlanco } from "../ui/logoBlanco";
 import Link from "next/link";
 
 
@@ -52,7 +51,7 @@ export default function Footer({ isLinkes = false, baseLinkes = "" }: { baseLink
         <div className="grid gap-9 py-12 text-center sm:grid-cols-3 sm:text-left lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:py-16">
           <div className="flex flex-col items-center gap-4 sm:col-span-3 lg:col-span-1 lg:items-start">
             <Link href="/" aria-label="Linkes.bio, ir al inicio" className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400">
-              <Image src={logoBlanco} alt="Linkes.bio" width={192} height={64} unoptimized className="h-auto w-44 lg:w-48" />
+              <Image src="/portada/blanco.webp" alt="Linkes.bio" width={192} height={64} unoptimized className="h-auto w-44 lg:w-48" />
             </Link>
             <div className="flex flex-wrap justify-center gap-2">
               {socialLinks.map(({ Icon, href, label }) => (

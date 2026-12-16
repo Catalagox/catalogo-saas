@@ -66,7 +66,7 @@ export default function WhatsAppPedidosSection() {
             Presenta tus servicios
             <br />
 
-            <span className="text-[var(--marketing-primary)]">
+            <span className="text-[#11763a]">
               en tu página web.
             </span>
           </h3>
@@ -114,7 +114,7 @@ export default function WhatsAppPedidosSection() {
                 sm:text-base
               "
             >
-              <span className="font-bold text-[var(--marketing-primary)]">
+              <span className="font-bold text-[#11763a]">
                 Una página para compartir.
               </span>{" "}
               Envía un solo enlace con la información que tus clientes necesitan.
@@ -149,7 +149,7 @@ export default function WhatsAppPedidosSection() {
           >
             Crea tu perfil
             <br />
-            <span className="text-[var(--marketing-primary)]">de enlaces</span>
+            <span className="text-[#11763a]">de enlaces</span>
           </h2>
 
           <p

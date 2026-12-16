@@ -69,7 +69,7 @@ export default function BeneficiosSection() {
               font-bold
               uppercase
               tracking-widest
-              text-[var(--marketing-primary)]
+              text-[#11763a]
             "
           >
             Diseñado para emprendedores
@@ -87,7 +87,7 @@ export default function BeneficiosSection() {
             "
           >
             Todo lo necesario para hacer crecer tu{" "}
-            <span className="text-[var(--marketing-primary)]">
+            <span className="text-[#11763a]">
               presencia en Internet
             </span>
           </h2>
