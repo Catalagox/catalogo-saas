@@ -1,3 +1,4 @@
+import { canonica } from "@/lib/sitios/seo-publico";
 import { JsonLd } from "@/components/marketing/seo/DatosSeo";
 import BloquesPagina from "@/components/public/BloquesPagina";
 import { cargarBloques, esBienvenidaServicios, esPerfilEnlaces, leerDisenoPerfil, obtenerFotoPerfil } from "@/lib/sitios/bloques";
@@ -259,16 +260,17 @@ export async function generateMetadata({
     const descripcion = bloques.find((bloque) => bloque.tipo === "texto" && bloque.texto.trim())
       ?.texto.trim().replace(/\s+/g, " ").slice(0, 160)
       || (perfil ? `Encuentra los enlaces y las formas de contacto de ${titulo}.` : `Conoce más sobre ${titulo} en su página web.`);
-    const url = obtenerUrlTienda(host, slug);
+    const url = await canonica(slug) ?? obtenerUrlTienda(host, slug);
     const diseno = leerDisenoPerfil(bloques);
     const bienvenida = esBienvenidaServicios(bloques);
     const foto = bienvenida ? imagenPortadaBienvenida(diseno)
       : perfil ? obtenerFotoPerfil(diseno) : undefined;
-    const imagen = new URL(foto ?? "/logo-linkes.bio/logo.png", url).href;
+    const imagen = new URL(foto || "/logo-linkes.bio/logo.png", "https://linkes.bio/").href;
 
     return {
       title: titulo,
       description: descripcion,
+      robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" } },
       alternates: { canonical: url },
       openGraph: { type: "website", title: titulo, description: descripcion, url, siteName: titulo, images: [imagen] },
       twitter: { card: bienvenida ? "summary_large_image" : "summary", title: titulo, description: descripcion, images: [imagen] },
@@ -288,7 +290,7 @@ export async function generateMetadata({
   }
 
   const slugTienda = catalogo.slug || slug;
-  const urlTienda = obtenerUrlTienda(host, slugTienda);
+  const urlTienda = await canonica(slugTienda) ?? obtenerUrlTienda(host, slugTienda);
   const titulo = `${catalogo.nombre} | Tienda Online`;
 
   const descripcion =
@@ -325,8 +327,6 @@ export async function generateMetadata({
       images: [
         {
           url: catalogo.logoUrl,
-          width: 1200,
-          height: 630,
           alt: `Logo de ${catalogo.nombre}`,
         },
       ],
@@ -361,7 +361,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
     const plus = await obtenerPerfilPlusPublico(slug);
     const bloques = cargarBloques(pagina);
     const nombre = bloques.find(b => b.tipo === "titulo" && !b.rol && b.texto.trim())?.texto.trim() || pagina.titulo;
-    const url = obtenerUrlTienda(host, slug);
+    const url = await canonica(slug) ?? obtenerUrlTienda(host, slug);
     return (
       <main className="flex min-h-dvh flex-col bg-white text-gray-900">
         <JsonLd datos={{
@@ -429,7 +429,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
   await registrarEstadistica(catalogo.user_id, Boolean(qr));
 
   const slugTienda = catalogo.slug || slug;
-  const urlTienda = obtenerUrlTienda(host, slugTienda);
+  const urlTienda = await canonica(slugTienda) ?? obtenerUrlTienda(host, slugTienda);
 
   // En dominios propios, las rutas parten desde la raíz.
   const rutaBase = usaRutaConSlug(host) ? `/${slugTienda}` : "";

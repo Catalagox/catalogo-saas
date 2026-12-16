@@ -1,7 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { direccionSeo, hostSeo, paginas } from "@/lib/sitios/seo";
+import { paginas } from "@/lib/sitios/seo";
+
+import { camposSeo, ficha, hostPublico, mapaDominios, principal } from "@/lib/sitios/seo-publico";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,8 @@ const direcciones = unstable_cache(async () => {
   const publico = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
   const urls: string[] = [];
-  const campos = "id,slug,tipo_sitio,formato_enlace_publico,dominio_enlace_publico" as const;
+  const campos = camposSeo;
+  const dominios = await mapaDominios();
   // Se consultan las publicaciones por separado para no depender de una
   // relación embebida de PostgREST ni incluir los borradores.
   for (let desde = 0; ; ) {
@@ -24,7 +27,7 @@ const direcciones = unstable_cache(async () => {
       .eq("tipo_sitio", "pagina_web").in("id", publicaciones.data.map(p => p.catalogo_id));
     if (perfiles.error) throw perfiles.error;
     for (const sitio of perfiles.data) {
-      const url = direccionSeo(sitio);
+      const url = principal(sitio, dominios);
       if (url) urls.push(url);
     }
     desde += publicaciones.data.length;
@@ -33,12 +36,13 @@ const direcciones = unstable_cache(async () => {
 
   for (let desde = 0; ; ) {
     const { data, error } = await publico.from("catalogos")
-      .select(`${campos},suscripcion_activa,subscription_status,plan_vence_el`)
+      .select(`${campos}`)
       .or("tipo_sitio.eq.tienda,tipo_sitio.is.null").order("id").range(desde, desde + 99);
     if (error) throw error;
     if (!data.length) break;
+    const tiendas = new Map<string, string>();
     for (const sitio of data) {
-      const url = direccionSeo(sitio);
+      const url = principal(sitio, dominios);
       if (!url) continue;
       const activa = sitio.suscripcion_activa &&
         ["active", "trialing", "trial"].includes(sitio.subscription_status) &&
@@ -49,15 +53,29 @@ const direcciones = unstable_cache(async () => {
         if (acceso.data !== true) continue;
       }
       urls.push(url);
+      tiendas.set(sitio.id, url);
+    }
+    // Se respeta la visibilidad anónima y se consulta por lotes de tiendas.
+    for (let i = 0; tiendas.size; i += 200) {
+      const productos = await publico.from("productos").select("catalogo_id,slug")
+        .in("catalogo_id", [...tiendas.keys()]).eq("disponible", true)
+        .order("id").range(i, i + 199);
+      if (productos.error) throw productos.error;
+      for (const producto of productos.data) {
+        const base = tiendas.get(producto.catalogo_id);
+        const url = base && ficha(base, producto.slug);
+        if (url) urls.push(url);
+      }
+      if (productos.data.length < 200) break;
     }
     desde += data.length;
     if (data.length < 100) break;
   }
   return urls;
-}, ["sitios-seo-v1"], { revalidate: 300 });
+}, ["sitios-seo-v6"], { revalidate: 300 });
 
 export async function GET(request: Request) {
-  const host = hostSeo(request.headers.get("host"));
+  const host = await hostPublico(request.headers.get("host")).catch(() => null);
   if (!host) return new Response(null, { status: 404 });
   const urls = new Set(host === "linkes.bio" ? paginas.map(p => "https://linkes.bio" + p) : []);
   try {

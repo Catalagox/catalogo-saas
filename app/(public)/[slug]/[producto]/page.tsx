@@ -1,3 +1,6 @@
+import { canonica, ficha } from "@/lib/sitios/seo-publico";
+import { JsonLd } from "@/components/marketing/seo/DatosSeo";
+import { countriesRegistry, isCountryCode } from "@/lib/countries";
 import { esHostLinkes } from "@/lib/sitios/direccion-publica";
 import { cache } from "react";
 import { headers } from "next/headers";
@@ -61,11 +64,15 @@ async function obtenerHostActual(): Promise<string> {
   );
 }
 
-function obtenerUrlProducto(
+async function obtenerUrlProducto(
   host: string,
   slugTienda: string,
   slugProducto: string,
-): string {
+): Promise<string> {
+  const base = await canonica(slugTienda);
+  const url = base && ficha(base, slugProducto);
+  if (url) return url;
+  slugProducto = encodeURIComponent(slugProducto);
   if (!usaRutaConSlug(host)) {
     return `https://${host}/${slugProducto}`;
   }
@@ -130,6 +137,7 @@ const getProductoData = cache(async (slug: string, productoSlug: string) => {
       `,
     )
     .eq("slug", slug)
+    .or("tipo_sitio.eq.tienda,tipo_sitio.is.null")
     .maybeSingle();
 
   if (errorCatalogo) {
@@ -218,9 +226,9 @@ export async function generateMetadata({
     : `Mira nuestro producto ${producto.nombre} en ${catalogo.nombre}.`;
 
   const imagenUrl =
-    producto.imagen_url || "https://linkes.bio/logo-linkes.bio/android-chrome-512x512.png";
+    producto.imagen_url || obtenerLogoUrl(catalogo.logo) || "https://linkes.bio/logo-linkes.bio/android-chrome-512x512.png";
 
-  const urlProducto = obtenerUrlProducto(
+  const urlProducto = await obtenerUrlProducto(
     host,
     catalogo.slug || slug,
     producto.slug || productoSlug,
@@ -234,7 +242,7 @@ export async function generateMetadata({
       canonical: urlProducto,
     },
     robots: {
-      index: true,
+      index: producto.disponible === true,
       follow: true,
     },
     openGraph: {
@@ -245,8 +253,6 @@ export async function generateMetadata({
       images: [
         {
           url: imagenUrl,
-          width: 800,
-          height: 600,
           alt: producto.nombre,
         },
       ],
@@ -322,6 +328,18 @@ export default async function ProductoPage({ params }: PageProps) {
   }
 
   const userCountry = catalogo.pais_code;
+  const pais = userCountry.toUpperCase();
+  const moneda = (isCountryCode(pais) ? countriesRegistry[pais] : countriesRegistry.PE).currency;
+  const precio = Number(producto.precio);
+  const url = await obtenerUrlProducto(host, slug, productoSlug);
+  const disponible = producto.disponible === true &&
+    (typeof producto.stock !== "number" || producto.stock >= 1);
+  const oferta = producto.precio != null && producto.precio !== "" && Number.isFinite(precio) && precio >= 0
+    ? {
+        "@type": "Offer", url, price: precio.toFixed(2), priceCurrency: moneda,
+        availability: disponible ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        seller: { "@type": "Organization", name: catalogoDB.nombre },
+      } : undefined;
   const colorPrimario = diseno.config.color_primario;
 
   return (
@@ -333,6 +351,13 @@ export default async function ProductoPage({ params }: PageProps) {
       config={diseno.config}
     >
       <main className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] transition-colors duration-200">
+        {oferta && producto.nombre && (
+          <JsonLd datos={{
+            "@context": "https://schema.org", "@type": "Product",
+            name: producto.nombre, url, description: producto.descripcion || undefined,
+            image: producto.imagen_url || undefined, offers: oferta,
+          }} />
+        )}
         <div className="mx-auto max-w-7xl px-4 pb-32 pt-4 sm:px-6 sm:pt-7 lg:px-8 lg:pt-9">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
             {/* Imagen */}
