@@ -1,9 +1,5 @@
-
-"use client";
-
 import Link from "next/link";
 import AbanicoPlantillas from "../linkes/AbanicoPlantillas";
-import { motion } from "framer-motion";
 import {
   FaEye,
   FaCheckCircle,
@@ -27,11 +23,7 @@ export default function SeccionTutoriales() {
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
 
           {/* CONTENIDO DE TEXTO */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7 }}
+          <div
             className="flex flex-col items-start"
           >
             {/* TÍTULO */}
@@ -114,7 +106,7 @@ export default function SeccionTutoriales() {
               <FaExternalLinkAlt className="shrink-0 text-xs transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
 
-          </motion.div>
+          </div>
 
           <Link href={`${GALERIA_URL}?demo=perfil-enlaces`} aria-label="Ver demo del perfil de enlaces"
             className="block w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">

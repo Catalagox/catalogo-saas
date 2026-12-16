@@ -1,21 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  PanInfo,
-  useAnimationControls,
-} from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
 
 const WHATSAPP_URL =
   "https://wa.me/5491176617374?text=Hola!%20Me%20gustar%C3%ADa%20que%20me%20ayudes%20a%20crear%20mi%20sitio%20en%20Linkes.bio.";
 
 export default function FloatingWhatsapp() {
-  const controls = useAnimationControls();
-  const buttonRef = useRef<HTMLDivElement>(null);
-
+  const drag = useRef({ id: -1, x: 0, y: 0, moved: false });
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Se abre durante 3.5 segundos y vuelve a abrirse cada 25 segundos.
@@ -42,71 +34,44 @@ export default function FloatingWhatsapp() {
     };
   }, []);
 
-  const handleDragEnd = (
-    _event: MouseEvent | TouchEvent | PointerEvent,
-    info: PanInfo
-  ) => {
-    const screenWidth = window.innerWidth;
-    const screenHeight = window.innerHeight;
-
-    const buttonWidth = buttonRef.current?.offsetWidth ?? 60;
-    const buttonHeight = buttonRef.current?.offsetHeight ?? 60;
-
-    const margin = 16;
-    const currentX = info.point.x;
-
-    // Coloca el botón en el borde más cercano.
-    const targetX =
-      currentX < screenWidth / 2
-        ? -(screenWidth - buttonWidth - margin * 2)
-        : 0;
-
-    // Evita que el botón salga verticalmente de la pantalla.
-    const minY = margin - (screenHeight - buttonHeight - 24);
-    const maxY = margin;
-
-    const clampedY = Math.min(
-      Math.max(info.offset.y, minY),
-      maxY
-    );
-
-    controls.start({
-      x: targetX,
-      y: clampedY,
-      transition: {
-        type: "spring",
-        stiffness: 350,
-        damping: 28,
-      },
-    });
-  };
-
   return (
-    <motion.div
-      ref={buttonRef}
-      drag
-      dragMomentum={false}
-      dragElastic={0.05}
-      animate={controls}
-      onDragEnd={handleDragEnd}
-      className="
-        fixed
-        bottom-6
-        right-6
-        z-[100]
-        touch-none
-        select-none
-        cursor-grab
-        active:cursor-grabbing
-        will-change-transform
-      "
-    >
-      <a
+    <a
+      draggable={false}
+      onPointerDown={e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={e => {
+        const d = drag.current;
+        if (d.id !== e.pointerId) return;
+        if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+        d.moved = true;
+        const a = e.currentTarget;
+        const x = Math.max(8, Math.min(innerWidth - a.offsetWidth - 8, e.clientX - a.offsetWidth / 2));
+        a.style.left = x + "px";
+        a.style.right = "auto";
+        a.style.bottom = "clamp(8px, " + (innerHeight - e.clientY - a.offsetHeight / 2) + "px, 100dvh - 72px)";
+      }}
+      onLostPointerCapture={e => {
+        const d = drag.current;
+        if (d.id !== e.pointerId) return;
+        d.id = -1;
+        if (!d.moved) return;
+        const a = e.currentTarget;
+        const left = a.getBoundingClientRect().left + a.offsetWidth / 2 < innerWidth / 2;
+        a.style.left = left ? "16px" : "auto";
+        a.style.right = left ? "auto" : "16px";
+      }}
+      onClick={e => {
+        if (drag.current.moved && e.detail > 0) e.preventDefault();
+      }}
         href={WHATSAPP_URL}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contactar por WhatsApp"
         className="
+          fixed bottom-6 right-6 z-[100] touch-none select-none max-w-[calc(100vw-32px)]
           group
           flex
           items-center
@@ -117,7 +82,7 @@ export default function FloatingWhatsapp() {
           p-3.5
           text-[var(--marketing-text-dark)]
           shadow-[0_10px_25px_color-mix(in_srgb,var(--marketing-primary)_40%,transparent)]
-          transition-all
+          transition-transform
           duration-300
           hover:scale-105
           hover:shadow-[0_15px_30px_color-mix(in_srgb,var(--marketing-primary)_60%,transparent)]
@@ -134,43 +99,12 @@ export default function FloatingWhatsapp() {
           "
         />
 
-        <AnimatePresence initial={false}>
-          {isExpanded && (
-            <motion.span
-              initial={{
-                width: 0,
-                opacity: 0,
-                marginLeft: 0,
-              }}
-              animate={{
-                width: "auto",
-                opacity: 1,
-                marginLeft: 10,
-              }}
-              exit={{
-                width: 0,
-                opacity: 0,
-                marginLeft: 0,
-              }}
-              transition={{
-                duration: 0.5,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="
-                overflow-hidden
-                whitespace-nowrap
-                pr-1
-                text-xs
-                font-semibold
-                text-[var(--marketing-text-dark)]
-                sm:text-sm
-              "
-            >
-              ¿Te ayudo a crear tu sitio?
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </a>
-    </motion.div>
+        <span
+          aria-hidden="true"
+          className={`overflow-hidden whitespace-nowrap text-xs font-semibold sm:text-sm motion-safe:transition-[max-width,margin] duration-500 ${isExpanded ? "max-w-56 ml-2" : "max-w-0 ml-0"}`}
+        >
+          ¿Te ayudo a crear tu sitio?
+        </span>
+    </a>
   );
 }

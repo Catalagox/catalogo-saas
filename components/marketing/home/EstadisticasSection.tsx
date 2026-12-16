@@ -1,9 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
-import CountUp from "react-countup";
-import { useInView } from "react-intersection-observer";
 import type { IconType } from "react-icons";
 import { FaGlobe, FaRocket, FaStore, FaUsers } from "react-icons/fa";
 
@@ -16,7 +11,6 @@ interface StatisticItemProps {
   end: number;
   suffix: string;
   label: string;
-  index: number;
 }
 
 /* =========================================================
@@ -53,36 +47,10 @@ function StatisticItem({
   end,
   suffix,
   label,
-  index,
 }: StatisticItemProps) {
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    threshold: 0.5,
-  });
-
   return (
-    <div ref={ref} className="px-4 py-6 md:py-4">
-      <motion.div
-        initial={{
-          opacity: 0,
-          y: 20,
-        }}
-        animate={
-          inView
-            ? {
-                opacity: 1,
-                y: 0,
-              }
-            : {
-                opacity: 0,
-                y: 20,
-              }
-        }
-        transition={{
-          duration: 0.6,
-          delay: index * 0.2,
-        }}
-      >
+    <div className="px-4 py-6 md:py-4">
+      <div>
         {/* ICONO */}
         <Icon
           aria-hidden="true"
@@ -106,11 +74,7 @@ function StatisticItem({
             sm:text-5xl
           "
         >
-          {inView ? (
-            <CountUp end={end} duration={2.5} suffix={suffix} />
-          ) : (
-            "0"
-          )}
+          {end}{suffix}
         </div>
 
         {/* DESCRIPCIÓN */}
@@ -125,7 +89,7 @@ function StatisticItem({
         >
           {label}
         </p>
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -224,14 +188,13 @@ export default function EstadisticasSection() {
                 md:gap-4
               "
             >
-              {STATISTICS.map((item, index) => (
+              {STATISTICS.map((item) => (
                 <StatisticItem
                   key={item.label}
                   Icon={item.Icon}
                   end={item.end}
                   suffix={item.suffix}
                   label={item.label}
-                  index={index}
                 />
               ))}
             </div>
@@ -239,19 +202,7 @@ export default function EstadisticasSection() {
             {/* =================================================
                 BOTÓN FINAL
             ================================================== */}
-            <motion.div
-              initial={{
-                opacity: 0,
-                y: 10,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                delay: 0.8,
-                duration: 0.5,
-              }}
+            <div
               className="
                 mt-12
                 flex
@@ -308,7 +259,7 @@ export default function EstadisticasSection() {
                   "
                 />
               </Link>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

@@ -1,0 +1,17 @@
+# Linkes.bio
+
+> Plataforma en español para crear perfiles de enlaces, páginas web y tiendas con catálogos y pedidos por WhatsApp.
+
+## Servicios
+
+- [Inicio](https://linkes.bio/): Opciones para crear y publicar un sitio.
+- [Perfil de enlaces](https://linkes.bio/perfil): Cómo reunir redes sociales y enlaces en una página.
+- [Crear una página web](https://linkes.bio/crear-pagina-web): Pasos para comenzar.
+- [Planes de perfiles](https://linkes.bio/suscripcion/perfiles): Opciones gratis y de pago.
+- [Suscripciones](https://linkes.bio/suscripcion): Planes disponibles.
+
+## Información
+
+- [Contacto](https://linkes.bio/contacto): Canales de atención.
+- [Privacidad](https://linkes.bio/privacidad): Política de privacidad.
+- [Términos](https://linkes.bio/terminos): Condiciones de uso.
