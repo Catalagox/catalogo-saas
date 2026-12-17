@@ -7,12 +7,9 @@ import { camposSeo, ficha, hostPublico, mapaDominios, principal } from "@/lib/si
 
 export const dynamic = "force-dynamic";
 
-// Una sola lista compartida, independiente de cookies y del host de la solicitud.
-// Se almacena únicamente la dirección pública, nunca datos de las cuentas.
-const direcciones = unstable_cache(async () => {
+// Solo las publicaciones confirmadas alimentan el mapa de perfiles.
+const perfilesPublicados = unstable_cache(async () => {
   const admin = createAdminClient();
-  const publico = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
   const urls: string[] = [];
   const campos = camposSeo;
   const dominios = await mapaDominios();
@@ -34,6 +31,17 @@ const direcciones = unstable_cache(async () => {
     if (publicaciones.data.length < 100) break;
   }
 
+  return urls;
+}, ["perfiles-publicados-v1"], { revalidate: 300, tags: ["seo-perfiles-publicados"] });
+
+// Una sola lista compartida, independiente de cookies y del host de la solicitud.
+// Se almacena únicamente la dirección pública, nunca datos de las cuentas.
+const tiendasPublicas = unstable_cache(async () => {
+  const publico = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  const urls: string[] = [];
+  const campos = camposSeo;
+  const dominios = await mapaDominios();
   for (let desde = 0; ; ) {
     const { data, error } = await publico.from("catalogos")
       .select(`${campos}`)
@@ -79,7 +87,17 @@ export async function GET(request: Request) {
   if (!host) return new Response(null, { status: 404 });
   const urls = new Set(host === "linkes.bio" ? paginas.map(p => "https://linkes.bio" + p) : []);
   try {
-    for (const url of await direcciones()) {
+    const [perfiles, tiendas] = await Promise.all([perfilesPublicados(), tiendasPublicas()]);
+    // La propiedad de dominio verificada en Search Console cubre *.linkes.bio.
+    // Cada subdominio sigue sirviendo su propio sitemap individual.
+    for (const url of perfiles) {
+      const destino = new URL(url);
+      if (destino.hostname === host ||
+          (host === "linkes.bio" && destino.hostname.endsWith(".linkes.bio"))) {
+        urls.add(destino.href);
+      }
+    }
+    for (const url of tiendas) {
       if (new URL(url).hostname === host) urls.add(url);
     }
   } catch (error) {

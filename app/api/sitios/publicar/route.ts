@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { urlPublica } from "@/lib/sitios/direccion-publica";
 import { NextResponse } from "next/server";
 import { adminPerfil, sitioPaginaDeSesion } from "@/lib/perfil-plus/servidor";
@@ -18,6 +19,13 @@ export async function POST() {
 
     const { data: slug, error } = await supabase.rpc("publicar_bienvenida", { p_catalogo_id: sitio.id });
     if (error || typeof slug !== "string" || !slug.trim()) throw error ?? new Error("Falta el enlace publicado.");
+
+    // Evitar que un fallo de caché invalide una publicación ya guardada.
+    try {
+      revalidateTag("seo-perfiles-publicados", { expire: 0 });
+    } catch (error) {
+      console.error("No se pudo actualizar la caché de perfiles publicados:", error);
+    }
 
     try {
       if (anterior.error) throw anterior.error;
