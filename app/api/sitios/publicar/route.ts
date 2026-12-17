@@ -49,7 +49,7 @@ export async function POST() {
     }
     const { data: direccion } = await supabase.from("catalogos").select("formato_enlace_publico, dominio_enlace_publico")
       .eq("id", sitio.id).maybeSingle();
-    return NextResponse.json({ slug, url: urlPublica(slug, true, direccion?.formato_enlace_publico, direccion?.dominio_enlace_publico) });
+    return NextResponse.json({ slug, primera: !anterior.error && !anterior.data, url: urlPublica(slug, true, direccion?.formato_enlace_publico, direccion?.dominio_enlace_publico) });
   } catch (error) {
     console.error("No se pudo publicar la página:", error);
     return NextResponse.json({ error: "No se pudo publicar la página. Inténtalo de nuevo." }, { status: 500 });

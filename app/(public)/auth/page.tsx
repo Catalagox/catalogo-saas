@@ -1,4 +1,6 @@
 "use client";
+import Verificacion, { siteKey } from "@/components/Verificacion";
+import { medir } from "@/components/analitica/Medicion";
 
 import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
@@ -21,6 +23,7 @@ function getOnboardingPath(next: string) {
 
 function translateAuthError(message: string) {
   const normalizedMessage = message.toLowerCase();
+  if (normalizedMessage.includes("captcha")) return "Repite la verificación de seguridad.";
 
   if (normalizedMessage.includes("invalid login credentials")) {
     return "El correo o la contraseña son incorrectos.";
@@ -61,6 +64,12 @@ function translateAuthError(message: string) {
 }
 
 function AuthForm() {
+  const [captcha, setCaptcha] = useState("");
+  const [cycle, setCycle] = useState(0);
+  const pending = Boolean(siteKey && !captcha);
+  const captchaToken = captcha || undefined;
+  const renew = () => { setCaptcha(""); setCycle(n => n + 1); };
+  const challenge = <Verificacion key={cycle} onToken={setCaptcha} />;
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -171,6 +180,7 @@ function AuthForm() {
   };
 
   const changeMode = (newMode: AuthMode) => {
+    renew();
     setMode(newMode);
     clearMessages();
 
@@ -185,6 +195,7 @@ function AuthForm() {
     const normalizedEmail = email.trim().toLowerCase();
 
     const { data, error } = await supabase.auth.signInWithPassword({
+      options: { captchaToken },
       email: normalizedEmail,
       password,
     });
@@ -221,6 +232,7 @@ function AuthForm() {
       email: normalizedEmail,
       password,
       options: {
+        captchaToken,
         emailRedirectTo: callbackUrl.toString(),
         data: {
           registration_method: "email",
@@ -253,6 +265,7 @@ function AuthForm() {
       return;
     }
 
+    medir("registro_enviado");
     if (!data.session) {
       setMode("verify");
       setOtp("");
@@ -263,12 +276,13 @@ function AuthForm() {
       return;
     }
 
+    medir("sign_up");
     router.replace(onboardingPath);
     router.refresh();
   };
 
   const handleRecovery = async () => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { captchaToken });
     if (error) throw error;
     setOtp("");
     setMode("recoverCode");
@@ -297,13 +311,14 @@ function AuthForm() {
       return;
     }
 
+    medir("sign_up");
     const destination = await resolveAuthenticatedDestination(data.user.id);
     router.replace(destination);
     router.refresh();
   };
 
   const handleResendCode = async () => {
-    if (loading || resendCooldown > 0) return;
+    if (loading || pending || resendCooldown > 0) return;
     setLoading(true);
     clearMessages();
     try {
@@ -312,6 +327,7 @@ function AuthForm() {
         return;
       }
       const { error } = await supabase.auth.resend({
+        options: { captchaToken },
         type: "signup",
         email: email.trim().toLowerCase(),
       });
@@ -322,6 +338,7 @@ function AuthForm() {
     } catch (error: unknown) {
       setErrorMsg(translateAuthError(error instanceof Error ? error.message : "No se pudo reenviar el código."));
     } finally {
+      renew();
       setLoading(false);
     }
   };
@@ -329,7 +346,7 @@ function AuthForm() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (loading) return;
+    if (loading || (!isVerify && pending)) return;
 
     setLoading(true);
     clearMessages();
@@ -359,6 +376,7 @@ function AuthForm() {
 
       setErrorMsg(translateAuthError(message));
     } finally {
+      renew();
       setLoading(false);
     }
   };
@@ -376,6 +394,7 @@ function AuthForm() {
 
       callbackUrl.searchParams.set("next", onboardingPath);
 
+      medir("google_inicio");
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -490,11 +509,12 @@ function AuthForm() {
           >
             {loading ? "Verificando..." : recovering ? "Continuar para cambiar contraseña" : "Verificar correo y continuar"}
           </button>
+          {challenge}
           <div className="text-center text-sm">
             <button
               type="button"
               onClick={handleResendCode}
-              disabled={loading || resendCooldown > 0}
+              disabled={loading || pending || resendCooldown > 0}
               className="font-semibold text-green-600 hover:text-green-700 disabled:cursor-not-allowed disabled:text-gray-400"
             >
               {resendCooldown > 0 ? `Reenviar código en ${resendCooldown}s` : "Reenviar código"}
@@ -630,9 +650,10 @@ function AuthForm() {
           </div>
         )}
 
+        {challenge}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || pending}
           className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading

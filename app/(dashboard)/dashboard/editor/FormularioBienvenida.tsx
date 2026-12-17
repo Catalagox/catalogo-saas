@@ -1,4 +1,5 @@
 "use client";
+import { medir } from "@/components/analitica/Medicion";
 
 import { useEffect, useRef, useState } from "react";
 import ui from "./EditorPagina.module.css";
@@ -241,12 +242,14 @@ export default function FormularioBienvenida({
       listo = true;
       setOperacion("publicar");
       const respuesta = await fetch("/api/sitios/publicar", { method: "POST" });
-      const { slug: data, url, error } = await respuesta.json();
+      const { slug: data, url, error, primera } = await respuesta.json();
       if (!respuesta.ok) throw new Error(error);
       if (typeof data !== "string" || !data.trim()) {
         throw new Error("No se recibió el enlace de la página.");
       }
 
+      medir("perfil_publicado");
+      if (primera) medir("primer_perfil_publicado");
       setRutaPublica(url);
       setPublicadoEnEstaSesion(true);
       setAviso({

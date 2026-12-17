@@ -1,3 +1,4 @@
+import Medicion from "@/components/analitica/Medicion";
 import "./globals.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
@@ -27,34 +28,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="es">
       <head>
-        {/* GOOGLE ANALYTICS */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-181DBYJ8QZ"
-          strategy="afterInteractive"
-        />
-
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-
-            function gtag(){
-              dataLayer.push(arguments);
-            }
-
-            window.gtag = gtag;
-
-            gtag('js', new Date());
-
-            gtag('config', 'G-181DBYJ8QZ', {
-              page_path: window.location.pathname,
-            });
-          `}
-        </Script>
-
         {/* TIKTOK PIXEL - Linkes.bio */}
         <Script id="tiktok-pixel" strategy="afterInteractive">
           {`
             !function (w, d, t) {
+              if (location.pathname.startsWith('/dashboard/administracion')) return;
               w.TiktokAnalyticsObject = t;
               var ttq = w[t] = w[t] || [];
               ttq.methods = [
@@ -103,6 +81,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
       <body className={inter.className}>
         {children}
+        <Medicion />
       </body>
     </html>
   );

@@ -67,8 +67,9 @@ export default function PrivacidadPage() {
             </h2>
 
             <p>
-              Los datos recolectados se utilizan exclusivamente para habilitar y administrar tus cuentas en la plataforma, procesar las suscripciones activas de tu tienda online, brindar soporte técnico continuo y enviar notificaciones operativas relevantes sobre el servicio de <strong className="text-slate-900">Linkes.bio</strong>.
+              Los datos de cuenta se utilizan para habilitar y administrar tus cuentas en la plataforma, procesar las suscripciones activas de tu tienda online, brindar soporte técnico continuo y enviar notificaciones operativas relevantes sobre el servicio de <strong className="text-slate-900">Linkes.bio</strong>.
             </p>
+            <p className="mt-3">Con tu consentimiento, Google Analytics utiliza cookies para medir las visitas, el origen del tráfico y el uso del registro y del editor de Linkes.bio. Podés rechazar esta medición o cambiar tu elección en Preferencias de Analytics en esta página.</p>
           </div>
 
           <div>
