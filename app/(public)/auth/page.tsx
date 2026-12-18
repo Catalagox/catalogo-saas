@@ -1,4 +1,5 @@
 "use client";
+import { crearEspera } from "@/components/esperaTurnstile";
 import Verificacion, { siteKey } from "@/components/Verificacion";
 import { medir } from "@/components/analitica/Medicion";
 
@@ -64,13 +65,12 @@ function translateAuthError(message: string) {
 }
 
 function AuthForm() {
-  const [captcha, setCaptcha] = useState("");
+  const [espera] = useState(crearEspera);
   const [cycle, setCycle] = useState(0);
-  const [captchaError, setCaptchaError] = useState(false);
-  const pending = Boolean(siteKey && !captcha);
-  const captchaToken = captcha || undefined;
-  const renew = () => { setCaptcha(""); setCycle(n => n + 1); };
-  const challenge = <Verificacion key={cycle} onToken={setCaptcha} onFailure={setCaptchaError} />;
+  useEffect(() => espera.cancelar, [espera]);
+  const obtenerToken = () => siteKey ? espera.obtener() : undefined;
+  const renew = () => { espera.cancelar(); setCycle(n => n + 1); };
+  const challenge = <Verificacion key={cycle} onToken={espera.recibir} onFailure={espera.error} />;
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -196,7 +196,7 @@ function AuthForm() {
     const normalizedEmail = email.trim().toLowerCase();
 
     const { data, error } = await supabase.auth.signInWithPassword({
-      options: { captchaToken },
+      options: { captchaToken: await obtenerToken() },
       email: normalizedEmail,
       password,
     });
@@ -233,7 +233,7 @@ function AuthForm() {
       email: normalizedEmail,
       password,
       options: {
-        captchaToken,
+        captchaToken: await obtenerToken(),
         emailRedirectTo: callbackUrl.toString(),
         data: {
           registration_method: "email",
@@ -283,7 +283,7 @@ function AuthForm() {
   };
 
   const handleRecovery = async () => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { captchaToken });
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { captchaToken: await obtenerToken() });
     if (error) throw error;
     setOtp("");
     setMode("recoverCode");
@@ -319,7 +319,7 @@ function AuthForm() {
   };
 
   const handleResendCode = async () => {
-    if (loading || pending || resendCooldown > 0) return;
+    if (loading || resendCooldown > 0) return;
     setLoading(true);
     clearMessages();
     try {
@@ -328,7 +328,7 @@ function AuthForm() {
         return;
       }
       const { error } = await supabase.auth.resend({
-        options: { captchaToken },
+        options: { captchaToken: await obtenerToken() },
         type: "signup",
         email: email.trim().toLowerCase(),
       });
@@ -347,7 +347,7 @@ function AuthForm() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (loading || (!isVerify && pending)) return;
+    if (loading) return;
 
     setLoading(true);
     clearMessages();
@@ -515,7 +515,7 @@ function AuthForm() {
             <button
               type="button"
               onClick={handleResendCode}
-              disabled={loading || pending || resendCooldown > 0}
+              disabled={loading || resendCooldown > 0}
               className="font-semibold text-green-600 hover:text-green-700 disabled:cursor-not-allowed disabled:text-gray-400"
             >
               {resendCooldown > 0 ? `Reenviar código en ${resendCooldown}s` : "Reenviar código"}
@@ -654,19 +654,15 @@ function AuthForm() {
         {challenge}
         <button
           type="submit"
-          disabled={loading || pending}
-          aria-busy={loading || (pending && !captchaError)}
+          disabled={loading}
+          aria-busy={loading}
           aria-live="polite"
           className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {pending && !loading ? (
-            captchaError ? "Verificación pendiente" : (
-              <span className="inline-flex items-center justify-center gap-2">
-                <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
-                Verificando…
-              </span>
-            )
-          ) : loading
+          {loading && (
+            <span aria-hidden="true" className="mr-2 inline-block h-4 w-4 align-middle rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
+          )}
+          {loading
             ? isLogin
               ? "Ingresando..."
               : isRegister
