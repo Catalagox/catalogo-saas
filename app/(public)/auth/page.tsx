@@ -66,10 +66,11 @@ function translateAuthError(message: string) {
 function AuthForm() {
   const [captcha, setCaptcha] = useState("");
   const [cycle, setCycle] = useState(0);
+  const [captchaError, setCaptchaError] = useState(false);
   const pending = Boolean(siteKey && !captcha);
   const captchaToken = captcha || undefined;
   const renew = () => { setCaptcha(""); setCycle(n => n + 1); };
-  const challenge = <Verificacion key={cycle} onToken={setCaptcha} />;
+  const challenge = <Verificacion key={cycle} onToken={setCaptcha} onFailure={setCaptchaError} />;
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -654,9 +655,18 @@ function AuthForm() {
         <button
           type="submit"
           disabled={loading || pending}
+          aria-busy={loading || (pending && !captchaError)}
+          aria-live="polite"
           className="w-full rounded-xl bg-[#16A34A] py-3 font-semibold text-white transition hover:bg-[#15803D] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {loading
+          {pending && !loading ? (
+            captchaError ? "Verificación pendiente" : (
+              <span className="inline-flex items-center justify-center gap-2">
+                <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
+                Verificando…
+              </span>
+            )
+          ) : loading
             ? isLogin
               ? "Ingresando..."
               : isRegister

@@ -69,6 +69,14 @@ export default function PrivacidadPage() {
             <p>
               Los datos de cuenta se utilizan para habilitar y administrar tus cuentas en la plataforma, procesar las suscripciones activas de tu tienda online, brindar soporte técnico continuo y enviar notificaciones operativas relevantes sobre el servicio de <strong className="text-slate-900">Linkes.bio</strong>.
             </p>
+            <p className="mt-3">
+              Para proteger el registro, el acceso y la recuperación de tu cuenta frente al abuso,
+              usamos Cloudflare Turnstile. La verificación puede ejecutarse en segundo plano
+              y analizar señales de tu navegador y conexión. Consultá el{" "}
+              <a className="underline" href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">
+                Anexo de privacidad de Cloudflare Turnstile
+              </a>.
+            </p>
             <p className="mt-3">Con tu consentimiento, Google Analytics utiliza cookies para medir las visitas, el origen del tráfico y el uso del registro y del editor de Linkes.bio. Podés rechazar esta medición o cambiar tu elección en Preferencias de Analytics en esta página.</p>
           </div>
 

@@ -8,10 +8,11 @@ type API = {
 };
 export const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 
-export default function Verificacion({ onToken }: { onToken: (token: string) => void }) {
+export default function Verificacion({ onToken, onFailure }: { onFailure: (failed: boolean) => void; onToken: (token: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  useEffect(() => { onFailure(failed); }, [failed, onFailure]);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!siteKey || !ready || !ref.current) return;
@@ -24,7 +25,7 @@ export default function Verificacion({ onToken }: { onToken: (token: string) => 
     };
     try {
       const id = api.render(ref.current, {
-        sitekey: siteKey, language: "es", size: "flexible", theme: "auto",
+        sitekey: siteKey, language: "es", theme: "auto",
         retry: "never",
         callback: (value: string) => { if (active) {setFailed(false); onToken(value);} },
         "expired-callback": fail, "error-callback": fail, "timeout-callback": fail,
