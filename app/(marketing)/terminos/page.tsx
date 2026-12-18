@@ -6,7 +6,7 @@ export const metadata: Metadata = createPageMetadata({
   title: "Términos y Condiciones | Linkes.bio",
 
   description:
-    "Consulta los términos y condiciones de uso de Linkes.bio, la plataforma para crear tiendas online, catálogos virtuales y gestionar pedidos por WhatsApp.",
+    "Consulta los términos y condiciones de uso de Linkes.bio, la plataforma para crear perfiles, páginas web, tiendas online, catálogos virtuales y gestionar pedidos por WhatsApp.",
 
   path: "/terminos",
 
@@ -39,7 +39,7 @@ export default function TerminosPage() {
           </h1>
 
           <p className="text-slate-500 text-sm mt-3 font-medium">
-            Última actualización: 13 de febrero de 2026
+            Última actualización: 18 de diciembre de 2026
           </p>
         </div>
 
@@ -50,7 +50,7 @@ export default function TerminosPage() {
             </h2>
 
             <p>
-              <strong className="text-slate-900">Linkes.bio</strong> es una plataforma digital que permite a comercios y emprendedores crear, gestionar y personalizar sus propias <strong className="text-slate-900">tiendas online</strong> y catálogos virtuales accesibles mediante enlace web o código QR, optimizados para la recepción de pedidos por WhatsApp. El servicio opera globalmente desde la República Argentina.
+              <strong className="text-slate-900">Linkes.bio</strong> es una plataforma digital que permite a personas y comercios crear perfiles de enlaces, páginas web, <strong className="text-slate-900">tiendas online</strong> y catálogos virtuales accesibles mediante enlace web o código QR, optimizados para la recepción de pedidos por WhatsApp. Ofrecemos el servicio desde Argentina a usuarios de distintos países.
             </p>
           </div>
 
@@ -70,7 +70,7 @@ export default function TerminosPage() {
             </h2>
 
             <ul className="list-disc pl-6 space-y-2 marker:text-emerald-600">
-              <li>Proporcionar información veraz, exacta y actualizada durante el registro y configuración de la tienda.</li>
+              <li>Proporcionar información veraz, exacta y actualizada durante el registro y configuración de la cuenta.</li>
               <li>No utilizar la plataforma para comercializar productos o servicios de carácter ilícito, ilegal o prohibido.</li>
               <li>No publicar contenido ofensivo, fraudulento o que infrinja derechos de propiedad intelectual de terceros.</li>
               <li>Asumir total responsabilidad por los productos, precios, promociones y contenido ofertado dentro de su tienda online.</li>
@@ -83,7 +83,7 @@ export default function TerminosPage() {
             </h2>
 
             <p>
-              Los planes de suscripción pueden ser de modalidad mensual o anual. Todos los precios están expresados en dólares estadounidenses (USD) o su equivalente en moneda local según el procesador de pagos. El usuario puede cancelar su suscripción en cualquier momento. No se realizan reembolsos por períodos ya facturados, salvo disposición legal o regulación aplicable.
+              El perfil gratuito incluye funciones limitadas. Los planes de suscripción pueden ser de modalidad mensual o anual. Todos los precios están expresados en dólares estadounidenses (USD) o su equivalente en moneda local según el procesador de pagos. El usuario puede cancelar su suscripción en cualquier momento. No se realizan reembolsos por períodos ya facturados, salvo disposición legal o regulación aplicable.
             </p>
           </div>
 
@@ -103,7 +103,7 @@ export default function TerminosPage() {
             </h2>
 
             <p>
-              Linkes.bio actúa como un facilitador tecnológico. No participamos ni nos hacemos responsables por las transacciones comerciales, pagos externos, entregas, envíos ni reclamos de garantía efectuados entre el usuario vendedor y los compradores finales de sus tiendas online.
+              Linkes.bio actúa como un facilitador tecnológico. Cada comercio gestiona las transacciones comerciales, pagos externos, entregas, envíos ni reclamos de garantía de su tienda, sin perjuicio de las obligaciones legales de Linkes.bio.
             </p>
           </div>
 
@@ -115,6 +115,10 @@ export default function TerminosPage() {
             <p>
               Nos reservamos el derecho de actualizar o modificar estos términos en cualquier momento para adaptarlos a novedades legislativas o mejoras del servicio. Notificaremos los cambios significativos a través de nuestros canales oficiales.
             </p>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">8. Usuarios internacionales</h2>
+            <p>Estos términos respetan los derechos irrenunciables que te reconozcan las normas aplicables en tu lugar de residencia, incluidos los de consumo y protección de datos. Consulta nuestra <a className="underline" href="/privacidad">política de privacidad</a> o <a className="underline" href="/contacto">contáctanos</a> para realizar una consulta o reclamación.</p>
           </div>
         </div>
       </div>

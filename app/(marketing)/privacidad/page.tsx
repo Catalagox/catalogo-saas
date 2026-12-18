@@ -6,7 +6,7 @@ export const metadata: Metadata = createPageMetadata({
   title: "Política de Privacidad | Linkes.bio",
 
   description:
-    "Consulta la Política de Privacidad de Linkes.bio y conoce cómo protegemos los datos personales de los usuarios y de sus tiendas online.",
+    "Consulta la Política de Privacidad de Linkes.bio y conoce cómo protegemos los datos personales en cuentas, perfiles, páginas y tiendas.",
 
   path: "/privacidad",
 
@@ -16,7 +16,6 @@ export const metadata: Metadata = createPageMetadata({
     "privacidad ecommerce",
     "privacidad tienda online",
     "Linkes.bio",
-    "Ley 25.326",
     "datos personales",
   ],
 });
@@ -38,76 +37,50 @@ export default function PrivacidadPage() {
           </h1>
 
           <p className="text-slate-500 text-sm mt-3 font-medium">
-            En cumplimiento con la Ley 25.326 de Protección de Datos Personales de la República Argentina.
+            Actualizada el 18 de diciembre de 2026 · Para usuarios de todos los países
           </p>
         </div>
 
         <div className="space-y-8 text-slate-600 leading-relaxed font-normal">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <span className="text-emerald-600">1.</span> Datos Recopilados
-            </h2>
-
-            <p className="mb-3">
-              En <strong className="text-slate-900">Linkes.bio</strong> recopilamos la información estrictamente necesaria para la creación, configuración y funcionamiento de tu <strong className="text-slate-900">tienda online</strong>:
-            </p>
-
-            <ul className="list-disc pl-6 space-y-2 marker:text-emerald-600">
-              <li>Nombre, apellido y datos de contacto del titular de la tienda.</li>
-              <li>Correo electrónico y credenciales de acceso.</li>
-              <li>Información del comercio (nombre de la tienda, logo, catálogo de productos y precios).</li>
-              <li>Número de teléfono/WhatsApp asignado para la recepción de pedidos.</li>
-              <li>Datos de facturación y transacciones (procesados de forma segura mediante pasarelas externas).</li>
-            </ul>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">1. Quién gestiona tus datos</h2>
+            <p>Linkes.bio opera desde Argentina y ofrece servicios en distintos países. Gestionamos los datos de tu cuenta y de tu relación con la plataforma. Para consultas de privacidad, escribe a <a className="underline" href="mailto:gealoox@gmail.com">gealoox@gmail.com</a>.</p>
           </div>
-
           <div>
-            <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <span className="text-emerald-600">2.</span> Finalidad del Tratamiento
-            </h2>
-
-            <p>
-              Los datos de cuenta se utilizan para habilitar y administrar tus cuentas en la plataforma, procesar las suscripciones activas de tu tienda online, brindar soporte técnico continuo y enviar notificaciones operativas relevantes sobre el servicio de <strong className="text-slate-900">Linkes.bio</strong>.
-            </p>
-            <p className="mt-3">
-              Para proteger el registro, el acceso y la recuperación de tu cuenta frente al abuso,
-              usamos Cloudflare Turnstile. La verificación puede ejecutarse en segundo plano
-              y analizar señales de tu navegador y conexión. Consultá el{" "}
-              <a className="underline" href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">
-                Anexo de privacidad de Cloudflare Turnstile
-              </a>.
-            </p>
-            <p className="mt-3">Con tu consentimiento, Google Analytics utiliza cookies para medir las visitas, el origen del tráfico y el uso del registro y del editor de Linkes.bio. Podés rechazar esta medición o cambiar tu elección en Preferencias de Analytics en esta página.</p>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">2. Tu cuenta y tus publicaciones</h2>
+            <p>Usamos tu correo, nombre de usuario y datos de acceso para identificarte, prestar el servicio y atender solicitudes. Si eliges acceder con Google, recibimos datos básicos de tu perfil. Necesitamos un medio de acceso para crear tu cuenta. Puedes elegir qué fotos, enlaces y datos de contacto publicar. Una página pública puede aparecer en buscadores.</p>
           </div>
-
           <div>
-            <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <span className="text-emerald-600">3.</span> Protección de la Información
-            </h2>
-
-            <p>
-              Implementamos medidas de seguridad técnicas, administrativas y organizativas para salvaguardar la información personal y los datos del catálogo de tu tienda virtual contra accesos no autorizados, alteraciones, divulgaciones o destrucciones indebidas.
-            </p>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">3. Tiendas, pedidos y pagos</h2>
+            <p>Procesamos la información del catálogo y los datos de contacto y pedido necesarios para comunicar la compra al vendedor. Consulta al comercio sobre el uso que hace de tus datos. Si continúas por WhatsApp, también se aplican sus condiciones. Stripe procesa los pagos de suscripciones y recibimos información sobre el plan y su estado.</p>
           </div>
-
           <div>
-            <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <span className="text-emerald-600">4.</span> Derechos del Usuario (ARCO)
-            </h2>
-
-            <p>
-              El titular de los datos personales tiene la facultad de ejercer los derechos de acceso, rectificación, actualización y supresión de sus datos en cualquier momento, enviando una solicitud formal a través de nuestros canales oficiales de contacto, conforme a lo establecido en la Ley 25.326.
-            </p>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">4. Seguridad y funcionamiento</h2>
+            <p>Usamos almacenamiento y cookies necesarios para mantener la sesión y recordar tus preferencias. Para prevenir abusos en el registro, acceso y recuperación, Cloudflare Turnstile puede analizar señales del navegador y la conexión en segundo plano. Consulta el <a className="underline" href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">anexo de privacidad de Cloudflare Turnstile</a>.</p>
           </div>
-
           <div>
-            <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <span className="text-emerald-600">5.</span> Conservación y Eliminación
-            </h2>
-
-            <p>
-              Los datos vinculados a tu tienda online se conservarán de manera segura mientras mantengas una cuenta activa en <strong className="text-slate-900">Linkes.bio</strong> o hasta que solicites expresamente la baja del servicio y eliminación de tus registros.
-            </p>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">5. Cookies opcionales y estadísticas</h2>
+            <p>Si aceptas, Google Analytics utiliza cookies para medir visitas, procedencia y acciones como registrarse, abrir el editor o publicar. Puedes rechazar la medición y seguir usando el servicio. En linkes.bio, usa «Preferencias de cookies» en esta página para retirar o cambiar tu permiso. Guardamos tu elección en este navegador hasta que la cambies o borres el almacenamiento local. Por separado, los perfiles Plus pueden contar visitas y clics mediante el identificador del perfil y del enlace.</p>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">6. Por qué usamos los datos</h2>
+            <p>Según la legislación aplicable, tratamos datos para prestar el servicio contratado, cumplir obligaciones legales y proteger las cuentas frente al fraude por interés legítimo cuando corresponda. La analítica opcional se basa en tu consentimiento. Retirarlo afecta a la medición futura.</p>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">7. Proveedores y transferencias internacionales</h2>
+            <p>Usamos Vercel para el alojamiento y Supabase para la autenticación, las bases de datos y los archivos. Estos y otros proveedores mencionados pueden procesar información fuera de tu país. Puedes solicitar información sobre los destinos y las garantías aplicables mediante nuestro contacto de privacidad.</p>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">8. Conservación y eliminación</h2>
+            <p>Conservamos los datos de cuenta y contenido mientras sean necesarios para prestar el servicio. Puedes solicitar la baja y eliminación. Algunos registros pueden conservarse para cumplir plazos fiscales, gestionar disputas o investigar incidentes mientras sea necesario. Cerrar una cuenta no elimina copias que terceros hayan guardado de páginas públicas.</p>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">9. Tus derechos en distintos países</h2>
+            <p>Puedes solicitar acceso, corrección, actualización o eliminación. Según las normas aplicables también puedes oponerte al tratamiento, pedir su limitación o solicitar la portabilidad. Escribe desde el correo de tu cuenta e indica qué necesitas, sin incluir contraseñas ni códigos. Podemos verificar tu identidad. Puedes reclamar ante la autoridad competente de tu país. En Argentina se aplica la Ley 25.326 y puedes acudir a la Agencia de Acceso a la Información Pública.</p>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">10. Menores de edad</h2>
+            <p>Si la ley de tu país requiere autorización de un adulto responsable para utilizar el servicio, solicítala antes de registrarte. Si crees que un menor publicó datos personales sin autorización, contáctanos para revisar el caso.</p>
           </div>
         </div>
       </div>

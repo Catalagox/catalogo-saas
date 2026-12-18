@@ -45,12 +45,23 @@ export function medir(nombre:Evento){
 export default function Medicion(){
  const path=usePathname();
  const [decision,setDecision]=useState<string|null>("inicio");
+ useEffect(()=>{
+   function sincronizar(e:StorageEvent){
+     if(e.key!==clave && e.key!==null)return;
+     const nueva=eleccion();
+     if(cargado && nueva!=="si")location.reload();
+     else setDecision(nueva);
+   }
+   window.addEventListener("storage",sincronizar);
+   return ()=>window.removeEventListener("storage",sincronizar);
+ },[]);
  const [editar,setEditar]=useState(false);
  const [visible,setVisible]=useState(false);
  useEffect(()=>{
    const ok=permitida(path);
    setVisible(ok);
    setDecision(eleccion());
+   setEditar(false);
    if(!ok){anterior="";return}
    const click=(ev:MouseEvent)=>{
     const a=ev.target instanceof Element?ev.target.closest("a"):null;
@@ -71,12 +82,27 @@ export default function Medicion(){
  function elegir(valor:string){
    try{localStorage.setItem(clave,valor)}catch{}
    setDecision(valor);setEditar(false);
-   if(valor==="no" && cargado) location.reload();
+   if(valor==="no"){
+     Object.assign(window,{["ga-disable-"+id]:true});
+     try {
+       for(const item of document.cookie.split(";")){
+         const key=item.trim().split("=")[0];
+         if(/^_ga(_[a-zA-Z0-9]+)?$/.test(key)){
+           for(const scope of ["","; Domain=linkes.bio"]){
+             document.cookie=key+"=; Max-Age=0; Path=/"+scope;
+           }
+         }
+       }
+     }catch{}
+     if(cargado) location.reload();
+   }else{
+     Object.assign(window,{["ga-disable-"+id]:false});
+   }
  }
  if(!visible||!permitida(path)||decision==="inicio")return null;
- if(decision&&!editar)return path==="/privacidad"?<button onClick={()=>setEditar(true)} className="fixed bottom-4 left-4 z-[150] rounded-full bg-black px-4 py-3 text-sm text-white">Preferencias de Analytics</button>:null;
- return <aside aria-label="Preferencias de Google Analytics" className="fixed bottom-3 left-3 z-[160] max-w-sm rounded-2xl border border-white/20 bg-zinc-950 p-4 text-sm text-white shadow-xl" style={{width:"min(380px, calc(100vw - 24px))"}}>
- <strong>¿Nos ayudás a mejorar Linkes.bio?</strong>
- <p className="my-2 text-zinc-200">Con tu permiso usamos cookies de Google Analytics para medir visitas, registros y publicaciones. Podés cambiar tu elección en <a className="underline" href="/privacidad">Privacidad</a>.</p>
+ if(decision&&!editar)return path==="/privacidad"?<button onClick={()=>setEditar(true)} className="fixed bottom-4 left-4 z-[150] rounded-full bg-black px-4 py-3 text-sm text-white">Preferencias de cookies</button>:null;
+ return <aside aria-label="Cookies opcionales" className="fixed bottom-3 left-3 z-[160] max-h-[80dvh] overflow-y-auto max-w-sm rounded-2xl border border-white/20 bg-zinc-950 p-4 text-sm text-white shadow-xl" style={{width:"min(380px, calc(100vw - 24px))"}}>
+ <strong>Cookies opcionales</strong>
+ <p className="my-2 text-zinc-200">Usamos cookies de terceros para analizar el tráfico y mejorar Linkes.bio. Puedes cambiar tu elección en <a className="underline" href="/privacidad">Privacidad</a>.</p>
  <div className="flex gap-2">{["no","si"].map(v=><button key={v} type="button" onClick={()=>elegir(v)} className="flex-1 rounded-full border border-zinc-500 py-2 font-semibold hover:border-emerald-400">{v==="si"?"Aceptar":"Rechazar"}</button>)}</div></aside>
 }
