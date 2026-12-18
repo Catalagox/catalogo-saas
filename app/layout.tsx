@@ -1,3 +1,4 @@
+import Presencia from "@/components/analitica/Presencia";
 import Medicion from "@/components/analitica/Medicion";
 import "./globals.css";
 import type { Metadata } from "next";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="es">
       <body className={inter.className}>
         {children}
+        <Presencia />
         <Medicion />
       </body>
     </html>

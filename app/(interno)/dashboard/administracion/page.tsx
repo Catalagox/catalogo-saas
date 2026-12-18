@@ -1,3 +1,4 @@
+import Directorio from "@/components/Directorio";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -41,6 +42,7 @@ export default async function Administracion(){
  <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Crecimiento</h1>
  <p className="mt-2 text-sm text-zinc-400">Actualizado el {hora(r.fecha)} · Argentina</p></div>
  <a href="/dashboard/administracion" className="flex items-center gap-2 rounded-full bg-[#43e68a] px-4 py-2 text-sm font-bold text-black"><RefreshCw size={15}/> Actualizar</a></div>
+ <Directorio />
  <Tarjetas items={[["Cuentas",r.total],["Últimas 24 h",r.hoy],["Últimos 7 días",r.semana],["Últimos 30 días",r.mes]]}/>
  <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
  <section className={caja}><h2 className="flex items-center gap-2 text-lg font-bold"><Activity className="text-emerald-400"/> Altas por día</h2>

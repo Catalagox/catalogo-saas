@@ -1,4 +1,5 @@
 
+import Presencia from "@/components/analitica/Presencia";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
@@ -61,6 +62,8 @@ export default function PrivacidadPage() {
           <div>
             <h2 className="text-xl font-bold text-slate-900 mb-3">5. Cookies opcionales y estadísticas</h2>
             <p>Si aceptas, Google Analytics utiliza cookies para medir visitas, procedencia y acciones como registrarse, abrir el editor o publicar. Puedes rechazar la medición y seguir usando el servicio. En linkes.bio, usa «Preferencias de cookies» en esta página para retirar o cambiar tu permiso. Guardamos tu elección en este navegador hasta que la cambies o borres el almacenamiento local. Por separado, los perfiles Plus pueden contar visitas y clics mediante el identificador del perfil y del enlace.</p>
+            <p className="mt-4">Por separado, puedes compartir tu última sección y hora de actividad para ayudarnos a detectar dificultades al crear un sitio. La administración podrá verlas junto a tu cuenta. Solo guardamos la última señal, visible durante 24 horas. Se elimina al consultar el directorio después de ese plazo o se reemplaza con una nueva señal. Puedes retirar el permiso aquí. Esta opción es independiente de Google Analytics.</p>
+            <Presencia preferencias />
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 mb-3">6. Por qué usamos los datos</h2>
