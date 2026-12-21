@@ -1,4 +1,5 @@
 
+import { altaGoogle, inicioGoogle, esAltaGoogle, opcionesMarca } from "@/lib/alta-google";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -52,5 +53,14 @@ export async function GET(request: NextRequest) {
     return errorAutenticacion("No se pudo iniciar la sesión.");
   }
 
-  return responderRedireccion(next);
+  const respuesta = responderRedireccion(next);
+  const inicio = request.cookies.get(inicioGoogle)?.value;
+  if (inicio && request.headers.get("host") === "linkes.bio") {
+    respuesta.cookies.set(inicioGoogle, "", { ...opcionesMarca, httpOnly: true, maxAge: 0 });
+    const nueva = esAltaGoogle(inicio, user, Date.now());
+    respuesta.cookies.set(altaGoogle, nueva ? "1" : "", {
+      ...opcionesMarca, maxAge: nueva ? 60 : 0
+    });
+  }
+  return respuesta;
 }

@@ -1,7 +1,7 @@
 "use client";
 import { crearEspera } from "@/components/esperaTurnstile";
 import Verificacion, { siteKey } from "@/components/Verificacion";
-import { medir } from "@/components/analitica/Medicion";
+import { medir, prepararGoogle } from "@/components/analitica/Medicion";
 
 import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
@@ -395,7 +395,7 @@ function AuthForm() {
 
       callbackUrl.searchParams.set("next", onboardingPath);
 
-      medir("google_inicio");
+      await prepararGoogle();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {

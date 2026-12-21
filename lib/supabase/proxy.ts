@@ -61,5 +61,15 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(authUrl);
   }
 
+  // Solo para suprimir medición. Nunca se usa como permiso de acceso.
+  if (request.headers.get("host") === "linkes.bio") {
+    const excluir = !!user && user.id === process.env.LINKES_ADMIN_USER_ID?.trim();
+    const marca = "__Host-linkes-sin-ga";
+    if (excluir !== (request.cookies.get(marca)?.value === "1")) {
+      response.cookies.set(marca, excluir ? "1" : "", {
+        path: "/", secure: true, sameSite: "lax", ...(excluir ? {} : {maxAge: 0})
+      });
+    }
+  }
   return response;
 }

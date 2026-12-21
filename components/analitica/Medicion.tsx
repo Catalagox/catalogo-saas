@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { altaGoogle } from "@/lib/alta-google";
 import { usePathname } from "next/navigation";
 
 type Evento="registro_click"|"registro_enviado"|"sign_up"|"google_inicio"|"plantillas_vistas"|"editor_abierto"|"perfil_publicado"|"primer_perfil_publicado"|"planes_vistos";
@@ -8,6 +9,23 @@ const id=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "G-181DBYJ8QZ";
 const rutas=new Set(["/","/perfil","/inicio-linkes","/contacto","/crear-pagina-web","/crear-pagina-web/plantillas","/suscripcion","/suscripcion/perfiles","/suscripcion/perfil-plus","/sobre-nosotros","/privacidad","/terminos","/auth","/onboarding","/elegir-plantilla","/dashboard","/dashboard/plantillas","/dashboard/editor"]);
 function permitida(path:string){
  return location.hostname==="linkes.bio" && rutas.has(path) && /^G-[A-Z0-9]+$/.test(id);
+}
+function marca(nombre:string){
+ return document.cookie.split(";").some(item=>item.trim()===nombre+"=1");
+}
+function habilitada(path:string){
+ return permitida(path) && eleccion()==="si" && !marca("__Host-linkes-sin-ga");
+}
+export async function prepararGoogle(){
+ try {
+  if(!habilitada(location.pathname))return;
+  medir("google_inicio");
+  const control=new AbortController();
+  const timer=setTimeout(()=>control.abort(),1200);
+  try {
+   await fetch("/api/medicion/google",{method:"POST",signal:control.signal,cache:"no-store"});
+  } finally { clearTimeout(timer); }
+ } catch { /* El acceso siempre continúa aunque falle la medición. */ }
 }
 function eleccion(){try{return localStorage.getItem(clave)}catch{return null}}
 function tag(...args:unknown[]){
@@ -35,11 +53,11 @@ function activar(path:string){
  script.src="https://www.googletagmanager.com/gtag/js?id="+id;
  document.head.appendChild(script);
 }
-export function medir(nombre:Evento){
+export function medir(nombre:Evento, metodo:"email"|"google"="email"){
  try{
-  if(!permitida(location.pathname)||eleccion()!=="si")return;
+  if(!habilitada(location.pathname))return;
   activar(location.pathname);
-  tag("event",nombre,{send_to:id,page_location:ubicacion(location.pathname),...(nombre==="sign_up"?{method:"email"}:{})});
+  tag("event",nombre,{send_to:id,page_location:ubicacion(location.pathname),...(nombre==="sign_up"?{method:metodo}:{})});
  }catch{ /* La medición no debe interrumpir el registro o la publicación. */ }
 }
 export default function Medicion(){
@@ -71,7 +89,17 @@ export default function Medicion(){
    return ()=>document.removeEventListener("click",click,true);
  },[path]);
  useEffect(()=>{
-   if(!permitida(path)||eleccion()!=="si"||anterior===path)return;
+   const habilitar=habilitada(path);
+   Object.assign(window,{["ga-disable-"+id]:!habilitar});
+   if(!habilitar){
+     anterior="";
+     return;
+   }
+   if(marca(altaGoogle)){
+     document.cookie=altaGoogle+"=; Max-Age=0; Secure; SameSite=Lax; Path=/";
+     medir("sign_up","google");
+   }
+   if(anterior===path)return;
    activar(path);
    tag("event","page_view",{send_to:id,page_location:ubicacion(path),page_title:path,...(anterior?{page_referrer:ubicacion(anterior)}:{})});
    anterior=path;
@@ -96,7 +124,7 @@ export default function Medicion(){
      }catch{}
      if(cargado) location.reload();
    }else{
-     Object.assign(window,{["ga-disable-"+id]:false});
+     Object.assign(window,{["ga-disable-"+id]:!habilitada(path)});
    }
  }
  if(!visible||!permitida(path)||decision==="inicio")return null;
