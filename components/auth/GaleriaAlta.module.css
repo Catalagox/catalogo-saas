@@ -267,3 +267,6 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   }
 }
+
+:global(.dashboard-theme) .galeria { --fondo: var(--bg-main); --superficie: var(--bg-card); --texto: var(--text-primary); --secundario: var(--text-secondary); --borde: var(--border-card); --acento: var(--dashboard-logo-color); --seleccion: var(--bg-tertiary); padding: 0; color-scheme: light; }
+:global(.dashboard-theme[data-theme="dark"]) .galeria { color-scheme: dark; }

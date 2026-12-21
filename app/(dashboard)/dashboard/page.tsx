@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import ResumenAnalitica from "@/components/dashboard/ResumenAnalitica";
 import QRCode from "react-qr-code";
 import ui from "./Inicio.module.css";
 import {
@@ -242,8 +243,8 @@ export default function DashboardPage() {
   return (
     <div className={ui.panel}>
       <header className={ui.top}>
-        <h1>Mi panel</h1>
-        <Link href={esTienda ? "/suscripcion" : "/suscripcion/perfil-plus"}><Crown size={17}/>{esTienda ? "Ver planes" : "Perfil Plus"}</Link>
+        <div><h1>Mi panel</h1><p className={ui.subtitle}>Gestiona tu presencia digital desde un solo lugar.</p></div>
+        <Link href={esTienda ? "/suscripcion" : "/suscripcion/perfil-plus"}><Crown size={17}/>Planes</Link>
       </header>
       <section className={ui.hero} aria-label="Mi sitio">
         <div className={ui.info}>
@@ -278,6 +279,7 @@ export default function DashboardPage() {
           </aside>
         )}
 
+      <ResumenAnalitica />
       <h2 className={ui.heading}>{esTienda ? "Gestiona tu tienda" : "Accesos rápidos"}</h2>
       <div className={ui.grid}>
         {esTienda ? <>

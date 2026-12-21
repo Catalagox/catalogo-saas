@@ -79,6 +79,7 @@ export default function Sidebar({
   const pathname = usePathname();
   const notificaciones = usePedidosNotificaciones();
   const [userEmail, setUserEmail] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [userName, setUserName] = useState("");
   const [ahora, setAhora] = useState<number | null>(null);
   const [temaAbierto, setTemaAbierto] = useState(false);
@@ -101,6 +102,8 @@ export default function Sidebar({
         if (error) throw error;
         if (!activo || !user) return;
         setUserEmail(user.email || "");
+        const foto = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+        if (typeof foto === "string" && foto.startsWith("https://")) setAvatar(foto);
         setUserName(
           user.user_metadata?.name || user.user_metadata?.full_name || "",
         );
@@ -204,7 +207,6 @@ export default function Sidebar({
           const Icon = link.icon;
           const esEditorPagina = !tieneTienda && link.href === "/dashboard/tienda-online";
           const href = esEditorPagina ? "/dashboard/editor"
-            : !tieneTienda && link.href === "/dashboard/estadistica" ? "/dashboard/perfil-plus#estadisticas"
             : tieneTienda && link.href === "/dashboard/plantillas"
               ? "/dashboard/tienda-online#plantillas-disponibles" : link.href;
           const nombre = esEditorPagina ? "Editor de página" : link.name;
@@ -294,14 +296,14 @@ export default function Sidebar({
             inert={!cuentaAbierta}
             className={`cuenta-dropdown absolute bottom-full left-0 right-0 z-20 mb-2 max-h-[min(65dvh,360px)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-card)] p-2 ${cuentaAbierta ? "cuenta-dropdown-abierto" : ""}`}
           >
-            {tieneTienda && (
+            {(
               <Link
-                href="/dashboard/ajustes#suscripcion"
+                href={tieneTienda ? "/dashboard/ajustes#suscripcion" : "/suscripcion/perfil-plus"}
                 onClick={navegar}
                 className={itemClass}
               >
                 <CreditCard size={17} aria-hidden="true" />
-                Gestionar plan
+                Planes y suscripciones
               </Link>
             )}
             <button
@@ -329,7 +331,7 @@ export default function Sidebar({
               type="button"
               onClick={() => void cerrarSesion()}
               disabled={cerrando}
-              className={`${itemClass} hover:text-[var(--color-danger)] disabled:opacity-60`}
+              className={`${itemClass} text-red-500 hover:text-[var(--color-danger)] disabled:opacity-60`}
             >
               <LogOut size={17} aria-hidden="true" />
               {cerrando ? "Cerrando sesión…" : "Cerrar sesión"}
@@ -352,12 +354,14 @@ export default function Sidebar({
             title={userEmail || userName || "Mi cuenta"}
             className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[var(--bg-card-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
           >
+            <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-emerald-500/15 font-bold text-[var(--dashboard-logo-color)]">{(userName || userEmail || "U").slice(0,2).toUpperCase()}{avatar && <img src={avatar} alt="" className="absolute inset-0 h-full w-full object-cover" onError={()=>setAvatar("")} />}</span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-semibold">
+              <span className="truncate text-sm font-bold">{userName || userEmail.split("@")[0] || "Mi cuenta"}</span>
+              <span className="truncate text-xs text-[var(--text-secondary)]">
                 {userEmail || userName || "Mi cuenta"}
               </span>
               <span className="truncate text-xs text-[var(--text-secondary)]">
-                {tieneTienda ? nombrePlan : "Página gratuita"}
+                {tieneTienda ? nombrePlan : perfilPlusActivo ? "Perfil Plus" : "Página gratuita"}
               </span>
             </span>
             <ChevronUp
@@ -371,7 +375,7 @@ export default function Sidebar({
       <style>{`
         .cuenta-dropdown {
           background: var(--bg-secondary);
-          background: color-mix(in srgb, var(--bg-secondary) 93%, black);
+          background: var(--bg-card);
           box-shadow: 0 12px 32px rgba(0, 0, 0, .16), 0 2px 8px rgba(0, 0, 0, .08);
           transform-origin: bottom center;
           opacity: 0;
@@ -382,7 +386,7 @@ export default function Sidebar({
         }
         .dashboard-theme[data-theme="dark"] .cuenta-dropdown {
           background: var(--bg-secondary);
-          background: color-mix(in srgb, var(--bg-secondary) 86%, white);
+          background: var(--bg-card);
           border-color: rgba(255, 255, 255, .22);
           box-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 2px 8px rgba(0, 0, 0, .25);
         }

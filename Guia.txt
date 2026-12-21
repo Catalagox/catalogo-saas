@@ -1,0 +1,9 @@
+Linkes.bio · Panel y editor · Base 6c10cd5
+La parte visual solo requiere el parche. Probá editar, copiar el enlace, abrir el QR y volver al panel. Las imágenes son pruebas con datos simulados y sin barra lateral. Los editores usan negro y el panel conserva tu tema. Se retiró la decoración navideña del panel privado.
+
+Limpieza opcional en Supabase SQL Editor, independiente del diseño
+1. Guarda un respaldo recuperable de la base de datos antes de borrar. Ejecuta 01-revisar.sql completo. Consulta los correos en privado. Si hay más de 100, comprueba que el editor muestre todas las filas. Si aparece una cuenta que quieras conservar no sigas. No compartas las direcciones.
+2. Solo si estás conforme con el lote, copia la firma que se repite en la columna firma del resultado. En otra consulta pega 02-eliminar.sql, reemplaza PEGAR_FIRMA por ese valor entre las comillas simples existentes y ejecuta todo junto. El proceso es irreversible tras COMMIT. Puede eliminar filas dependientes por cascada, por ejemplo perfiles internos. No elimina mensajes de buzones ni modifica Stripe. Si hay errores no desactives las protecciones.
+3. Vuelve a ejecutar 01-revisar.sql. Debe indicar 0 si se completó. Actualiza el panel. El historial de altas cambiará porque se calcula con cuentas existentes.
+4. 03-revisar-confirmadas.sql es solo de lectura. Detecta unos pocos patrones de la lista anterior y posibles alias temporales. Verifica manualmente la propiedad de cada cuenta antes de considerar retirarla. No se borra ninguna confirmada.
+Corte del listado 17/12/2026 11:37 inclusive, Argentina. Máximo 129. Solo registros por email sin confirmar, sin acceso previo, sitio, archivos propios en Storage ni sesión, con otras exclusiones detalladas en el SQL. Puede haber usuarios legítimos. No inicia ninguna tarea automática.

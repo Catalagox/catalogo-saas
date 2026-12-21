@@ -1,0 +1,257 @@
+diff --git a/app/(dashboard)/dashboard/editor/FormularioBienvenida.tsx b/app/(dashboard)/dashboard/editor/FormularioBienvenida.tsx
+index e3d5b07..5130a1f 100644
+--- a/app/(dashboard)/dashboard/editor/FormularioBienvenida.tsx
++++ b/app/(dashboard)/dashboard/editor/FormularioBienvenida.tsx
+@@ -64,7 +64,7 @@ export default function FormularioBienvenida({
+   const [dispositivo, setDispositivo] = useState<"escritorio" | "movil">("escritorio");
+   const [aviso, setAviso] = useState<AvisoEditor | null>(
+     inicial !== borradorInicial
+-      ? { tipo: "exito", texto: "Estás probando otro diseño. Guarda para aplicarlo al borrador." }
++      ? { tipo: "exito", texto: "Estás probando otro diseño. Pulsa Publicar para guardar y mostrar los cambios." }
+       : null,
+   );
+   const guardandoRef = useRef(false);
+@@ -287,7 +287,7 @@ export default function FormularioBienvenida({
+       ...bloque,
+       disenoEnlace: { ...bloque.disenoEnlace, formaIcono, fondoIcono, colorIcono },
+     } : bloque));
+-    setAviso({ tipo: "exito", texto: "Estilo aplicado a todos los iconos. Guarda para conservar los cambios." });
++    setAviso({ tipo: "exito", texto: "Estilo aplicado a todos los iconos. Pulsa Publicar para guardar los cambios." });
+   }
+ 
+   const puedeAgregarServicio = bienvenida && operacion === null && !subiendo && datos.length < 20
+@@ -342,6 +342,10 @@ export default function FormularioBienvenida({
+ 
+   const activo = seleccion?.tipo === "bloque" ? datos.find(b => b.id === seleccion.id) : undefined;
+   const detalle = vistaPanel === "componentes" && Boolean(seleccion);
++  const [guia, mostrarGuia] = useState(true);
++  const tituloGuia = datos.find(b => b.tipo === "titulo" && !b.rol);
++  const enlaceGuia = datos.find(b => b.tipo === "enlace" && !b.url?.trim()) ?? datos.find(b => b.tipo === "enlace");
++  const [accion, indicar] = useState("Toca un texto en la vista previa o empieza por el título.");
+   const navegacion = (
+     <nav aria-label="Herramientas del editor" className={ui.tabs}>
+       {vistasPanel.filter(({ id }) => perfil || bienvenida || id !== "diseno").map(({ id, nombre, Icono }) => (
+@@ -356,6 +360,39 @@ export default function FormularioBienvenida({
+     <>
+     <div ref={contenedor} className={ui.editor} data-abierto={panel.panelAbierto || panel.arrastrando}>
+     <EditorSitio
++      guiaInicial={!rutaPublica && !publicadoEnEstaSesion && (
++        <aside aria-label="Guía de primera publicación"
++          className={`shrink-0 border-b border-[var(--border-card)] bg-[var(--bg-secondary)] px-3 py-2 text-sm lg:px-5 ${panel.panelAbierto ? "hidden lg:block" : ""}`}>
++          <div className="flex flex-wrap items-center justify-between gap-x-3">
++            <strong>{guia ? "Personaliza tu página" : "Primera publicación"}</strong>
++            <button type="button" className="min-h-8 underline" aria-expanded={guia} onClick={() => mostrarGuia(!guia)}>{guia ? "Ocultar guía" : "Ver guía"}</button>
++          </div>
++          {guia && <>
++            <div className="flex flex-wrap items-center gap-2">
++              <button type="button" disabled={subiendo || !!operacion} className="rounded-full bg-emerald-300 px-3 py-2 font-semibold text-black"
++                onClick={() => {
++                  indicar("Escribe tu nombre o el de tu negocio. Revisa cómo queda en la vista previa.");
++                  if (tituloGuia) editarElemento({tipo:"bloque", id:tituloGuia.id});
++                  else mostrarVista("componentes");
++                }}>1. Editar título</button>
++              <button type="button" disabled={subiendo || !!operacion} className="rounded-full border border-[var(--border-card)] px-3 py-2 font-semibold"
++                onClick={() => {
++                  indicar("Agrega tu red o dirección web. Revisa también los otros botones de ejemplo.");
++                  if (enlaceGuia) editarElemento({tipo:"bloque", id:enlaceGuia.id});
++                  else mostrarVista("componentes");
++                }}>2. {enlaceGuia ? "Editar enlace" : "Agregar enlace"}</button>
++              <button type="button" disabled={subiendo || !!operacion} className="rounded-full border border-[var(--border-card)] px-3 py-2 font-semibold"
++                onClick={() => {
++                  setSeleccion(null);
++                  setVistaPanel("secciones");
++                  panel.cerrarPanel();
++                  indicar("Revisa los textos y destinos de tus botones. Pulsa Publicar arriba para guardar y hacer pública tu página.");
++                }}>3. Revisar</button>
++            </div>
++            <p role="status" className="mt-1 text-xs leading-5">{accion}</p>
++          </>}
++        </aside>
++      )}
+       herramientasPagina={navegacion}
+       regresarContenido={() => mostrarVista("secciones")}
+       rutaPaginaPublicada={rutaPublica}
+diff --git a/components/auth/GaleriaAlta.tsx b/components/auth/GaleriaAlta.tsx
+index 2a41efd..de94efe 100644
+--- a/components/auth/GaleriaAlta.tsx
++++ b/components/auth/GaleriaAlta.tsx
+@@ -65,6 +65,8 @@ export default function GaleriaAlta({
+ }) {
+   const [vista, setVista] = useState<PlantillaAlta | null>(vistaInicial);
+   const [plantillasPagina, setPlantillasPagina] = useState<PlantillaPagina[]>([]);
++  const [intento, reintentar] = useState(0);
++  const [cargando, setCargando] = useState(!plantillasDemo);
+   const [errorPlantillas, setErrorPlantillas] = useState(false);
+   const [dispositivo, setDispositivo] = useState<"escritorio" | "movil">("movil");
+   const [categoria, setCategoria] = useState<(typeof categorias)[number]["id"]>(categoriaInicial);
+@@ -86,13 +88,14 @@ export default function GaleriaAlta({
+         .select("id, nombre, descripcion, bloques")
+         .order("nombre");
+       if (!activa) return;
++      setCargando(false);
+       setErrorPlantillas(Boolean(error));
+       setPlantillasPagina(data ?? []);
+     }
+ 
+     void cargarPlantillas();
+     return () => { activa = false; };
+-  }, [plantillasDemo]);
++  }, [plantillasDemo, intento]);
+ 
+   useEffect(() => {
+     if (vista && dialog.current && !dialog.current.open) dialog.current.showModal();
+@@ -105,7 +108,7 @@ export default function GaleriaAlta({
+         <h1>{plantillasDemo ? "Explora las plantillas" : "Elige tu plantilla"}</h1>
+         <p>{soloPaginas
+           ? "Prueba otro diseño con tu contenido y revísalo antes de publicar."
+-          : "Toca una tarjeta para ver la plantilla y elegirla."}</p>
++          : "Para compartir enlaces o presentar tus servicios, elige una página gratis. Para vender productos, elige una tienda de pago."}</p>
+       </header>
+ 
+       {!soloPaginas && (
+@@ -118,8 +121,9 @@ export default function GaleriaAlta({
+         </div>
+       )}
+ 
+-      {errorPlantillas && <p role="status">No pudimos cargar las plantillas adicionales de página web.</p>}
++      {errorPlantillas && <p role="status">Algunos diseños gratuitos no se pudieron cargar. <button type="button" className="underline" onClick={() => { setCargando(true); setErrorPlantillas(false); reintentar(i => i+1); }}>Reintentar</button></p>}
+ 
++      {cargando && categoria !== "tiendas" ? <p role="status" className="py-8">Cargando diseños…</p> :
+       <div className={estilos.cuadricula}>
+         {selecciones.map((seleccion) => {
+           const pagina = seleccion === "bienvenida" || typeof seleccion === "object" ? seleccion : null;
+@@ -127,7 +131,8 @@ export default function GaleriaAlta({
+           if (!opcion) return null;
+ 
+           return (
+-            <article key={opcion.id} className={estilos.tarjeta}>
++            <article key={(pagina ? "pagina-" : "tienda-")+opcion.id}>
++            <div className={estilos.tarjeta}>
+               <div
+                 className={estilos.miniatura}
+                 aria-hidden="true"
+@@ -152,10 +157,15 @@ export default function GaleriaAlta({
+                   {pagina ? "Gratis" : "De pago"}
+                 </span>
+               </button>
++            </div>
++            <button type="button" className="w-full py-3 text-left" onClick={() => { setDispositivo("movil"); setVista(seleccion); }}>
++              <span className="block font-bold">{opcion.nombre}</span>
++              <span className="text-sm text-[var(--acento)]">Ver vista previa →</span>
++            </button>
+             </article>
+           );
+         })}
+-      </div>
++      </div>}
+ 
+       <dialog
+         ref={dialog}
+@@ -203,7 +213,7 @@ export default function GaleriaAlta({
+                   onElegir(vista);
+                 }
+               }}>
+-                {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir y continuar al pago" : "Usar esta plantilla"}
++                {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir tienda de pago" : "Usar esta plantilla"}
+               </button>
+             </footer>
+           </div>
+diff --git a/components/auth/OnboardingForm.tsx b/components/auth/OnboardingForm.tsx
+index 253bc77..b3026bd 100644
+--- a/components/auth/OnboardingForm.tsx
++++ b/components/auth/OnboardingForm.tsx
+@@ -197,19 +197,9 @@ export default function OnboardingForm({
+   }
+ 
+   if (!plantilla) {
+-    const preferencia = new URL(
+-      rutaInterna(nextPath),
+-      `https://${DOMINIO_LINKES}`,
+-    ).searchParams.get("plantillas");
+-
+-    const categoriaInicial =
+-      preferencia === "paginas" || preferencia === "tiendas"
+-        ? preferencia
+-        : "todas";
+-
+     return (
+       <GaleriaAlta
+-        categoriaInicial={categoriaInicial}
++        categoriaInicial="todas"
+         onElegir={setPlantilla}
+       />
+     );
+@@ -243,12 +233,12 @@ export default function OnboardingForm({
+           </div>
+ 
+           <h1 className="text-3xl font-extrabold text-gray-900">
+-            Crea tu sitio
++            {esPagina ? "Elige tu dirección" : "Configura tu tienda"}
+           </h1>
+ 
+           <p className="mt-3 text-gray-500">
+             {esPagina
+-              ? "Completa los datos de tu página."
++              ? "Este será el enlace que podrás compartir. En el editor podrás cambiar los textos y publicar gratis."
+               : "Completa los datos de tu tienda y elige un plan para activarla."}
+           </p>
+         </header>
+@@ -370,8 +360,8 @@ export default function OnboardingForm({
+             {loading
+               ? "Creando tu sitio..."
+               : esPagina
+-                ? "Crear mi página"
+-                : "Continuar al pago"}
++                ? "Continuar al editor"
++                : "Ver planes de tienda"}
+           </button>
+         </form>
+       </div>
+diff --git a/components/dashboard/editor/EditorSitio.tsx b/components/dashboard/editor/EditorSitio.tsx
+index b01435b..58d25d6 100644
+--- a/components/dashboard/editor/EditorSitio.tsx
++++ b/components/dashboard/editor/EditorSitio.tsx
+@@ -164,6 +164,7 @@ function AccionesPublicacion({ ruta, tipo }: SitioPublicado) {
+ }
+ 
+ type Props = {
++  guiaInicial?: ReactNode;
+   herramientasPagina?: ReactNode;
+   regresarContenido?: () => void;
+   nombre: string;
+@@ -194,7 +195,7 @@ type Props = {
+ };
+ 
+ export default function EditorSitio({
+-  herramientasPagina, regresarContenido, nombre, mostrarPasoAlta = false, volver, textoEstado, operacion, subiendoImagen = false,
++  guiaInicial, herramientasPagina, regresarContenido, nombre, mostrarPasoAlta = false, volver, textoEstado, operacion, subiendoImagen = false,
+   salidaBloqueada, hayCambios, configValida, guardarBorrador, publicar, faltaBorrador = false,
+   publicadoEnEstaSesion = false, publicarConCambios = false, dispositivo, setDispositivo, seleccion,
+   etiquetaPanel, estadoPreview, aviso, cerrarAviso, panel, opciones, vistaPrevia, rutaPaginaPublicada,
+@@ -486,6 +487,7 @@ export default function EditorSitio({
+           </div>
+         </div>
+       </header>
++      {guiaInicial}
+       {(avisoEnlace || aviso?.sitioPublicado?.tipo === "pagina") && (
+         <div className="absolute right-3 top-24 z-30 flex max-w-[min(24rem,calc(100%-1.5rem))] items-start gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] px-4 py-3 shadow-lg lg:top-16">
+           <div>
+diff --git a/components/marketing/home/HeroPrincipal.tsx b/components/marketing/home/HeroPrincipal.tsx
+index 8d3446d..6eeec81 100644
+--- a/components/marketing/home/HeroPrincipal.tsx
++++ b/components/marketing/home/HeroPrincipal.tsx
+@@ -1,4 +1,4 @@
+-import { inicioRegistro } from "@/lib/sitios/direccion-publica";
++
+ import Image from "next/image";
+ import Link from "next/link";
+ import { FaRocket } from "react-icons/fa";
+@@ -296,7 +296,7 @@ export default function HeroPrincipal() {
+           >
+             {/* CTA PRINCIPAL */}
+             <Link
+-              href={inicioRegistro("tiendas")}
++              href="/auth?modo=registro&redirect=%2Fdashboard"
+               className="
+                 group
+                 inline-flex

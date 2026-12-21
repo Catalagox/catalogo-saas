@@ -1,0 +1,368 @@
+diff --git a/app/(dashboard)/dashboard/perfil-plus/AccionesPerfilPlus.tsx b/app/(dashboard)/dashboard/perfil-plus/AccionesPerfilPlus.tsx
+index 8933592..2658ab4 100644
+--- a/app/(dashboard)/dashboard/perfil-plus/AccionesPerfilPlus.tsx
++++ b/app/(dashboard)/dashboard/perfil-plus/AccionesPerfilPlus.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { iniciarCheckout } from "@/components/analitica/Medicion";
+ 
+ import { useState } from "react";
+ import PricingCard from "@/components/marketing/PricingCard";
+@@ -19,6 +20,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente }: { activo: b
+       });
+       const datos = await respuesta.json();
+       if (!respuesta.ok || !datos.url) throw new Error(datos.error ?? "No pudimos abrir Stripe.");
++      iniciarCheckout(datos.medicion);
+       window.location.assign(datos.url);
+     } catch (error) {
+       setAviso(error instanceof Error ? error.message : "No pudimos abrir Stripe.");
+diff --git a/app/api/checkout/route.ts b/app/api/checkout/route.ts
+index bbb6692..c660db5 100644
+--- a/app/api/checkout/route.ts
++++ b/app/api/checkout/route.ts
+@@ -1,3 +1,4 @@
++import { checkoutGA } from "@/lib/compra-ga";
+ import { bloquearAltaTienda } from "@/lib/stripe/bloqueo-alta-tienda";
+ 
+ import { NextResponse } from "next/server";
+@@ -435,7 +436,7 @@ export async function POST(req: Request) {
+ 
+     if (sesionExistente?.url) {
+       return NextResponse.json({
+-        url: sesionExistente.url,
++        url: sesionExistente.url, medicion: checkoutGA(sesionExistente, planKey, importesEsperados[planKey]),
+       });
+     }
+ 
+@@ -480,7 +481,7 @@ export async function POST(req: Request) {
+     }
+ 
+     return NextResponse.json({
+-      url: session.url,
++      url: session.url, medicion: checkoutGA(session, planKey, importesEsperados[planKey]),
+     });
+   } catch (error) {
+     console.error(
+diff --git a/app/api/medicion/compra/route.ts b/app/api/medicion/compra/route.ts
+new file mode 100644
+index 0000000..b3f1659
+--- /dev/null
++++ b/app/api/medicion/compra/route.ts
+@@ -0,0 +1,56 @@
++import Stripe from "stripe";
++import { createHash } from "node:crypto";
++import { createClient } from "@/lib/supabase/server";
++import { articulo } from "@/lib/compra-ga";
++
++const headers = {"Cache-Control":"private, no-store"};
++const vacio = () => new Response(null, {status:204, headers});
++
++// Solo lectura. No modifica el acceso ni reemplaza la confirmación por webhook.
++export async function POST(req: Request) {
++  if (req.headers.get("origin") !== "https://linkes.bio" ||
++      req.headers.get("host") !== "linkes.bio") return vacio();
++  try {
++    const { sesion } = await req.json();
++    if (typeof sesion !== "string" || !/^cs_live_[a-zA-Z0-9]{10,200}$/.test(sesion)) return vacio();
++    const clave = process.env.STRIPE_SECRET_KEY;
++    if (!clave) return vacio();
++    const db = await createClient();
++    const {data:{user}} = await db.auth.getUser();
++    if (!user || user.id === process.env.LINKES_ADMIN_USER_ID?.trim()) return vacio();
++    const stripe = new Stripe(clave, {maxNetworkRetries: 0, timeout: 5000});
++    const s = await stripe.checkout.sessions.retrieve(sesion, {expand:["line_items"]});
++    if (!s.livemode || s.mode !== "subscription" || s.currency !== "usd" ||
++        s.status === "expired" || s.created < Date.now()/1000 - 86400) return vacio();
++    if (s.status !== "complete" || s.payment_status === "unpaid") {
++      return new Response(null, {status:202,headers});
++    }
++    if (s.payment_status !== "paid" || !s.amount_total) return vacio();
++
++    const lineas = s.line_items;
++    const linea = lineas?.data[0];
++    if (!linea || lineas?.has_more || lineas?.data.length !== 1 || linea.quantity !== 1) return vacio();
++    let plan = "";
++    if (s.metadata?.productoCatalagox === "perfil_plus") {
++      const {data, error} = await db.from("catalogos").select("id")
++        .eq("user_id",user.id).eq("tipo_sitio","pagina_web").maybeSingle();
++      if (error || !data || data.id !== s.metadata.perfilCatalogoId) return vacio();
++      const {data:plus,error:fallo} = await db.from("perfil_plus_acceso")
++        .select("stripe_customer_id").eq("catalogo_id",data.id).maybeSingle();
++      if (fallo || !plus?.stripe_customer_id || plus.stripe_customer_id !== s.customer) return vacio();
++      const intervalo = linea.price?.recurring?.interval;
++      if (intervalo !== "year" && intervalo !== "month") return vacio();
++      plan = intervalo === "year" ? "perfil_plus_anual" : "perfil_plus_mensual";
++    } else {
++      if (s.metadata?.supabaseUserId !== user.id) return vacio();
++      plan = s.metadata?.planKey || (s.metadata?.planType === "annual" ? "pro_annual" :
++        s.metadata?.planType === "monthly" ? "pro_monthly" : "");
++    }
++    const compra = articulo(plan, linea.amount_total - (linea.amount_tax || 0));
++    if (!compra) return vacio();
++    const transaccion = createHash("sha256").update(s.id).digest("hex").slice(0,32);
++    return Response.json({plan,centavos:linea.amount_total - (linea.amount_tax || 0),transaccion},{headers});
++  } catch {
++    return new Response(null, {status:503,headers});
++  }
++}
+diff --git a/app/api/perfil-plus/checkout/route.ts b/app/api/perfil-plus/checkout/route.ts
+index ed457ca..6e19ecb 100644
+--- a/app/api/perfil-plus/checkout/route.ts
++++ b/app/api/perfil-plus/checkout/route.ts
+@@ -1,3 +1,4 @@
++import { checkoutGA } from "@/lib/compra-ga";
+ import Stripe from "stripe";
+ import { NextResponse } from "next/server";
+ import { adminPerfil, cuentaPerfil } from "@/lib/perfil-plus/servidor";
+@@ -99,7 +100,7 @@ export async function POST(req: Request) {
+       success_url: `${volver}?pago=confirmando`, cancel_url: new URL("/suscripcion/perfil-plus", origen).href,
+     });
+     if (!sesion.url) throw new Error("Stripe no devolvió la URL.");
+-    return NextResponse.json({ url: sesion.url });
++    return NextResponse.json({ url: sesion.url, medicion: checkoutGA(sesion, anual ? "perfil_plus_anual" : "perfil_plus_mensual", price.unit_amount!) });
+   } catch (error) {
+     console.error("Checkout Perfil Plus", error);
+     return NextResponse.json({ error: "No pudimos abrir la facturación de Perfil Plus." }, { status: 500 });
+diff --git a/app/elegir-plantilla/page.tsx b/app/elegir-plantilla/page.tsx
+index a904e81..01a748f 100644
+--- a/app/elegir-plantilla/page.tsx
++++ b/app/elegir-plantilla/page.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { medir } from "@/components/analitica/Medicion";
+ 
+ import { useMemo, useState, type FormEvent } from "react";
+ import Link from "next/link";
+@@ -207,6 +208,7 @@ export default function ElegirPlantillaPage() {
+   function comenzarConfiguracion(plantilla: Plantilla) {
+     setVistaPrevia(null);
+     if (plantilla.tipo !== "pagina") return;
++    medir("plantilla_seleccionada");
+     setConfigurando(plantilla);
+     setNombre("");
+     setSlug("");
+@@ -259,6 +261,7 @@ export default function ElegirPlantillaPage() {
+         setError(resultado.error || "No pudimos crear la página. Inténtalo nuevamente.");
+         return;
+       }
++      medir("usuario_elegido");
+       setPaginaCreada(true);
+     } catch {
+       setError("No se pudo conectar con el servidor. Inténtalo nuevamente.");
+diff --git a/components/analitica/Medicion.tsx b/components/analitica/Medicion.tsx
+index ddf43f2..1932ff0 100644
+--- a/components/analitica/Medicion.tsx
++++ b/components/analitica/Medicion.tsx
+@@ -1,12 +1,13 @@
+ "use client";
+ import { useEffect, useState } from "react";
++import { articulo } from "@/lib/compra-ga";
+ import { altaGoogle } from "@/lib/alta-google";
+ import { usePathname } from "next/navigation";
+ 
+-type Evento="registro_click"|"registro_enviado"|"sign_up"|"google_inicio"|"plantillas_vistas"|"editor_abierto"|"perfil_publicado"|"primer_perfil_publicado"|"planes_vistos";
++type Evento="plantilla_seleccionada"|"usuario_elegido"|"registro_click"|"registro_enviado"|"sign_up"|"google_inicio"|"plantillas_vistas"|"editor_abierto"|"perfil_publicado"|"primer_perfil_publicado"|"planes_vistos";
+ const clave="linkes-ga-consent-v1";
+ const id=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "G-181DBYJ8QZ";
+-const rutas=new Set(["/","/perfil","/inicio-linkes","/contacto","/crear-pagina-web","/crear-pagina-web/plantillas","/suscripcion","/suscripcion/perfiles","/suscripcion/perfil-plus","/sobre-nosotros","/privacidad","/terminos","/auth","/onboarding","/elegir-plantilla","/dashboard","/dashboard/plantillas","/dashboard/editor"]);
++const rutas=new Set(["/","/perfil","/inicio-linkes","/contacto","/crear-pagina-web","/crear-pagina-web/plantillas","/suscripcion","/suscripcion/perfiles","/suscripcion/perfil-plus","/sobre-nosotros","/privacidad","/terminos","/auth","/onboarding","/elegir-plantilla","/dashboard","/dashboard/plantillas","/dashboard/editor","/dashboard/perfil-plus"]);
+ function permitida(path:string){
+  return location.hostname==="linkes.bio" && rutas.has(path) && /^G-[A-Z0-9]+$/.test(id);
+ }
+@@ -60,6 +61,56 @@ export function medir(nombre:Evento, metodo:"email"|"google"="email"){
+   tag("event",nombre,{send_to:id,page_location:ubicacion(location.pathname),...(nombre==="sign_up"?{method:metodo}:{})});
+  }catch{ /* La medición no debe interrumpir el registro o la publicación. */ }
+ }
++const pendiente = "linkes-ga-checkout-v1";
++const verificando = new Set<string>();
++
++export function iniciarCheckout(datos?: {sesion:string; plan:string; centavos:number} | null) {
++ try {
++  if (!datos || !habilitada(location.pathname) || !/^cs_live_[a-zA-Z0-9]{10,200}$/.test(datos.sesion)) return;
++  const compra = articulo(datos.plan,datos.centavos);
++  if (!compra) return;
++  activar(location.pathname);
++  sessionStorage.setItem(pendiente, JSON.stringify({sesion:datos.sesion, inicio:Date.now()}));
++  tag("event","begin_checkout",{...compra,send_to:id,page_location:ubicacion(location.pathname)});
++ } catch { /* La analítica no debe impedir la redirección a Stripe. */ }
++}
++
++async function verificarCompra() {
++ let sesion = "";
++ try {
++  const guardado = sessionStorage.getItem(pendiente);
++  if (!guardado) return;
++  const datos = JSON.parse(guardado);
++  if (!Number.isFinite(datos.inicio) || Date.now()-datos.inicio > 86400000) {
++   sessionStorage.removeItem(pendiente);
++   return;
++  }
++  if (!datos.sesion || verificando.has(datos.sesion)) return;
++  sesion = datos.sesion;
++  verificando.add(sesion);
++  for (const espera of [0,2500,6000]) {
++   if (espera) await new Promise(resolve=>setTimeout(resolve,espera));
++   const vigente = () => habilitada(location.pathname) && sessionStorage.getItem(pendiente) === guardado;
++   if (!vigente()) return;
++   const res = await fetch("/api/medicion/compra",{
++    method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion})
++   });
++   if (res.status === 204) {
++    if (vigente()) sessionStorage.removeItem(pendiente);
++    return;
++   }
++   if (res.status === 202 || !res.ok) continue;
++   const {plan,centavos,transaccion} = await res.json();
++   const compra = articulo(plan,centavos);
++   if (!compra || !/^[a-f0-9]{32}$/.test(transaccion) || !vigente()) return;
++   sessionStorage.removeItem(pendiente);
++   tag("event","purchase",{...compra,transaction_id:transaccion,send_to:id,page_location:ubicacion(location.pathname)});
++   return;
++  }
++ } catch { /* Se puede reintentar al volver al panel. */ }
++ finally { if (sesion) verificando.delete(sesion); }
++}
++
+ export default function Medicion(){
+  const path=usePathname();
+  const [decision,setDecision]=useState<string|null>("inicio");
+@@ -67,6 +118,7 @@ export default function Medicion(){
+    function sincronizar(e:StorageEvent){
+      if(e.key!==clave && e.key!==null)return;
+      const nueva=eleccion();
++     if(nueva!=="si")try{sessionStorage.removeItem(pendiente)}catch{}
+      if(cargado && nueva!=="si")location.reload();
+      else setDecision(nueva);
+    }
+@@ -103,7 +155,8 @@ export default function Medicion(){
+    activar(path);
+    tag("event","page_view",{send_to:id,page_location:ubicacion(path),page_title:path,...(anterior?{page_referrer:ubicacion(anterior)}:{})});
+    anterior=path;
+-   if(path.endsWith("/plantillas")||path==="/elegir-plantilla") medir("plantillas_vistas");
++   if(path==="/dashboard"||path==="/dashboard/perfil-plus") void verificarCompra();
++   if(path==="/onboarding"||path.endsWith("/plantillas")||path==="/elegir-plantilla") medir("plantillas_vistas");
+    if(path==="/dashboard/editor")medir("editor_abierto");
+    if(path.startsWith("/suscripcion"))medir("planes_vistos");
+  },[path,decision]);
+@@ -111,6 +164,7 @@ export default function Medicion(){
+    try{localStorage.setItem(clave,valor)}catch{}
+    setDecision(valor);setEditar(false);
+    if(valor==="no"){
++     try{sessionStorage.removeItem(pendiente)}catch{}
+      Object.assign(window,{["ga-disable-"+id]:true});
+      try {
+        for(const item of document.cookie.split(";")){
+diff --git a/components/auth/GaleriaAlta.tsx b/components/auth/GaleriaAlta.tsx
+index c4976a4..2a41efd 100644
+--- a/components/auth/GaleriaAlta.tsx
++++ b/components/auth/GaleriaAlta.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { medir } from "@/components/analitica/Medicion";
+ 
+ import { useEffect, useRef, useState } from "react";
+ import { LayoutGrid, Monitor, Smartphone, Store, X } from "lucide-react";
+@@ -197,7 +198,10 @@ export default function GaleriaAlta({
+               </div>
+               <button type="button" className={estilos.elegir} onClick={() => {
+                 dialog.current?.close();
+-                if (vista) onElegir(vista);
++                if (vista) {
++                  if (!plantillasDemo) medir("plantilla_seleccionada");
++                  onElegir(vista);
++                }
+               }}>
+                 {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir y continuar al pago" : "Usar esta plantilla"}
+               </button>
+diff --git a/components/auth/OnboardingForm.tsx b/components/auth/OnboardingForm.tsx
+index 6cc3af0..253bc77 100644
+--- a/components/auth/OnboardingForm.tsx
++++ b/components/auth/OnboardingForm.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { medir } from "@/components/analitica/Medicion";
+ 
+ import { useRef, useState, type FormEvent } from "react";
+ import { useRouter } from "next/navigation";
+@@ -170,6 +171,7 @@ export default function OnboardingForm({
+         throw new Error("No pudimos confirmar la creación de tu sitio.");
+       }
+ 
++      medir("usuario_elegido");
+       const siguiente = new URL(destinoAnterior, "https://linkes.bio");
+       const marca = "linkes";
+       if (esPagina) {
+diff --git a/components/dashboard/PerfilPlusDirecto.tsx b/components/dashboard/PerfilPlusDirecto.tsx
+index f2a0a6d..e050774 100644
+--- a/components/dashboard/PerfilPlusDirecto.tsx
++++ b/components/dashboard/PerfilPlusDirecto.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { iniciarCheckout } from "@/components/analitica/Medicion";
+ 
+ import { useRef, useState } from "react";
+ import { Sparkles } from "lucide-react";
+@@ -22,6 +23,7 @@ export default function PerfilPlusDirecto({ activo }: { activo: boolean }) {
+       });
+       const datos = await res.json().catch(() => null);
+       if (!res.ok || !datos?.url) throw new Error(datos?.error || "No se pudo abrir Stripe.");
++      iniciarCheckout(datos.medicion);
+       window.location.assign(datos.url);
+     } catch (e) {
+       setError(e instanceof Error ? e.message : "Inténtalo de nuevo.");
+diff --git a/components/marketing/suscripcion/AccionesPerfilPlus.tsx b/components/marketing/suscripcion/AccionesPerfilPlus.tsx
+index 64777bf..39a0150 100644
+--- a/components/marketing/suscripcion/AccionesPerfilPlus.tsx
++++ b/components/marketing/suscripcion/AccionesPerfilPlus.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { iniciarCheckout } from "@/components/analitica/Medicion";
+ 
+ import { accesoLinkes, type PeriodoPlus } from "@/lib/sitios/acceso-linkes";
+ import { useRouter } from "next/navigation";
+@@ -44,6 +45,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente, publico = fal
+       });
+       const datos = await respuesta.json();
+       if (!respuesta.ok || !datos.url) throw new Error(datos.error ?? "No pudimos abrir Stripe.");
++      iniciarCheckout(datos.medicion);
+       window.location.assign(datos.url);
+     } catch (error) {
+       setAviso(error instanceof Error ? error.message : "No pudimos abrir Stripe.");
+diff --git a/components/marketing/suscripcion/SuscripcionClient.tsx b/components/marketing/suscripcion/SuscripcionClient.tsx
+index b73b91b..5d5c7df 100644
+--- a/components/marketing/suscripcion/SuscripcionClient.tsx
++++ b/components/marketing/suscripcion/SuscripcionClient.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { iniciarCheckout } from "@/components/analitica/Medicion";
+ 
+ import Link from "next/link";
+ import { useEffect, useState } from "react";
+@@ -141,6 +142,7 @@ export default function SuscripcionClient({ cuenta = "" }: { cuenta?: string })
+         );
+       }
+ 
++      iniciarCheckout(data.medicion);
+       window.location.assign(data.url);
+     } catch (error) {
+       console.error("Error en la suscripción:", error);
+diff --git a/lib/compra-ga.ts b/lib/compra-ga.ts
+new file mode 100644
+index 0000000..9d126a6
+--- /dev/null
++++ b/lib/compra-ga.ts
+@@ -0,0 +1,14 @@
++export const planesGA = [
++  "basic_monthly", "pro_monthly", "pro_annual", "perfil_plus_mensual", "perfil_plus_anual"
++] as const;
++
++export function articulo(plan: string, centavos: number) {
++  if (!planesGA.some(p => p === plan) || !Number.isSafeInteger(centavos) || centavos <= 0) return null;
++  const value = centavos / 100;
++  return { currency: "USD", value, items: [{ item_id: plan, item_name: plan, price: value, quantity: 1 }] };
++}
++
++// Solo identificadores internos del plan y el importe validado en el servidor.
++export function checkoutGA(s: {id:string; livemode:boolean}, plan:string, centavos:number) {
++  return s.livemode ? { sesion: s.id, plan, centavos } : null;
++}

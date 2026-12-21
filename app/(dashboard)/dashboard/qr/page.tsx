@@ -198,7 +198,7 @@ export default function QRPage() {
   // 🔄 LOADING (SKELETON PÁGINA QR)
   if (!slug) {
     return (
-      <div className="max-w-2xl mx-auto px-4 relative animate-pulse">
+      <div className="max-w-4xl mx-auto relative min-w-0 animate-pulse">
         {/* 🟢 HEADER SKELETON (PageHeader) */}
         <div className="flex items-center justify-between py-4 border-b border-[var(--border-card)] mb-8">
           <div className="flex items-center gap-3">
@@ -308,7 +308,7 @@ export default function QRPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 relative">
+    <div className="max-w-4xl mx-auto relative min-w-0">
       <PageHeader
         title={esPagina ? "Tu enlace" : "Código QR y Enlace"}
         category="Difusión"
@@ -341,11 +341,11 @@ export default function QRPage() {
           ¡Enlace actualizado! Ya puedes copiarlo o descargar el nuevo QR.
         </p>}
         {/* QR */}
-        <div className="bg-white p-5 rounded-2xl w-fit mx-auto mb-6 shadow-lg">
+        <div className="bg-white p-3 sm:p-5 rounded-2xl w-fit max-w-full mx-auto mb-6 shadow-sm">
           <div ref={qrRef}>
             <QRCode
               value={urlMenu}
-              size={220}
+              size={220} style={{width:"100%",height:"auto",maxWidth:220}}
               bgColor="#ffffff"
               fgColor="#000000"
             />

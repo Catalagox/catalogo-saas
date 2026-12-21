@@ -1,0 +1,187 @@
+diff --git a/app/(public)/auth/callback/route.ts b/app/(public)/auth/callback/route.ts
+index 3dad460..3ac1730 100644
+--- a/app/(public)/auth/callback/route.ts
++++ b/app/(public)/auth/callback/route.ts
+@@ -1,4 +1,5 @@
+ 
++import { altaGoogle, inicioGoogle, esAltaGoogle, opcionesMarca } from "@/lib/alta-google";
+ import { rutaInterna } from "@/lib/auth/ruta-interna";
+ import { NextResponse, type NextRequest } from "next/server";
+ import { createClient } from "@/lib/supabase/server";
+@@ -52,5 +53,14 @@ export async function GET(request: NextRequest) {
+     return errorAutenticacion("No se pudo iniciar la sesión.");
+   }
+ 
+-  return responderRedireccion(next);
++  const respuesta = responderRedireccion(next);
++  const inicio = request.cookies.get(inicioGoogle)?.value;
++  if (inicio && request.headers.get("host") === "linkes.bio") {
++    respuesta.cookies.set(inicioGoogle, "", { ...opcionesMarca, httpOnly: true, maxAge: 0 });
++    const nueva = esAltaGoogle(inicio, user, Date.now());
++    respuesta.cookies.set(altaGoogle, nueva ? "1" : "", {
++      ...opcionesMarca, maxAge: nueva ? 60 : 0
++    });
++  }
++  return respuesta;
+ }
+diff --git a/app/(public)/auth/page.tsx b/app/(public)/auth/page.tsx
+index 3337d67..67462ac 100644
+--- a/app/(public)/auth/page.tsx
++++ b/app/(public)/auth/page.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ import { crearEspera } from "@/components/esperaTurnstile";
+ import Verificacion, { siteKey } from "@/components/Verificacion";
+-import { medir } from "@/components/analitica/Medicion";
++import { medir, prepararGoogle } from "@/components/analitica/Medicion";
+ 
+ import LogoPanel from "@/components/dashboard/principal/LogoPanel";
+ import { rutaInterna } from "@/lib/auth/ruta-interna";
+@@ -395,7 +395,7 @@ function AuthForm() {
+ 
+       callbackUrl.searchParams.set("next", onboardingPath);
+ 
+-      medir("google_inicio");
++      await prepararGoogle();
+       const { error } = await supabase.auth.signInWithOAuth({
+         provider: "google",
+         options: {
+diff --git a/app/api/medicion/google/route.ts b/app/api/medicion/google/route.ts
+new file mode 100644
+index 0000000..dcc157b
+--- /dev/null
++++ b/app/api/medicion/google/route.ts
+@@ -0,0 +1,12 @@
++import { NextResponse } from "next/server";
++import { inicioGoogle, opcionesMarca, ventana } from "@/lib/alta-google";
++
++export function POST(req: Request) {
++  if (req.headers.get("origin") !== "https://linkes.bio" ||
++      req.headers.get("host") !== "linkes.bio") return new Response(null, {status: 403});
++  const res = new NextResponse(null, {status: 204, headers: {"Cache-Control":"no-store"}});
++  res.cookies.set(inicioGoogle, String(Date.now()), {
++    ...opcionesMarca, httpOnly: true, maxAge: ventana
++  });
++  return res;
++}
+diff --git a/components/analitica/Medicion.tsx b/components/analitica/Medicion.tsx
+index a204637..ddf43f2 100644
+--- a/components/analitica/Medicion.tsx
++++ b/components/analitica/Medicion.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ import { useEffect, useState } from "react";
++import { altaGoogle } from "@/lib/alta-google";
+ import { usePathname } from "next/navigation";
+ 
+ type Evento="registro_click"|"registro_enviado"|"sign_up"|"google_inicio"|"plantillas_vistas"|"editor_abierto"|"perfil_publicado"|"primer_perfil_publicado"|"planes_vistos";
+@@ -9,6 +10,23 @@ const rutas=new Set(["/","/perfil","/inicio-linkes","/contacto","/crear-pagina-w
+ function permitida(path:string){
+  return location.hostname==="linkes.bio" && rutas.has(path) && /^G-[A-Z0-9]+$/.test(id);
+ }
++function marca(nombre:string){
++ return document.cookie.split(";").some(item=>item.trim()===nombre+"=1");
++}
++function habilitada(path:string){
++ return permitida(path) && eleccion()==="si" && !marca("__Host-linkes-sin-ga");
++}
++export async function prepararGoogle(){
++ try {
++  if(!habilitada(location.pathname))return;
++  medir("google_inicio");
++  const control=new AbortController();
++  const timer=setTimeout(()=>control.abort(),1200);
++  try {
++   await fetch("/api/medicion/google",{method:"POST",signal:control.signal,cache:"no-store"});
++  } finally { clearTimeout(timer); }
++ } catch { /* El acceso siempre continúa aunque falle la medición. */ }
++}
+ function eleccion(){try{return localStorage.getItem(clave)}catch{return null}}
+ function tag(...args:unknown[]){
+  const w=window as Window & {dataLayer?:unknown[]};
+@@ -35,11 +53,11 @@ function activar(path:string){
+  script.src="https://www.googletagmanager.com/gtag/js?id="+id;
+  document.head.appendChild(script);
+ }
+-export function medir(nombre:Evento){
++export function medir(nombre:Evento, metodo:"email"|"google"="email"){
+  try{
+-  if(!permitida(location.pathname)||eleccion()!=="si")return;
++  if(!habilitada(location.pathname))return;
+   activar(location.pathname);
+-  tag("event",nombre,{send_to:id,page_location:ubicacion(location.pathname),...(nombre==="sign_up"?{method:"email"}:{})});
++  tag("event",nombre,{send_to:id,page_location:ubicacion(location.pathname),...(nombre==="sign_up"?{method:metodo}:{})});
+  }catch{ /* La medición no debe interrumpir el registro o la publicación. */ }
+ }
+ export default function Medicion(){
+@@ -71,7 +89,17 @@ export default function Medicion(){
+    return ()=>document.removeEventListener("click",click,true);
+  },[path]);
+  useEffect(()=>{
+-   if(!permitida(path)||eleccion()!=="si"||anterior===path)return;
++   const habilitar=habilitada(path);
++   Object.assign(window,{["ga-disable-"+id]:!habilitar});
++   if(!habilitar){
++     anterior="";
++     return;
++   }
++   if(marca(altaGoogle)){
++     document.cookie=altaGoogle+"=; Max-Age=0; Secure; SameSite=Lax; Path=/";
++     medir("sign_up","google");
++   }
++   if(anterior===path)return;
+    activar(path);
+    tag("event","page_view",{send_to:id,page_location:ubicacion(path),page_title:path,...(anterior?{page_referrer:ubicacion(anterior)}:{})});
+    anterior=path;
+@@ -96,7 +124,7 @@ export default function Medicion(){
+      }catch{}
+      if(cargado) location.reload();
+    }else{
+-     Object.assign(window,{["ga-disable-"+id]:false});
++     Object.assign(window,{["ga-disable-"+id]:!habilitada(path)});
+    }
+  }
+  if(!visible||!permitida(path)||decision==="inicio")return null;
+diff --git a/lib/alta-google.ts b/lib/alta-google.ts
+new file mode 100644
+index 0000000..630119d
+--- /dev/null
++++ b/lib/alta-google.ts
+@@ -0,0 +1,16 @@
++// Una marca temporal por intento, sin correo ni identificador de usuario.
++export const inicioGoogle = "__Host-linkes-ga-inicio";
++export const altaGoogle = "__Host-linkes-ga-alta";
++export const ventana = 600;
++export const opcionesMarca = { secure: true, sameSite: "lax", path: "/" } as const;
++
++export function esAltaGoogle(inicio: string | undefined, usuario: {
++  created_at: string;
++  app_metadata: { provider?: string };
++}, ahora: number) {
++  const desde = Number(inicio);
++  const alta = Date.parse(usuario.created_at);
++  return usuario.app_metadata.provider === "google" &&
++    Number.isSafeInteger(desde) && desde > 0 && desde <= ahora &&
++    ahora - desde <= ventana * 1000 && alta >= desde && alta <= ahora;
++}
+diff --git a/lib/supabase/proxy.ts b/lib/supabase/proxy.ts
+index 82312f6..55b7573 100644
+--- a/lib/supabase/proxy.ts
++++ b/lib/supabase/proxy.ts
+@@ -61,5 +61,15 @@ export async function updateSession(request: NextRequest) {
+     return NextResponse.redirect(authUrl);
+   }
+ 
++  // Solo para suprimir medición. Nunca se usa como permiso de acceso.
++  if (request.headers.get("host") === "linkes.bio") {
++    const excluir = !!user && user.id === process.env.LINKES_ADMIN_USER_ID?.trim();
++    const marca = "__Host-linkes-sin-ga";
++    if (excluir !== (request.cookies.get(marca)?.value === "1")) {
++      response.cookies.set(marca, excluir ? "1" : "", {
++        path: "/", secure: true, sameSite: "lax", ...(excluir ? {} : {maxAge: 0})
++      });
++    }
++  }
+   return response;
+ }
+\ No newline at end of file

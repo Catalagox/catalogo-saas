@@ -1,0 +1,24 @@
+Linkes.bio · Etapa 2 · Base bf794d7
+
+Desde la carpeta del proyecto en Git Bash, con el ZIP en esa carpeta y sin otros cambios preparados, ejecutar
+
+unzip -o Linkes-Analytics-Etapa2.zip -d . &&
+git apply --ignore-space-change --index linkes-analytics-2.patch &&
+node verificar-etapa2.cjs &&
+npm run build &&
+git commit -m "Mide selección de plantilla, alta del sitio y pagos de Stripe en GA4" &&
+git push origin main
+
+El script de prueba utiliza Node 20 o posterior y TypeScript instalado con el proyecto. No realiza cobros. No subir el ZIP ni los archivos auxiliares con git add -A.
+
+Qué medir
+En GA4, después de comprobar los eventos en tiempo real, duplicar el embudo de tres pasos y usar estos eventos en orden indirecto para perfiles nuevos
+sign_up > plantillas_vistas > plantilla_seleccionada > usuario_elegido > editor_abierto > primer_perfil_publicado
+El nombre usuario_elegido indica que ya se creó el sitio. No se envían nombre ni enlace elegido. La galería de demostración pública no cuenta como selección definitiva. Los eventos de vistas y selección también pueden ocurrir fuera del alta.
+Para pagos usar un embudo separado begin_checkout > purchase. planes_vistos es opcional porque hay accesos directos al pago. No exigir primera publicación como requisito de una compra de tienda.
+
+Verificación en producción
+Usar una cuenta de prueba distinta del administrador. Aceptar la medición y revisar las acciones en GA4. Probar que al volver atrás y cambiar la plantilla se vea una nueva selección y que un nombre rechazado no sume un usuario_elegido. Las cuentas anteriores no generan nuevos sign_up por iniciar sesión.
+Abrir la gestión de una suscripción no debe producir begin_checkout. Un redireccionamiento a Checkout real puede producirlo aunque el usuario cancele después. No hace falta pagar para verificar el código con el simulador.
+purchase se envía al volver al panel en la misma pestaña, con sesión, consentimiento y almacenamiento de sesión disponibles. Se comprueba el último checkout pendiente de esa pestaña, dentro de 24 horas, en modo real, pagado, asociado a esa cuenta y en USD. No incluye renovaciones, devoluciones ni cortesías. El identificador de transacción es una huella del checkout. Si se cierra la pestaña o se bloquea Analytics, GA4 puede omitir la venta. Stripe sigue siendo la fuente para conciliar ingresos.
+No se modifica el webhook, los permisos, el precio ni la lógica de activación. Sin SQL ni claves adicionales.

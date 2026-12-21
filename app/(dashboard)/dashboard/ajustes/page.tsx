@@ -162,7 +162,7 @@ export default function AjustesPage() {
   // 🔄 LOADING (SKELETON PÁGINA AJUSTES)
   if (loading) {
     return (
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 animate-pulse">
+      <div className="w-full max-w-6xl mx-auto py-2 space-y-8 animate-pulse">
         {/* 🟢 HEADER SKELETON (PageHeader) */}
         <div className="flex items-center justify-between py-4 border-b border-[var(--border-card)]">
           <div className="flex items-center gap-3">
@@ -175,7 +175,7 @@ export default function AjustesPage() {
           <div className="h-9 w-20 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)]" />
         </div>
         {/* 🟢 CONTENEDOR DE SECCIONES (MAX-W-2XL) */}
-        <div className="max-w-2xl mx-auto space-y-8">
+        <div className="grid min-w-0 gap-5 lg:grid-cols-2 items-start">
           {/* Section 1: FormNombreMenu */}
           <div className="bg-[var(--bg-card)] border border-[var(--border-card)] rounded-2xl p-6 space-y-4">
             <div className="h-5 w-40 rounded bg-white/10 mb-2" />
@@ -215,7 +215,7 @@ export default function AjustesPage() {
     );
   }
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <div className="w-full max-w-6xl mx-auto py-2 space-y-8">
       {/* HEADER REUTILIZABLE */}
       <PageHeader
         title="Ajustes de la cuenta"
@@ -223,7 +223,7 @@ export default function AjustesPage() {
         icon={Settings}
         showBackButton={true}
       />
-      <div className="max-w-2xl mx-auto space-y-8">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-2 items-start">
         <section id="apariencia" className="scroll-mt-24 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-[var(--text-primary)]">Apariencia del panel</h2>
           <p className="mt-2 mb-5 text-sm text-[var(--text-secondary)]">Elige cómo quieres ver tu panel de control.</p>

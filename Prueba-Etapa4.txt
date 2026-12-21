@@ -1,0 +1,11 @@
+Linkes.bio · Primer recorrido · Base 418ba66
+Probá antes de publicar en producción con una cuenta de prueba y sin realizar pagos.
+
+1. Desde Crear cuenta en la portada, verificá que al completar el alta aparezca Todas. Comprobá que haya diseños gratis y tiendas de pago. Probá los filtros y volvé a Todas.
+2. Abrí una vista previa gratuita, cerrala, probá otra y elegí la que quieras. Verificá la dirección y continuá al editor.
+3. Tocá Editar título. Escribí tu nombre. En celular tocá Listo. Editá un enlace y revisá que apunte al destino correcto. Revisar no debe publicar.
+4. Probá Ocultar guía y Ver guía. Publicá solo si querés que la página de prueba sea pública. Verificá el enlace y que la guía desaparezca.
+5. En un perfil ya publicado comprobá que no aparezca la guía. Cambiar plantilla en un perfil existente conserva solo diseños compatibles.
+6. Para la rama tienda, verificá que se informe el pago antes de elegir y que vaya a planes. No hace falta pagar.
+
+El cambio no requiere SQL. No modifica Stripe, GA4 ni los datos de cuentas existentes. No incluye guardado automático. Si salís antes de publicar podés perder tus cambios.

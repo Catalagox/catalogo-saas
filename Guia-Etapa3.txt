@@ -1,0 +1,23 @@
+Linkes.bio · Administración privada · Etapa 3
+Base main 9cf24fe con las etapas 1 y 2 y el directorio administrativo ya instalados.
+
+1. Guardá el ZIP en la raíz de catalogo-saas. En Git Bash comprobá que no tengas cambios pendientes en archivos versionados ni otros cambios preparados para commit.
+git status --short
+unzip -o Linkes-Analytics-Etapa3.zip -d .
+cat 03-analisis.sql | clip.exe
+
+2. Supabase del proyecto > SQL Editor > New query. Pegá con Ctrl+V y ejecutá Run. Si falla, detenete y revisá el mensaje antes de publicar. Instala dos funciones de consulta para service_role. No cambia cuentas ni pagos. El parche incluye la misma migración para el repositorio.
+
+3. Desde la raíz en Git Bash ejecutá el bloque completo una sola vez. No uses git add . para evitar subir el ZIP y los auxiliares.
+git apply --ignore-space-change --index linkes-analytics-3.patch &&
+node verificar-etapa3.cjs &&
+npm run build &&
+git commit -m "Amplia administracion con conversiones, paises y cobros de Stripe" &&
+git push origin main
+
+4. Cuando Vercel indique Ready en Production para ese commit, ingresá con tu cuenta administradora a https://linkes.bio/dashboard/administracion. Probá los períodos, el gráfico y Consultar cobros. Si falla la consulta revisá la migración y la configuración existente de Supabase, LINKES_ADMIN_USER_ID y STRIPE_SECRET_KEY en Vercel. Nunca compartas valores secretos.
+
+Lectura del informe
+Las altas son cuentas existentes creadas en el rango elegido (hora de Buenos Aires, hasta 366 días), incluidas las de prueba. Los resultados reflejan su estado actual. El país proviene de los ajustes del sitio. Planes actuales y pausas recientes son independientes del período. Una pausa no demuestra abandono.
+Los cobros son cargos reales USD capturados, por fecha de creación, de clientes Stripe que siguen vinculados a sitios o Perfil Plus. Pueden incluir renovaciones u otros cargos del mismo cliente. Se restan los reintegros acumulados de esos cargos, sin descontar comisiones ni disputas. Si hay más de 2000 cargos consultados acortá el período. La consulta requiere acceso de lectura a cargos. No realiza pagos.
+El panel no modifica GA4 ni sus embudos. Las pruebas incluidas son simuladas.

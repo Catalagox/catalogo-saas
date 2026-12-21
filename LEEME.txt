@@ -1,0 +1,69 @@
+LINKES.BIO   /   ADMINISTRACIÓN Y MEDICIÓN
+Versión para la etapa 7, después de Linkes-Descubrimiento.
+
+1. En Supabase, SQL Editor, ejecutá 01-panel.sql como propietario.
+   Crea una función con permisos restringidos. No modifica usuarios, tiendas o pagos.
+   El resultado final es agregado. Compartí únicamente ese resumen si necesitás ayuda.
+   Para revisar cuentas exactas, ejecutá aparte 02-investigar.sql y mantené ese
+   resultado en privado. Un mismo buzón puede tener varios alias. Esto por sí solo
+   no permite determinar quién controla una cuenta ni si hay automatización.
+
+2. En Supabase, Authentication > Users, buscá tu propia cuenta de Linkes.bio.
+   Copiá su User UID. Usá el de la cuenta que inicia sesión en la web.
+   En el proyecto de Vercel > Settings > Environment Variables > Production
+   agregá LINKES_ADMIN_USER_ID con ese UID. No uses NEXT_PUBLIC para esta variable.
+   El servidor necesita también las variables habituales de Supabase, incluida
+   SUPABASE_SERVICE_ROLE_KEY, que nunca debe enviarse al navegador.
+
+3. Google Analytics > Administrar > Flujos de datos > Web.
+   Buscá G-181DBYJ8QZ en la propiedad anterior. Si corresponde al mismo negocio y
+   querés mantener la serie histórica, editá el nombre y URL del flujo para
+   Linkes.bio y https://linkes.bio. Los datos antiguos seguirán mezclados.
+   Si preferís un historial separado, creá una propiedad y flujo web nuevos.
+   Configurá NEXT_PUBLIC_GA_MEASUREMENT_ID en Vercel con el ID G-... del flujo elegido.
+   Sin la variable se reutiliza G-181DBYJ8QZ. Un valor OFF impide cargar GA.
+   Desactivá la medición mejorada automática del flujo dedicado a Linkes.bio
+   para evitar duplicar vistas y medir formularios, descargas o enlaces sensibles.
+   Revisá antes si otros sitios usan ese flujo. No agregues una segunda etiqueta.
+   El cambio de preferencias del sitio controla solo Google Analytics. El píxel
+   anterior de TikTok sigue separado y se omite en la carga directa del panel privado.
+
+4. En Git Bash, situado dentro de catalogo-saas con el ZIP en la raíz, ejecutá:
+unzip -o Linkes-Panel-7.zip -d . &&
+git apply --ignore-space-change --index linkes-panel.patch &&
+npm run build &&
+git commit -m "Agrega administración privada y medición de Linkes.bio" &&
+git push origin main
+
+5. Tras el despliegue, con tu cuenta iniciada abrí
+   https://linkes.bio/dashboard/administracion
+   Guardá el enlace en favoritos. No se agrega a los menús públicos.
+   Otra cuenta debe recibir 404. Sin sesión se solicita iniciar sesión.
+   Si aparece 404 con tu usuario revisá el UID del entorno Production y volvé a desplegar.
+
+6. En una ventana privada abrí https://linkes.bio/?utm_source=prueba&utm_medium=manual
+   Aceptá Analytics y revisá Tiempo real en la propiedad adecuada.
+   Probá pulsar Crear cuenta. El rechazo debe impedir cargar GA en una visita nueva.
+   Para modificar la elección, usá /privacidad. No uses datos personales en las campañas.
+
+Eventos para Explorar > Embudo de conversión
+page_view                      Vista manual de una ruta permitida
+registro_click                 Enlace a /auth?modo=registro
+registro_enviado               Alta por correo aceptada, puede faltar el código
+sign_up                        Sesión tras registro por correo o verificación del código
+google_inicio                  Inicio de OAuth, incluye usuarios que vuelven
+plantillas_vistas              Rutas dedicadas de plantillas
+editor_abierto                 Ruta del editor de perfil
+perfil_publicado               Publicación de perfil exitosa
+primer_perfil_publicado        Publicación sin una publicación anterior detectada
+planes_vistos                  Ruta de planes
+
+Para correo, usá registro_click → registro_enviado → sign_up → editor_abierto →
+primer_perfil_publicado, con pasos indirectos. Marcá sign_up y primer_perfil_publicado
+como eventos clave si corresponden a tus objetivos. El flujo de Google se analiza
+por separado. Las altas reales, incluidas las de Google, se cuentan en Supabase.
+Los eventos del navegador dependen del consentimiento, los bloqueadores y la entrega.
+No reconstruyen el historial previo. El panel mide el estado actual de cada cohorte,
+no demuestra abandono. Una cuenta que borró un sitio también puede figurar sin sitio.
+No se registran ingresos, pagos ni datos de tarjetas en GA. El panel muestra estados
+de acceso, no dinero cobrado. Esta versión no ofrece acciones sobre clientes.

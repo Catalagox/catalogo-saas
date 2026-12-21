@@ -1,0 +1,20 @@
+Linkes.bio | Analytics, etapa 1 | Base a2df8ef
+
+El ZIP se aplica una vez desde Git Bash, dentro del proyecto, con los cambios locales guardados.
+El parche usa la variable de servidor LINKES_ADMIN_USER_ID existente. No la expongas como NEXT_PUBLIC.
+No requiere SQL ni cambios de claves. No modifica datos históricos.
+
+En Google Analytics, revisá Admin > Data streams > Linkes.bio > Enhanced measurement > engranaje > Page views > Show advanced settings.
+Desactivá Page changes based on browser history events si sigue activo y guardá. La app ya envía page_view. El ajuste afecta al flujo completo, revisá si otra web todavía depende de él.
+En Admin > Events comprobá qué dispara manual_event_SIGNUP antes de sumar sus resultados con sign_up.
+
+Prueba en producción con una cuenta de prueba distinta del administrador, en un navegador limpio.
+1. Al rechazar las cookies opcionales no debe cargarse gtag de esta integración ni iniciarse el seguimiento de Google.
+2. Aceptá en Privacidad. En Tag Assistant o DebugView verificá una vista por navegación en las rutas medidas. No compartas capturas con datos personales.
+3. Un alta nueva con Google debe producir google_inicio y sign_up con method google. Volver con esa cuenta solo debe producir google_inicio de esos dos eventos.
+4. Una nueva alta por correo debe emitir registro_enviado y, al confirmarla, sign_up con method email.
+5. Con el administrador autenticado recargá el panel. Verificá que no haya eventos de esta integración. Antes de identificarte, la visita anónima puede contar.
+6. Para incluir Google en el análisis usá el embudo que empieza en sign_up. El embudo que exige registro_enviado está orientado al correo.
+
+La medición de Google requiere comenzar y volver en linkes.bio, aceptar la analítica y completar el acceso en 10 minutos. Se compara la fecha de creación de Supabase con el inicio registrado por el servidor. Una marca de vuelta se consume una vez en una ruta medida dentro de 60 segundos. Si se bloquean las cookies, hay desfase de reloj, se cambia de navegador o falla la petición previa, puede faltar una conversión. El acceso continúa si falla la medición. No usar GA como padrón de cuentas.
+La prueba local opcional, después de aplicar y con dependencias instaladas, es node verificar-analytics.cjs. Usa simulaciones, sin servicios externos.
