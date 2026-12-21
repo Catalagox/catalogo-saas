@@ -4,7 +4,7 @@ type Fila={id:string;nombre:string;email:string;proveedor:string;alta:string;ing
 type Lista={total:number;filas:Fila[]};
 const fecha=(s:string|null)=>s?new Date(s).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Argentina/Buenos_Aires"}):"Sin registro";
 const boton="rounded-full px-4 py-2 text-sm font-semibold border border-white/20 disabled:opacity-40 hover:border-emerald-400";
-export default function Directorio(){
+export default function Directorio({children}:{children?:React.ReactNode}){
  const [filtro,F]=useState("");
  const [pagina,P]=useState(0);
  const [q,Q]=useState("");
@@ -34,6 +34,7 @@ export default function Directorio(){
  return <section className="space-y-4">
  <nav aria-label="Vistas de administración" className="flex flex-wrap gap-2">{[["","Resumen"],["todos","Usuarios"],["vivo","En vivo"],["pendientes","Sin confirmar"],["sin","Sin sitio"],["pausa","Proceso en pausa"]].map(([k,v])=>
  <button key={k} aria-pressed={k===filtro} className={boton+(k===filtro?" bg-emerald-400 text-black":"")} onClick={()=>{F(k);P(0);Q("");L(null)}}>{v}</button>)}</nav>
+ {!filtro&&children}
  {filtro&&<div className="space-y-4 rounded-2xl border border-white/10 bg-[#151918] p-4 sm:p-6">
  <form key={filtro} className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();Q(String(new FormData(e.currentTarget).get("q")||""));P(0);R(n=>n+1)}}>
  <input name="q" type="search" maxLength={120} aria-label="Buscar cuentas" placeholder="Correo, nombre, sitio o país (AR, MX…)" className="min-w-0 grow rounded-xl border border-white/20 bg-black/30 px-3 py-2 text-sm"/>
