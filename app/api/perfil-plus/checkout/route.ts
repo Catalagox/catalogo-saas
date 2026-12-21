@@ -1,3 +1,4 @@
+import { checkoutGA } from "@/lib/compra-ga";
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { adminPerfil, cuentaPerfil } from "@/lib/perfil-plus/servidor";
@@ -99,7 +100,7 @@ export async function POST(req: Request) {
       success_url: `${volver}?pago=confirmando`, cancel_url: new URL("/suscripcion/perfil-plus", origen).href,
     });
     if (!sesion.url) throw new Error("Stripe no devolvió la URL.");
-    return NextResponse.json({ url: sesion.url });
+    return NextResponse.json({ url: sesion.url, medicion: checkoutGA(sesion, anual ? "perfil_plus_anual" : "perfil_plus_mensual", price.unit_amount!) });
   } catch (error) {
     console.error("Checkout Perfil Plus", error);
     return NextResponse.json({ error: "No pudimos abrir la facturación de Perfil Plus." }, { status: 500 });

@@ -1,4 +1,5 @@
 "use client";
+import { medir } from "@/components/analitica/Medicion";
 
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -207,6 +208,7 @@ export default function ElegirPlantillaPage() {
   function comenzarConfiguracion(plantilla: Plantilla) {
     setVistaPrevia(null);
     if (plantilla.tipo !== "pagina") return;
+    medir("plantilla_seleccionada");
     setConfigurando(plantilla);
     setNombre("");
     setSlug("");
@@ -259,6 +261,7 @@ export default function ElegirPlantillaPage() {
         setError(resultado.error || "No pudimos crear la página. Inténtalo nuevamente.");
         return;
       }
+      medir("usuario_elegido");
       setPaginaCreada(true);
     } catch {
       setError("No se pudo conectar con el servidor. Inténtalo nuevamente.");

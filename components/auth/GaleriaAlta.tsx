@@ -1,4 +1,5 @@
 "use client";
+import { medir } from "@/components/analitica/Medicion";
 
 import { useEffect, useRef, useState } from "react";
 import { LayoutGrid, Monitor, Smartphone, Store, X } from "lucide-react";
@@ -197,7 +198,10 @@ export default function GaleriaAlta({
               </div>
               <button type="button" className={estilos.elegir} onClick={() => {
                 dialog.current?.close();
-                if (vista) onElegir(vista);
+                if (vista) {
+                  if (!plantillasDemo) medir("plantilla_seleccionada");
+                  onElegir(vista);
+                }
               }}>
                 {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir y continuar al pago" : "Usar esta plantilla"}
               </button>

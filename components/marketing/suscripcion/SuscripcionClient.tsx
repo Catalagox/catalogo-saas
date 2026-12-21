@@ -1,4 +1,5 @@
 "use client";
+import { iniciarCheckout } from "@/components/analitica/Medicion";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -141,6 +142,7 @@ export default function SuscripcionClient({ cuenta = "" }: { cuenta?: string }) 
         );
       }
 
+      iniciarCheckout(data.medicion);
       window.location.assign(data.url);
     } catch (error) {
       console.error("Error en la suscripción:", error);

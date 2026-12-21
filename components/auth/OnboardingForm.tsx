@@ -1,4 +1,5 @@
 "use client";
+import { medir } from "@/components/analitica/Medicion";
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -170,6 +171,7 @@ export default function OnboardingForm({
         throw new Error("No pudimos confirmar la creación de tu sitio.");
       }
 
+      medir("usuario_elegido");
       const siguiente = new URL(destinoAnterior, "https://linkes.bio");
       const marca = "linkes";
       if (esPagina) {

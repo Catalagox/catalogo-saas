@@ -1,4 +1,5 @@
 "use client";
+import { iniciarCheckout } from "@/components/analitica/Medicion";
 
 import { useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
@@ -22,6 +23,7 @@ export default function PerfilPlusDirecto({ activo }: { activo: boolean }) {
       });
       const datos = await res.json().catch(() => null);
       if (!res.ok || !datos?.url) throw new Error(datos?.error || "No se pudo abrir Stripe.");
+      iniciarCheckout(datos.medicion);
       window.location.assign(datos.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Inténtalo de nuevo.");

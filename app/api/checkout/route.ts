@@ -1,3 +1,4 @@
+import { checkoutGA } from "@/lib/compra-ga";
 import { bloquearAltaTienda } from "@/lib/stripe/bloqueo-alta-tienda";
 
 import { NextResponse } from "next/server";
@@ -435,7 +436,7 @@ export async function POST(req: Request) {
 
     if (sesionExistente?.url) {
       return NextResponse.json({
-        url: sesionExistente.url,
+        url: sesionExistente.url, medicion: checkoutGA(sesionExistente, planKey, importesEsperados[planKey]),
       });
     }
 
@@ -480,7 +481,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({
-      url: session.url,
+      url: session.url, medicion: checkoutGA(session, planKey, importesEsperados[planKey]),
     });
   } catch (error) {
     console.error(

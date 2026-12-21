@@ -1,4 +1,5 @@
 "use client";
+import { iniciarCheckout } from "@/components/analitica/Medicion";
 
 import { useState } from "react";
 import PricingCard from "@/components/marketing/PricingCard";
@@ -19,6 +20,7 @@ export default function AccionesPerfilPlus({ activo, tieneCliente }: { activo: b
       });
       const datos = await respuesta.json();
       if (!respuesta.ok || !datos.url) throw new Error(datos.error ?? "No pudimos abrir Stripe.");
+      iniciarCheckout(datos.medicion);
       window.location.assign(datos.url);
     } catch (error) {
       setAviso(error instanceof Error ? error.message : "No pudimos abrir Stripe.");
