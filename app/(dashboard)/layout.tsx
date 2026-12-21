@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import SantaVolando from "@/components/navidad/SantaVolando";
+
 import { marcaPanel } from "@/lib/sitios/acceso-linkes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -248,7 +248,8 @@ export default function DashboardLayout({
   if (loading) {
     return (
       <div
-        data-theme={temaAplicado}
+        data-theme={esEditor ? "dark" : temaAplicado}
+      data-editor={esEditor || undefined}
         className="dashboard-theme fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[var(--bg-main)] text-[var(--text-primary)]"
       >
         <div className="flex flex-col items-center gap-6">
@@ -266,7 +267,8 @@ export default function DashboardLayout({
   if (accessError) {
     return (
       <div
-        data-theme={temaAplicado}
+        data-theme={esEditor ? "dark" : temaAplicado}
+      data-editor={esEditor || undefined}
         className="dashboard-theme fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--bg-main)] px-4 text-[var(--text-primary)]"
       >
         <div className="w-full max-w-md rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-6 text-center shadow-2xl">
@@ -308,8 +310,8 @@ export default function DashboardLayout({
 
   const interfaz = (
     <>
-      {!esEditor && <SantaVolando decoracion="panel" />}
-      {catalogoId && <NuevoEditorTiendaBanner />}
+
+      {!esEditor && catalogoId && <NuevoEditorTiendaBanner />}
       {esEditor ? (
         <main className="h-full min-h-0 w-full flex-1 overflow-hidden">
           {contenido}
@@ -386,7 +388,8 @@ export default function DashboardLayout({
 
   return (
     <div
-      data-theme={temaAplicado}
+      data-theme={esEditor ? "dark" : temaAplicado}
+      data-editor={esEditor || undefined}
       className={`dashboard-theme bg-[var(--bg-main)] text-[var(--text-primary)] ${
         esEditor
           ? "fixed inset-0 flex h-dvh min-h-0 w-full flex-col overflow-hidden"

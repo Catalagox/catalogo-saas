@@ -246,7 +246,7 @@ export default function Sidebar({
   title={nombre}
   className={`flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary)] ${
     active
-      ? "bg-[var(--color-primary)] font-semibold text-[var(--color-text-inverse)]"
+      ? "bg-emerald-500/15 font-bold text-[var(--dashboard-logo-color)]"
       : "text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)]"
   }`}
 >

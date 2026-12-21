@@ -5,15 +5,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
-import { PageHeader } from "@/components/dashboard/PageHeader";
+import QRCode from "react-qr-code";
+import ui from "./Inicio.module.css";
 import {
-  MenuSquare,
+  ArrowUpRight, Link2, Copy, Check, Pencil, Settings2,
   Package,
   Tags,
   QrCode,
   Palette,
   PanelsTopLeft,
-  Globe,
+
   PlusCircle,
   Play,
   AlertCircle,
@@ -32,6 +33,12 @@ type Catalogo = {
 };
 export default function DashboardPage() {
   const router = useRouter();
+  const [copia, estadoCopia] = useState("");
+  useEffect(() => {
+    if (!copia) return;
+    const timer = setTimeout(() => estadoCopia(""), 3500);
+    return () => clearTimeout(timer);
+  }, [copia]);
   const [paginaPublicada, setPaginaPublicada] = useState(false);
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [productosCount, setProductosCount] = useState(0);
@@ -67,9 +74,10 @@ export default function DashboardPage() {
 
       setCatalogo(catalogoData);
       if (catalogoData.tipo_sitio === "pagina_web") {
-        const { data: publicacion } = catalogoData.slug
+        const { data: publicacion, error: errorPublicacion } = catalogoData.slug
           ? await supabase.rpc("obtener_bloques_publicados", { p_slug: catalogoData.slug }).maybeSingle()
-          : { data: null };
+          : { data: null, error: null };
+        if (errorPublicacion) throw errorPublicacion;
         setPaginaPublicada(Boolean(publicacion));
         setLoading(false);
         return;
@@ -218,37 +226,42 @@ export default function DashboardPage() {
       action: () => irA("/dashboard/tienda-online"),
     },
   ] : [];
-  const cardClass =
-    "group relative flex w-full cursor-pointer flex-col justify-between space-y-4 rounded-2xl p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]";
-  const labelClass =
-    "text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)]";
+  const url = catalogo.slug ? urlPublica(catalogo.slug, !esTienda, catalogo.formato_enlace_publico, catalogo.dominio_enlace_publico) : "";
+  const visible = Boolean(url && (esTienda || paginaPublicada));
+  const accesos = [
+    {nombre:"Plantillas", texto:"Explora otros diseños", icono:PanelsTopLeft, ruta:"/dashboard/plantillas"},
+    {nombre:visible ? "Enlace y QR" : "Ajustes", texto:visible ? "Comparte tu página" : "Configura tu perfil", icono:visible ? Link2 : Settings2, ruta:visible ? "/dashboard/qr" : "/dashboard/ajustes"},
+    {nombre:"Tutoriales", texto:"Aprende con videos", icono:Play, ruta:"https://www.youtube.com/@Catalagox"},
+  ];
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(url);
+      estadoCopia("Copiado");
+    } catch { estadoCopia("Selecciona la dirección para copiarla manualmente."); }
+  }
   return (
-    <div className="w-full px-4 text-[var(--text-primary)] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-6 md:space-y-10">
-        <div className="relative">
-          <PageHeader
-            title="Panel de control"
-            category="principal"
-            icon={MenuSquare}
-            showBackButton={false}
-          >
-            {!esTienda && (
-              <Link href="/suscripcion/perfil-plus"
-                className="ml-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-                <Crown size={18} aria-hidden="true" /> Perfil Plus
-              </Link>
-            )}
-          </PageHeader>
-          {esTienda && (
-          <Link
-            href="/suscripcion"
-            className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 sm:absolute sm:right-0 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2"
-          >
-            <Crown className="h-[18px] w-[18px]" aria-hidden="true" />
-            Ver planes y precios
-          </Link>
-          )}
+    <div className={ui.panel}>
+      <header className={ui.top}>
+        <h1>Mi panel</h1>
+        <Link href={esTienda ? "/suscripcion" : "/suscripcion/perfil-plus"}><Crown size={17}/>{esTienda ? "Ver planes" : "Perfil Plus"}</Link>
+      </header>
+      <section className={ui.hero} aria-label="Mi sitio">
+        <div className={ui.info}>
+          <span className={ui.status}><i data-visible={visible}/>{esTienda ? "Tienda online" : visible ? "Página publicada" : "Sin publicar"}</span>
+          <h2>{catalogo.nombre || catalogo.slug}</h2>
+          {visible ? <div className={ui.link}><Link2 size={17}/><span>{url.replace("https://","")}</span></div> :
+          <p>Personaliza tu página y pulsa Publicar para compartirla.</p>}
+          <div className={ui.actions}>
+            <Link href={esTienda ? "/dashboard/tienda-online/editor" : "/dashboard/editor"}><Pencil size={16}/>{esTienda ? "Editar tienda" : visible ? "Editar página" : "Continuar en el editor"}</Link>
+            {visible && <>
+              <button type="button" onClick={copiar}>{copia==="Copiado" ? <Check size={16}/> : <Copy size={16}/>}{copia==="Copiado" ? copia : "Copiar enlace"}</button>
+              <a target="_blank" rel="noopener noreferrer" href={url}>{esTienda ? "Ver tienda" : "Ver página"}<ArrowUpRight size={17}/></a>
+            </>}
+          </div>
+          <span role="status">{copia==="Copiado" ? <span className="sr-only">Enlace copiado</span> : copia}</span>
         </div>
+        {visible && <Link href="/dashboard/qr" className={ui.qr} aria-label="Abrir enlace y código QR"><QRCode value={url} size={120} fgColor="#0a3227"/><span>Mi código QR</span></Link>}
+      </section>
         {esTienda && catalogo.slug && catalogo.slug !== "perfil" &&
           (!catalogo.dominio_enlace_publico || catalogo.dominio_enlace_publico === "catalagox.com") && (
           <aside className="flex flex-col gap-4 rounded-xl border border-emerald-600/40 bg-emerald-500/10 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -264,133 +277,18 @@ export default function DashboardPage() {
             </Link>
           </aside>
         )}
-        {!esTienda && (
-          <section aria-labelledby="mi-pagina-titulo" className="card-dashboard rounded-2xl p-5">
-            <h2 id="mi-pagina-titulo" className="text-xl font-bold">
-              Mi página web
-            </h2>
-            <p className="mt-2 font-semibold">{catalogo.nombre}</p>
-            {paginaPublicada && catalogo.slug && (
-              <a href={urlPublica(catalogo.slug, true, catalogo.formato_enlace_publico, catalogo.dominio_enlace_publico)} target="_blank" rel="noopener noreferrer"
-                className="mt-3 inline-flex rounded-xl border border-[var(--border-card)] px-4 py-2 text-sm font-semibold hover:bg-[var(--bg-card-hover)]">
-                Ver página
-              </a>
-            )}
-            {catalogo.slug && (
-              <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
-                {urlPublica(catalogo.slug, true, catalogo.formato_enlace_publico, catalogo.dominio_enlace_publico).replace("https://", "")}
-              </p>
-            )}
-          </section>
-        )}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {dashboardCards.map((card) => (
-            <button
-              key={card.label}
-              type="button"
-              onClick={card.action}
-              className={`${cardClass} ${
-                card.highlight ? "card-dashboard-highlight" : "card-dashboard"
-              }`}
-            >
-              <div className="flex w-full items-center justify-between gap-3">
-                <div
-                  className={`shrink-0 rounded-xl p-2.5 transition-all duration-300 group-hover:scale-110 ${
-                    card.highlight
-                      ? "bg-[var(--color-primary-glow)] text-[var(--text-primary)]"
-                      : "bg-[var(--bg-tertiary)] text-[var(--text-secondary)] group-hover:bg-[var(--border-soft)] group-hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {card.icon}
-                </div>
-                <span className={labelClass}>{card.label}</span>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">
-                  {card.value}
-                </h3>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  {card.subtext}
-                </p>
-              </div>
-            </button>
-          ))}
-          {!esTienda && (
-            <Link href="/dashboard/plantillas" className={`${cardClass} card-dashboard`}>
-              <div className="flex w-full items-center justify-between gap-3">
-                <div className="rounded-xl bg-[var(--bg-tertiary)] p-2.5 text-[var(--text-secondary)]">
-                  <PanelsTopLeft className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <span className={labelClass}>Diseño</span>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">Ver plantillas</h3>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">Explora otros diseños para tu página.</p>
-              </div>
-            </Link>
-          )}
-          {!esTienda && (
-            <Link href="/dashboard/editor" className={`${cardClass} card-dashboard`}>
-              <div className="flex w-full items-center justify-between gap-3">
-                <div className="rounded-xl bg-[var(--bg-tertiary)] p-2.5 text-[var(--text-secondary)]">
-                  <Palette className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <span className={labelClass}>Edición</span>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">Editor de página</h3>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">Personaliza el contenido, los enlaces y el diseño.</p>
-              </div>
-            </Link>
-          )}
-          {/* Tutorial de YouTube */}
 
-          <a
-            href="https://www.youtube.com/@Catalagox"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${cardClass} card-dashboard`}
-          >
-            <div className="flex w-full items-center justify-between gap-3">
-              <div className="shrink-0 rounded-xl bg-red-500/10 p-2.5 text-red-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-red-500/20">
-                <Play className="h-5 w-5" />
-              </div>
-              <span className={labelClass}>Tutoriales</span>
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-[var(--text-primary)]">
-                Ver videos
-              </h3>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Aprende a configurar tu sitio con nuestros tutoriales
-              </p>
-            </div>
-          </a>
-
-          {esTienda && (
-          <a
-            href={urlPublica(catalogo.slug, false, catalogo.formato_enlace_publico, catalogo.dominio_enlace_publico)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${cardClass} card-dashboard-highlight`}
-          >
-            <div className="flex w-full items-center justify-between gap-3">
-              <div className="shrink-0 rounded-xl bg-[var(--color-primary-glow)] p-2.5 text-[var(--text-primary)] transition-all duration-300 group-hover:scale-110">
-                <Globe className="h-5 w-5" />
-              </div>
-              <span className={labelClass}>Tienda pública</span>
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-[var(--text-primary)]">
-                Ver online
-              </h3>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Mira cómo ven tu tienda online los clientes
-              </p>
-            </div>
-          </a>
-          )}
-        </div>
+      <h2 className={ui.heading}>{esTienda ? "Gestiona tu tienda" : "Accesos rápidos"}</h2>
+      <div className={ui.grid}>
+        {esTienda ? <>
+          {dashboardCards.map(card => <button key={card.label} type="button" onClick={card.action}>
+            <span>{card.icon}</span><div><h3>{typeof card.value === "number" ? card.label+" · "+card.value : card.label==="Código QR" ? card.label : card.value}</h3><p>{card.subtext}</p></div><ArrowUpRight size={18}/>
+          </button>)}
+          <a href="https://www.youtube.com/@Catalagox" target="_blank" rel="noopener noreferrer"><span><Play size={20}/></span><div><h3>Tutoriales</h3><p>Aprende con videos</p></div><ArrowUpRight size={18}/></a>
+        </> : accesos.map(({nombre,texto,icono:Icono,ruta}) =>
+          <Link key={ruta} href={ruta} {...(ruta.startsWith("https:") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>
+            <span><Icono size={21}/></span><div><h3>{nombre}</h3><p>{texto}</p></div><ArrowUpRight size={18}/>
+          </Link>)}
       </div>
     </div>
   );

@@ -693,3 +693,17 @@
   outline: 2px solid #2563eb;
   outline-offset: -2px;
 }
+/* Herramientas del editor. El tema elegido se conserva al volver al panel. */
+.dashboard-theme[data-theme="dark"][data-editor="true"] {
+  --background:#050505;
+  --bg-main:#050505;
+  --bg-secondary:#101010;
+  --bg-tertiary:#1b1b1b;
+  --bg-card:#181818;
+  --bg-card-hover:#242424;
+  --border-card:#333;
+  --color-border:#333;
+  --text-secondary:#d2d2d2;
+  --text-muted:#aaa;
+  --color-primary:#42df87;
+}
