@@ -1,4 +1,5 @@
 "use client";
+import SantaVolando from "@/components/navidad/SantaVolando";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { marcaPanel } from "@/lib/sitios/acceso-linkes";
@@ -312,6 +313,7 @@ export default function DashboardLayout({
   const interfaz = (
     <>
 
+      {!esEditor && <SantaVolando decoracion="panel" />}
       {!esEditor && catalogoId && <NuevoEditorTiendaBanner />}
       {esEditor ? (
         <main className="h-full min-h-0 w-full flex-1 overflow-hidden">
