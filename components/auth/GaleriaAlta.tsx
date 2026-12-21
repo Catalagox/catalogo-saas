@@ -65,6 +65,8 @@ export default function GaleriaAlta({
 }) {
   const [vista, setVista] = useState<PlantillaAlta | null>(vistaInicial);
   const [plantillasPagina, setPlantillasPagina] = useState<PlantillaPagina[]>([]);
+  const [intento, reintentar] = useState(0);
+  const [cargando, setCargando] = useState(!plantillasDemo);
   const [errorPlantillas, setErrorPlantillas] = useState(false);
   const [dispositivo, setDispositivo] = useState<"escritorio" | "movil">("movil");
   const [categoria, setCategoria] = useState<(typeof categorias)[number]["id"]>(categoriaInicial);
@@ -86,13 +88,14 @@ export default function GaleriaAlta({
         .select("id, nombre, descripcion, bloques")
         .order("nombre");
       if (!activa) return;
+      setCargando(false);
       setErrorPlantillas(Boolean(error));
       setPlantillasPagina(data ?? []);
     }
 
     void cargarPlantillas();
     return () => { activa = false; };
-  }, [plantillasDemo]);
+  }, [plantillasDemo, intento]);
 
   useEffect(() => {
     if (vista && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -105,7 +108,7 @@ export default function GaleriaAlta({
         <h1>{plantillasDemo ? "Explora las plantillas" : "Elige tu plantilla"}</h1>
         <p>{soloPaginas
           ? "Prueba otro diseño con tu contenido y revísalo antes de publicar."
-          : "Toca una tarjeta para ver la plantilla y elegirla."}</p>
+          : "Para compartir enlaces o presentar tus servicios, elige una página gratis. Para vender productos, elige una tienda de pago."}</p>
       </header>
 
       {!soloPaginas && (
@@ -118,8 +121,9 @@ export default function GaleriaAlta({
         </div>
       )}
 
-      {errorPlantillas && <p role="status">No pudimos cargar las plantillas adicionales de página web.</p>}
+      {errorPlantillas && <p role="status">Algunos diseños gratuitos no se pudieron cargar. <button type="button" className="underline" onClick={() => { setCargando(true); setErrorPlantillas(false); reintentar(i => i+1); }}>Reintentar</button></p>}
 
+      {cargando && categoria !== "tiendas" ? <p role="status" className="py-8">Cargando diseños…</p> :
       <div className={estilos.cuadricula}>
         {selecciones.map((seleccion) => {
           const pagina = seleccion === "bienvenida" || typeof seleccion === "object" ? seleccion : null;
@@ -127,7 +131,8 @@ export default function GaleriaAlta({
           if (!opcion) return null;
 
           return (
-            <article key={opcion.id} className={estilos.tarjeta}>
+            <article key={(pagina ? "pagina-" : "tienda-")+opcion.id}>
+            <div className={estilos.tarjeta}>
               <div
                 className={estilos.miniatura}
                 aria-hidden="true"
@@ -152,10 +157,15 @@ export default function GaleriaAlta({
                   {pagina ? "Gratis" : "De pago"}
                 </span>
               </button>
+            </div>
+            <button type="button" className="w-full py-3 text-left" onClick={() => { setDispositivo("movil"); setVista(seleccion); }}>
+              <span className="block font-bold">{opcion.nombre}</span>
+              <span className="text-sm text-[var(--acento)]">Ver vista previa →</span>
+            </button>
             </article>
           );
         })}
-      </div>
+      </div>}
 
       <dialog
         ref={dialog}
@@ -203,7 +213,7 @@ export default function GaleriaAlta({
                   onElegir(vista);
                 }
               }}>
-                {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir y continuar al pago" : "Usar esta plantilla"}
+                {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir tienda de pago" : "Usar esta plantilla"}
               </button>
             </footer>
           </div>

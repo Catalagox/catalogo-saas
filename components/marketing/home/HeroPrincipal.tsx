@@ -1,4 +1,4 @@
-import { inicioRegistro } from "@/lib/sitios/direccion-publica";
+
 import Image from "next/image";
 import Link from "next/link";
 import { FaRocket } from "react-icons/fa";
@@ -296,7 +296,7 @@ export default function HeroPrincipal() {
           >
             {/* CTA PRINCIPAL */}
             <Link
-              href={inicioRegistro("tiendas")}
+              href="/auth?modo=registro&redirect=%2Fdashboard"
               className="
                 group
                 inline-flex

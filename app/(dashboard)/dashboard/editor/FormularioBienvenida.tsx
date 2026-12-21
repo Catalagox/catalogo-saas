@@ -64,7 +64,7 @@ export default function FormularioBienvenida({
   const [dispositivo, setDispositivo] = useState<"escritorio" | "movil">("escritorio");
   const [aviso, setAviso] = useState<AvisoEditor | null>(
     inicial !== borradorInicial
-      ? { tipo: "exito", texto: "Estás probando otro diseño. Guarda para aplicarlo al borrador." }
+      ? { tipo: "exito", texto: "Estás probando otro diseño. Pulsa Publicar para guardar y mostrar los cambios." }
       : null,
   );
   const guardandoRef = useRef(false);
@@ -287,7 +287,7 @@ export default function FormularioBienvenida({
       ...bloque,
       disenoEnlace: { ...bloque.disenoEnlace, formaIcono, fondoIcono, colorIcono },
     } : bloque));
-    setAviso({ tipo: "exito", texto: "Estilo aplicado a todos los iconos. Guarda para conservar los cambios." });
+    setAviso({ tipo: "exito", texto: "Estilo aplicado a todos los iconos. Pulsa Publicar para guardar los cambios." });
   }
 
   const puedeAgregarServicio = bienvenida && operacion === null && !subiendo && datos.length < 20
@@ -342,6 +342,10 @@ export default function FormularioBienvenida({
 
   const activo = seleccion?.tipo === "bloque" ? datos.find(b => b.id === seleccion.id) : undefined;
   const detalle = vistaPanel === "componentes" && Boolean(seleccion);
+  const [guia, mostrarGuia] = useState(true);
+  const tituloGuia = datos.find(b => b.tipo === "titulo" && !b.rol);
+  const enlaceGuia = datos.find(b => b.tipo === "enlace" && !b.url?.trim()) ?? datos.find(b => b.tipo === "enlace");
+  const [accion, indicar] = useState("Toca un texto en la vista previa o empieza por el título.");
   const navegacion = (
     <nav aria-label="Herramientas del editor" className={ui.tabs}>
       {vistasPanel.filter(({ id }) => perfil || bienvenida || id !== "diseno").map(({ id, nombre, Icono }) => (
@@ -356,6 +360,39 @@ export default function FormularioBienvenida({
     <>
     <div ref={contenedor} className={ui.editor} data-abierto={panel.panelAbierto || panel.arrastrando}>
     <EditorSitio
+      guiaInicial={!rutaPublica && !publicadoEnEstaSesion && (
+        <aside aria-label="Guía de primera publicación"
+          className={`shrink-0 border-b border-[var(--border-card)] bg-[var(--bg-secondary)] px-3 py-2 text-sm lg:px-5 ${panel.panelAbierto ? "hidden lg:block" : ""}`}>
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <strong>{guia ? "Personaliza tu página" : "Primera publicación"}</strong>
+            <button type="button" className="min-h-8 underline" aria-expanded={guia} onClick={() => mostrarGuia(!guia)}>{guia ? "Ocultar guía" : "Ver guía"}</button>
+          </div>
+          {guia && <>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" disabled={subiendo || !!operacion} className="rounded-full bg-emerald-300 px-3 py-2 font-semibold text-black"
+                onClick={() => {
+                  indicar("Escribe tu nombre o el de tu negocio. Revisa cómo queda en la vista previa.");
+                  if (tituloGuia) editarElemento({tipo:"bloque", id:tituloGuia.id});
+                  else mostrarVista("componentes");
+                }}>1. Editar título</button>
+              <button type="button" disabled={subiendo || !!operacion} className="rounded-full border border-[var(--border-card)] px-3 py-2 font-semibold"
+                onClick={() => {
+                  indicar("Agrega tu red o dirección web. Revisa también los otros botones de ejemplo.");
+                  if (enlaceGuia) editarElemento({tipo:"bloque", id:enlaceGuia.id});
+                  else mostrarVista("componentes");
+                }}>2. {enlaceGuia ? "Editar enlace" : "Agregar enlace"}</button>
+              <button type="button" disabled={subiendo || !!operacion} className="rounded-full border border-[var(--border-card)] px-3 py-2 font-semibold"
+                onClick={() => {
+                  setSeleccion(null);
+                  setVistaPanel("secciones");
+                  panel.cerrarPanel();
+                  indicar("Revisa los textos y destinos de tus botones. Pulsa Publicar arriba para guardar y hacer pública tu página.");
+                }}>3. Revisar</button>
+            </div>
+            <p role="status" className="mt-1 text-xs leading-5">{accion}</p>
+          </>}
+        </aside>
+      )}
       herramientasPagina={navegacion}
       regresarContenido={() => mostrarVista("secciones")}
       rutaPaginaPublicada={rutaPublica}

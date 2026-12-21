@@ -164,6 +164,7 @@ function AccionesPublicacion({ ruta, tipo }: SitioPublicado) {
 }
 
 type Props = {
+  guiaInicial?: ReactNode;
   herramientasPagina?: ReactNode;
   regresarContenido?: () => void;
   nombre: string;
@@ -194,7 +195,7 @@ type Props = {
 };
 
 export default function EditorSitio({
-  herramientasPagina, regresarContenido, nombre, mostrarPasoAlta = false, volver, textoEstado, operacion, subiendoImagen = false,
+  guiaInicial, herramientasPagina, regresarContenido, nombre, mostrarPasoAlta = false, volver, textoEstado, operacion, subiendoImagen = false,
   salidaBloqueada, hayCambios, configValida, guardarBorrador, publicar, faltaBorrador = false,
   publicadoEnEstaSesion = false, publicarConCambios = false, dispositivo, setDispositivo, seleccion,
   etiquetaPanel, estadoPreview, aviso, cerrarAviso, panel, opciones, vistaPrevia, rutaPaginaPublicada,
@@ -486,6 +487,7 @@ export default function EditorSitio({
           </div>
         </div>
       </header>
+      {guiaInicial}
       {(avisoEnlace || aviso?.sitioPublicado?.tipo === "pagina") && (
         <div className="absolute right-3 top-24 z-30 flex max-w-[min(24rem,calc(100%-1.5rem))] items-start gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] px-4 py-3 shadow-lg lg:top-16">
           <div>

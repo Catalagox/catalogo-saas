@@ -197,19 +197,9 @@ export default function OnboardingForm({
   }
 
   if (!plantilla) {
-    const preferencia = new URL(
-      rutaInterna(nextPath),
-      `https://${DOMINIO_LINKES}`,
-    ).searchParams.get("plantillas");
-
-    const categoriaInicial =
-      preferencia === "paginas" || preferencia === "tiendas"
-        ? preferencia
-        : "todas";
-
     return (
       <GaleriaAlta
-        categoriaInicial={categoriaInicial}
+        categoriaInicial="todas"
         onElegir={setPlantilla}
       />
     );
@@ -243,12 +233,12 @@ export default function OnboardingForm({
           </div>
 
           <h1 className="text-3xl font-extrabold text-gray-900">
-            Crea tu sitio
+            {esPagina ? "Elige tu dirección" : "Configura tu tienda"}
           </h1>
 
           <p className="mt-3 text-gray-500">
             {esPagina
-              ? "Completa los datos de tu página."
+              ? "Este será el enlace que podrás compartir. En el editor podrás cambiar los textos y publicar gratis."
               : "Completa los datos de tu tienda y elige un plan para activarla."}
           </p>
         </header>
@@ -370,8 +360,8 @@ export default function OnboardingForm({
             {loading
               ? "Creando tu sitio..."
               : esPagina
-                ? "Crear mi página"
-                : "Continuar al pago"}
+                ? "Continuar al editor"
+                : "Ver planes de tienda"}
           </button>
         </form>
       </div>
