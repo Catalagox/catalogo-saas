@@ -297,7 +297,8 @@ export default function DashboardLayout({
     pathname === "/dashboard/qr" ||
     pathname === "/dashboard/ajustes" ||
     pathname === "/dashboard/plantillas" ||
-    pathname === "/dashboard/perfil-plus" ? (
+    pathname === "/dashboard/perfil-plus" ||
+    pathname === "/dashboard/estadistica" ? (
       children
     ) : (
       <div className="space-y-4">

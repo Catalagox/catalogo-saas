@@ -279,7 +279,6 @@ export default function DashboardPage() {
           </aside>
         )}
 
-      <ResumenAnalitica />
       <h2 className={ui.heading}>{esTienda ? "Gestiona tu tienda" : "Accesos rápidos"}</h2>
       <div className={ui.grid}>
         {esTienda ? <>
@@ -292,6 +291,7 @@ export default function DashboardPage() {
             <span><Icono size={21}/></span><div><h3>{nombre}</h3><p>{texto}</p></div><ArrowUpRight size={18}/>
           </Link>)}
       </div>
+      <ResumenAnalitica />
     </div>
   );
 }
