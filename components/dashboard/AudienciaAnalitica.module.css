@@ -1,0 +1,20 @@
+.raiz{min-width:0;display:grid;gap:14px;border-top:1px solid var(--border-card);padding-top:24px;margin-top:4px}
+.badge{font-size:.75rem;color:var(--text-secondary);background:var(--bg-card);border:1px solid var(--border-card);border-radius:8px;padding:8px 12px}
+.tarjetas,.distribuciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.distribucion{display:grid;gap:13px;align-content:start}
+.fila{display:grid;gap:7px;min-width:0}
+.filaTitulo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(42px,auto);align-items:center;gap:7px;font-size:.8rem}
+.filaTitulo>span:first-child{overflow-wrap:anywhere}
+.filaTitulo strong{font-weight:700;font-variant-numeric:tabular-nums}
+.filaTitulo>span:last-child{text-align:right}
+.horas{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;min-width:0}
+.hora{height:145px;position:relative;border-radius:4px 4px 0 0;background:var(--bg-tertiary);margin-bottom:20px;display:flex;align-items:flex-end;overflow:visible}
+.hora i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--dashboard-logo-color);opacity:.9}
+.hora span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.detalles{font-size:.75rem;color:var(--text-secondary)}
+.detalles summary{cursor:pointer;padding:6px}
+.horasDetalle{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.horasDetalle div{display:flex;justify-content:space-between;gap:6px;padding:7px;background:var(--bg-tertiary);border-radius:6px;font-variant-numeric:tabular-nums}
+@media(max-width:1250px){.distribuciones{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.tarjetas{grid-template-columns:minmax(0,1fr)}.hora span{font-size:.55rem}.hora:nth-child(2n) span{visibility:hidden}.horasDetalle{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.horas{gap:2px}.hora{height:100px}.hora:nth-child(n) span{visibility:hidden}.hora:nth-child(6n+1) span{visibility:visible}.horasDetalle{grid-template-columns:repeat(2,minmax(0,1fr))}}

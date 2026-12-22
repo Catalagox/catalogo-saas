@@ -22,8 +22,8 @@ test("personalización válida se conserva y el texto queda limitado",()=>{
 });
 
 import {urlCodigoQR} from "../../lib/sitios/direccion-publica.ts";
-test("solo el QR comercial incluye el marcador de escaneo",()=>{
-  assert.equal(urlCodigoQR("https://linkes.bio/pagina",true),"https://linkes.bio/pagina");
+test("los QR de ambos tipos incluyen el marcador de llegada",()=>{
+  assert.equal(urlCodigoQR("https://linkes.bio/pagina",true),"https://linkes.bio/pagina?qr=1");
   assert.equal(new URL(urlCodigoQR("https://tienda.linkes.bio",false)).searchParams.get("qr"),"1");
   assert.equal(urlCodigoQR("https://catalagox.com/tienda",false),"https://catalagox.com/tienda?qr=1");
 });

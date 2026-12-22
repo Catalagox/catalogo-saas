@@ -64,7 +64,10 @@ test("consulta autorizada por sesión, sitio seleccionado, permiso de DB y fecha
   assert.match(api,/elegirSitio\(sitios,await tipoActivoServidor\(\)\)/);
   assert.match(api,/rpc\("linkes_acceso_analitica",\{p_catalogo_id:sitio\.id\}\)/);
   assert.match(api,/\.eq\("catalogo_id",sitio\.id\)/);
-  assert.match(api,/\.is\("catalogo_id",null\)\.gte\("created_at",sitio\.created_at\)/);
+  assert.match(api,/rpc\("linkes_eventos_tienda_agrupados",\{p_catalogo:sitio.id/);
+  const sql=read("docs/multisitio/07-audiencia-analitica.sql");
+  assert.match(sql,/catalogo_id is null and user_id=v_propietario/);
+  assert.match(sql,/created_at>=v_creado/);
   assert.match(api,/private, no-store/);
   assert.doesNotMatch(api,/createAdminClient|service_role/);
 });

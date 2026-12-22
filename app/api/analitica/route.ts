@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { elegirSitio, tipoSitio } from "@/lib/sitios/seleccion";
 import { tipoActivoServidor } from "@/lib/sitios/seleccion-servidor";
-import { fechaUTC, rango, resumir, type Evento, type Metrica, type Pedido } from "@/lib/analitica/metricas";
+import { rango, resumir, type Evento, type Metrica, type Pedido } from "@/lib/analitica/metricas";
 
 const headers = { "Cache-Control": "private, no-store" };
 const respuesta = (data: unknown, status = 200) => Response.json(data, { status, headers });
@@ -20,7 +20,7 @@ async function leer<T>(consulta: (desde: number, hasta: number) => PromiseLike<R
     if (data.length < PAGINA) return filas;
   }
 }
-type FilaTienda = {created_at:string;tipo:string;entidad_id:string|null;entidad_nombre:string|null;catalogo_id:string|null};
+type FilaTienda = {dia:string;tipo:string;entidad_id:string|null;entidad_nombre:string|null;historico:boolean;total:number|string};
 type FilaPerfil = {dia:string;enlace_id:string;etiqueta:string;total:number|string};
 const tipos: Record<string,Metrica> = {menu_view:"visitas",producto_view:"productos",categoria_view:"categorias",qr_scan:"qr"};
 
@@ -51,15 +51,14 @@ export async function GET(req: Request) {
         .gte("dia",periodo.anterior).lte("dia",periodo.hasta).order("dia").order("enlace_id").range(a,b));
       eventos = filas.map(f => ({fecha:f.dia,tipo:f.enlace_id?"clics":"visitas",cantidad:Number(f.total),entidad:f.enlace_id,nombre:f.etiqueta}));
     } else {
-      const base = () => db.from("estadisticas").select("created_at,tipo,entidad_id,entidad_nombre,catalogo_id")
-        .eq("user_id",user.id).in("tipo",Object.keys(tipos)).gte("created_at",inicio).lt("created_at",fin);
-      const [exactas,heredadas,ventas] = await Promise.all([
-        leer<FilaTienda>((a,b) => base().eq("catalogo_id",sitio.id).order("created_at").order("id").range(a,b)),
-        sitio.created_at ? leer<FilaTienda>((a,b) => base().is("catalogo_id",null).gte("created_at",sitio.created_at).order("created_at").order("id").range(a,b)) : Promise.resolve([]),
+      const [agrupados,ventas] = await Promise.all([
+        db.rpc("linkes_eventos_tienda_agrupados",{p_catalogo:sitio.id,p_desde:periodo.anterior,p_hasta:periodo.hasta}),
         leer<Pedido>((a,b) => db.from("pedidos").select("created_at,estado_pedido,estado_pago,moneda,total")
           .eq("catalogo_id",sitio.id).gte("created_at",inicio).lt("created_at",fin).order("created_at").order("id").range(a,b)),
       ]);
-      eventos = [...exactas,...heredadas].map(f => ({fecha:fechaUTC(f.created_at),tipo:tipos[f.tipo],cantidad:1,entidad:f.entidad_id,nombre:f.entidad_nombre,historico:!f.catalogo_id}));
+      if(agrupados.error || !Array.isArray(agrupados.data)) throw agrupados.error ?? new Error("Sin eventos");
+      if(agrupados.data.length>LIMITE) throw new RangoGrande();
+      eventos = (agrupados.data as FilaTienda[]).map(f => ({fecha:f.dia,tipo:tipos[f.tipo],cantidad:Number(f.total),entidad:f.entidad_id,nombre:f.entidad_nombre,historico:f.historico}));
       pedidos = ventas;
     }
     return respuesta({estado:"listo",nombre:sitio.nombre,tipo,acceso,informe:resumir(eventos,pedidos,dias,ahora)});

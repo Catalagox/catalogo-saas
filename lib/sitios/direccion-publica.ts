@@ -33,10 +33,9 @@ export function urlPublica(slug: string, esPagina: boolean, formato?: string | n
     : `https://${dominio}/${encodeURIComponent(slug)}`;
 }
 
-// Las tiendas ya contabilizan visitas con el parámetro qr. Los enlaces copiados
-// siguen limpios; solo los códigos QR comerciales incluyen esta marca.
-export function urlCodigoQR(direccion: string, esPagina: boolean) {
-  if (esPagina || !direccion) return direccion;
+// Los enlaces copiados siguen limpios; los QR de ambos tipos incluyen la marca.
+export function urlCodigoQR(direccion: string, _esPagina: boolean) {
+  if (!direccion) return direccion;
   const destino = new URL(direccion);
   destino.searchParams.set("qr", "1");
   return destino.toString();

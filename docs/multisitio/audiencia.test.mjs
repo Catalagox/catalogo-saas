@@ -1,0 +1,87 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {tipoDispositivo,paisAproximado,fuenteDeVisita,esBot,esTokenDiario,urlQrMarcada,nombrePais} from "../../lib/analitica/audiencia.ts";
+import {urlCodigoQR} from "../../lib/sitios/direccion-publica.ts";
+const read=f=>readFileSync(new URL("../../"+f,import.meta.url),"utf8");
+const origen="https://ejemplo.linkes.bio";
+test("clasificación de origen limitada, QR tiene prioridad",()=>{
+  assert.equal(fuenteDeVisita("https://www.instagram.com/a?privado=1",origen,true),"qr");
+  assert.equal(fuenteDeVisita("https://l.instagram.com/a",origen,false),"instagram");
+  assert.equal(fuenteDeVisita("https://instagram.com.ejemplo.net/a",origen,false),"otros");
+  assert.equal(fuenteDeVisita("https://www.google.com.ar/search?q=dato",origen,false),"google");
+  assert.equal(fuenteDeVisita("https://l.facebook.com/a",origen,false),"facebook");
+  assert.equal(fuenteDeVisita("https://wa.me/123",origen,false),"whatsapp");
+  assert.equal(fuenteDeVisita("https://otra.linkes.bio/a",origen,false),"interno");
+  assert.equal(fuenteDeVisita("",origen,false),"directo");
+  assert.equal(fuenteDeVisita("no-url",origen,false),"otros");
+});
+test("dispositivos por categoría sin guardar el agente",()=>{
+  assert.equal(tipoDispositivo("Mozilla Android 13 Mobile"),"movil");
+  assert.equal(tipoDispositivo("Mozilla Android 13"),"tablet");
+  assert.equal(tipoDispositivo("Mozilla iPad"),"tablet");
+  assert.equal(tipoDispositivo("Mozilla Windows NT 10.0"),"ordenador");
+  assert.equal(tipoDispositivo("desconocido"),"desconocido");
+  assert.equal(esBot("Googlebot/2.1"),true);
+  assert.equal(esBot("Mozilla Chrome/131"),false);
+  assert.equal(esBot(""),true);
+});
+test("país válido o desconocido y QR en perfil y tienda",()=>{
+  assert.equal(paisAproximado("AR"),"AR");
+  assert.equal(paisAproximado("Argentina"),"XX");
+  assert.equal(paisAproximado(null),"XX");
+  assert.equal(nombrePais("XX"),"Sin determinar");
+  assert.equal(urlQrMarcada("1"),true);
+  assert.equal(urlQrMarcada(null),false);
+  assert.equal(urlCodigoQR("https://ejemplo.linkes.bio",true),"https://ejemplo.linkes.bio/?qr=1");
+  assert.equal(urlCodigoQR("https://ejemplo.linkes.bio",false),"https://ejemplo.linkes.bio/?qr=1");
+});
+test("token diario aleatorio UUID v4, no IP ni identificadores arbitrarios",()=>{
+  assert.equal(esTokenDiario("7cb51a39-9bc1-4b6d-bb98-a02e13bee891"),true);
+  assert.equal(esTokenDiario("192.168.1.1"),false);
+  assert.equal(esTokenDiario("7cb51a39-9bc1-1b6d-bb98-a02e13bee891"),false);
+});
+test("no registra sin permiso, respeta DNT/GPC y limita entrada; sin enviar referrer crudo",()=>{
+  const c=read("components/public/AudienciaPublica.tsx");
+  const r=read("app/api/analitica/audiencia/route.ts");
+  assert.match(c,/preferencia!=="aceptar"/);
+  assert.match(c,/navigator\.doNotTrack==="1"/);
+  assert.match(c,/globalPrivacyControl===true/);
+  assert.match(c,/crypto\.randomUUID\(\)/);
+  assert.match(c,/anterior\?\.dia===dia/);
+  assert.match(c,/localStorage\.removeItem\(claveToken\)/);
+  assert.match(c,/JSON\.stringify\(\{slug,tipo,token,fuente,consentimiento:true\}\)/);
+  assert.match(r,/b\?\.consentimiento!==true/);
+  assert.match(r,/req\.headers\.get\("sec-gpc"\)==="1"/);
+  assert.match(r,/esBot\(agente\)/);
+  assert.match(r,/longitud>2048/);
+  assert.match(r,/createHash\("sha256"\)/);
+  assert.doesNotMatch(r,/x-forwarded-for|p_ip|p_agente|p_referencia/);
+});
+test("audiencia solo lectura agregada y escritura privada, cupos y limpieza de hashes",()=>{
+  const s=read("docs/multisitio/07-audiencia-analitica.sql");
+  assert.match(s,/enable row level security/g);
+  assert.match(s,/from public,anon,authenticated;/);
+  assert.match(s,/linkes_registrar_audiencia\(text,text,text,text,text,text\) to service_role/);
+  assert.match(s,/cantidad>=10000/);
+  assert.match(s,/interval '30 seconds' and cantidad<50/);
+  assert.match(s,/pg_advisory_xact_lock/);
+  assert.match(s,/delete from public\.linkes_audiencia_control a\s+where a\.catalogo_id=v_id and a\.dia<v_dia/);
+  assert.match(s,/linkes_acceso_analitica\(p_catalogo\) is null/);
+  assert.match(s,/where catalogo_id=p_catalogo and dia between/);
+  assert.match(s,/p_vence|p\.vence_el>now\(\)/);
+  assert.doesNotMatch(s,/delete from public\.estadisticas|update public\.estadisticas|drop table/i);
+});
+test("histórico clásico agrupado y limitado en DB sin devolver visitas individuales",()=>{
+  const s=read("docs/multisitio/07-audiencia-analitica.sql");
+  const r=read("app/api/analitica/route.ts");
+  assert.match(s,/where id=p_catalogo and user_id=auth\.uid\(\) and tipo_sitio='tienda'/);
+  assert.match(s,/p_hasta-p_desde>179/);
+  assert.match(s,/where catalogo_id=p_catalogo and user_id=v_propietario/);
+  assert.match(s,/union all/);
+  assert.match(s,/group by \(created_at at time zone 'UTC'\)::date,tipo,entidad_id,historico/);
+  assert.match(s,/limit 30001/);
+  assert.match(r,/rpc\("linkes_eventos_tienda_agrupados"/);
+  assert.match(r,/agrupados\.data\.length>LIMITE/);
+  assert.doesNotMatch(r,/from\("estadisticas"\)/);
+});

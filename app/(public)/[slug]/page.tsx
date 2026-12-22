@@ -13,6 +13,7 @@ import { obtenerDisenoPublicado } from "@/lib/tienda-diseno/server";
 
 import TiendaClient from "@/components/public/TiendaClient";
 import TiendaLayout from "@/components/public/TiendaLayout";
+import AudienciaPublica from "@/components/public/AudienciaPublica";
 
 interface PageProps {
   params: Promise<{
@@ -373,6 +374,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
           } : {}),
         }} />
         <BloquesPagina bloques={bloques} plusActivo={plus} slugEstadisticas={slug} />
+        {plus && <AudienciaPublica key={slug} slug={slug} tipo="pagina_web" />}
       </main>
     );
   }
@@ -491,6 +493,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
           rutaBase={rutaBase}
         />
       </TiendaLayout>
+      <AudienciaPublica key={slugTienda} slug={slugTienda} tipo="tienda" />
     </div>
   );
 }

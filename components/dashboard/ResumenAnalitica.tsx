@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, BarChart3, CalendarDays, Download, Eye, LockKeyhole, MousePointerClick, Package, Percent, QrCode, RefreshCw, ShoppingBag, Tags } from "lucide-react";
 import { clicsPor100, csvDiario, variacion, type DatosAnalitica, type Informe, type Metrica, type Tipo } from "@/lib/analitica/metricas";
 import ui from "./ResumenAnalitica.module.css";
+import AudienciaAnalitica from "./AudienciaAnalitica";
 
 const nf = new Intl.NumberFormat("es", { maximumFractionDigits: 1 });
 const fecha = (d: string) => new Intl.DateTimeFormat("es", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d+"T00:00:00Z"));
@@ -145,6 +146,7 @@ export default function ResumenAnalitica({ completo = false }: { completo?: bool
     </div>
     <div className={ui.charts}><Grafico informe={informe} tipo={tipo} completo={completo}/><RankingPanel informe={informe} tipo={tipo} completo={completo}/></div>
     {esTienda&&completo&&<PedidosPanel informe={informe}/>}
+    {completo&&<AudienciaAnalitica dias={dias} recarga={recarga}/>}
     {completo&&<><div className={ui.insights}><article className={ui.kpi}><span>Días con visitas</span><strong>{informe.actual.filter(d=>d.visitas>0).length} / {dias}</strong></article><article className={ui.kpi}><span>Promedio de visitas / día</span><strong>{fmt(t.visitas/dias)}</strong></article><article className={ui.kpi}><span>Mejor día de visitas</span><strong>{t.visitas>0?fecha(informe.actual.reduce((a,b)=>b.visitas>a.visitas?b:a).fecha):"Sin actividad"}</strong></article></div><Tabla informe={informe} tipo={tipo}/></>}
     <p className={ui.footnote}>{informe.historico>0&&<>{fmt(informe.historico)} eventos anteriores al registro por sitio se atribuyen por cuenta desde la fecha de creación de esta tienda. </>}Las visitas son eventos registrados, no visitantes únicos. Hoy es un día parcial; la comparación se realiza con el período anterior de igual duración.</p>
   </section>;
