@@ -13,6 +13,8 @@ import BotonSuscripcionPortal from "@/components/dashboard/ajustes/BotonSuscripc
 
 interface EstadoSuscripcion {
   puedeElegirPaginaGratis?: boolean;
+  tieneTienda?: boolean;
+  multisitioActivo?: boolean;
   tieneClienteStripe: boolean;
   tieneSuscripcionEnCurso: boolean;
 }
@@ -22,6 +24,7 @@ type PlanKey = "basic_monthly" | "pro_monthly" | "pro_annual";
 export default function SuscripcionClient({ cuenta = "" }: { cuenta?: string }) {
   const router = useRouter();
 
+  const [iniciarTienda, setIniciarTienda] = useState(false);
   const [puedeElegirGratis, setPuedeElegirGratis] = useState(false);
   const [cambiandoGratis, setCambiandoGratis] = useState(false);
   const [errorCambio, setErrorCambio] = useState("");
@@ -59,6 +62,7 @@ export default function SuscripcionClient({ cuenta = "" }: { cuenta?: string }) 
         if (activo) {
           const estado = data as EstadoSuscripcion;
           setPuedeElegirGratis(Boolean(estado.puedeElegirPaginaGratis));
+          setIniciarTienda(Boolean(estado.multisitioActivo && !estado.tieneTienda));
 
           setTieneClienteStripe(
             Boolean(estado.tieneClienteStripe)
@@ -121,6 +125,7 @@ export default function SuscripcionClient({ cuenta = "" }: { cuenta?: string }) 
         return;
       }
 
+      if (iniciarTienda) { router.push("/onboarding?nuevo=tienda"); return; }
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: {
@@ -133,7 +138,8 @@ export default function SuscripcionClient({ cuenta = "" }: { cuenta?: string }) 
 
       if (!response.ok || !data.url) {
         if (response.status === 409) {
-          setTieneSuscripcionEnCurso(true);
+          // Un 409 también puede indicar que el alta de la tienda está incompleta.
+          if (typeof data.error === "string" && data.error.includes("suscripción en curso")) setTieneSuscripcionEnCurso(true);
         }
 
         throw new Error(

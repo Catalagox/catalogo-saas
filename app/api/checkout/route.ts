@@ -165,11 +165,17 @@ function obtenerPlanSolicitado(
 export async function GET() {
   try {
     const { user, catalogo } = await obtenerCuenta();
+    const permiso = user ? await (await createClient()).rpc("linkes_multisitio_activo") : null;
+    const multisitioActivo = Boolean(permiso && !permiso.error && permiso.data === true);
+    const puedeElegirPaginaGratis = Boolean(catalogo?.pago_inicial_pendiente) && !multisitioActivo;
+    const tieneTienda = Boolean(catalogo);
 
     if (!user || !catalogo?.stripe_customer_id) {
       return NextResponse.json(
         {
-          puedeElegirPaginaGratis: Boolean(catalogo?.pago_inicial_pendiente),
+          puedeElegirPaginaGratis,
+          tieneTienda,
+          multisitioActivo,
           tieneClienteStripe: false,
           tieneSuscripcionEnCurso: false,
         },
@@ -192,7 +198,9 @@ export async function GET() {
 
     return NextResponse.json(
       {
-        puedeElegirPaginaGratis: Boolean(catalogo.pago_inicial_pendiente) && !tieneSuscripcion,
+        puedeElegirPaginaGratis: puedeElegirPaginaGratis && !tieneSuscripcion,
+        tieneTienda,
+        multisitioActivo,
         tieneClienteStripe: true,
         tieneSuscripcionEnCurso: tieneSuscripcion,
       },
