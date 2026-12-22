@@ -84,7 +84,7 @@ export default async function EditorDisenoPage({
   }
 
  if (!catalogo) {
-  redirect("/onboarding?next=%2Fdashboard%2Ftienda-online%2Feditor");
+  redirect("/dashboard/sitios");
 }
 
   if (catalogo.pago_inicial_pendiente) redirect("/onboarding");

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { clienteStripePertenece } from "@/lib/stripe/propietario-cliente";
 
 export async function POST() {
   try {
@@ -18,7 +20,7 @@ export async function POST() {
       );
     }
 
-    const { data: catalogo, error: catalogoError } = await supabase
+    const { data: catalogo, error: catalogoError } = await createAdminClient()
       .from("catalogos")
       .select("stripe_customer_id")
       .eq("user_id", user.id)
@@ -42,6 +44,9 @@ export async function POST() {
     }
 
     const stripe = new Stripe(secretKey);
+    if (!await clienteStripePertenece(stripe, catalogo.stripe_customer_id, user.id)) {
+      return NextResponse.json({ error: "No pudimos verificar el propietario de la facturación. Contacta con soporte." }, { status: 403 });
+    }
     const baseUrl =
       process.env.LINKES_APP_URL || "https://linkes.bio";
 

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { elegirSitio, leerTipoActivo } from "@/lib/sitios/seleccion";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BarChart3, Eye, MousePointerClick, QrCode, Package, Tags, ArrowUpRight, Percent } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
@@ -7,6 +8,7 @@ import { supabase } from "@/lib/supabaseClient";
 type Fila = { dia: string; enlace_id: string; etiqueta: string; total: number };
 const formato = new Intl.NumberFormat("es");
 export default function ResumenAnalitica({ completo = false }: { completo?: boolean }) {
+  const preferenciaVista = useRef<ReturnType<typeof leerTipoActivo> | undefined>(undefined);
   const [dias, setDias] = useState(30);
   const [estado, setEstado] = useState<"cargando"|"bloqueado"|"error"|"listo">("cargando");
   const [tienda, setTienda] = useState(false);
@@ -14,11 +16,13 @@ export default function ResumenAnalitica({ completo = false }: { completo?: bool
   const [totales, setTotales] = useState<number[]>([]);
   useEffect(() => {
     let vigente = true;
+    if (preferenciaVista.current === undefined) preferenciaVista.current = leerTipoActivo();
     setEstado("cargando");
     async function cargar() {
       const {data:{user},error: authError} = await supabase.auth.getUser();
       if (authError || !user) throw new Error("Sesión no disponible");
-      const {data:c,error} = await supabase.from("catalogos").select("id,tipo_sitio,subscription_status,plan_vence_el").eq("user_id",user.id).single();
+      const {data:sitios,error} = await supabase.from("catalogos").select("id,tipo_sitio,pago_inicial_pendiente,subscription_status,plan_vence_el").eq("user_id",user.id);
+      const c = elegirSitio(sitios, preferenciaVista.current);
       if(error || !c) throw error || new Error("Sin sitio");
       const esTienda = c.tipo_sitio === "tienda";
       if (!vigente) return;

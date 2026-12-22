@@ -31,7 +31,7 @@ export const metadata = tienda;
 export default function SuscripcionPage() {
   return <>
     <PaginaSeo ruta="/suscripcion" nombre="Planes de tienda online" />
-    <div className="bg-black pt-28 text-center text-white"><Link className="underline" href="/suscripcion/perfiles">Ver planes de perfil</Link></div>
+    <div className="bg-black pt-28 text-center text-white"><div className="flex flex-wrap justify-center gap-5"><Link className="underline" href="/suscripcion/perfiles">Ver planes de perfil</Link><Link className="underline" href="/dashboard/sitios">Mis sitios</Link></div></div>
     <SuscripcionClient />
   </>;
 }

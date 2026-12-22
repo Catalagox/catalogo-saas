@@ -1,4 +1,5 @@
 "use client";
+import { elegirSitio, leerTipoActivo } from "@/lib/sitios/seleccion";
 import { crearEspera } from "@/components/esperaTurnstile";
 import Verificacion, { siteKey } from "@/components/Verificacion";
 import { medir, prepararGoogle } from "@/components/analitica/Medicion";
@@ -124,17 +125,17 @@ function AuthForm() {
   }, [searchParams]);
 
   const resolveAuthenticatedDestination = async (userId: string) => {
-    const { data: catalogo, error } = await supabase
+    const { data: sitios, error } = await supabase
       .from("catalogos")
-      .select("id, pago_inicial_pendiente")
-      .eq("user_id", userId)
-      .maybeSingle();
+      .select("id,tipo_sitio,pago_inicial_pendiente")
+      .eq("user_id", userId);
+    const catalogo = elegirSitio(sitios, leerTipoActivo());
 
     if (error) {
       throw error;
     }
 
-    if (catalogo?.pago_inicial_pendiente) return "/onboarding";
+    if (catalogo?.pago_inicial_pendiente && !sitios?.some(s=>!s.pago_inicial_pendiente)) return "/onboarding";
     if (!catalogo) {
       return getOnboardingPath(redirect);
     }

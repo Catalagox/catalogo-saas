@@ -12,6 +12,7 @@ import {
   normalizarDireccion,
   urlPublica,
 } from "@/lib/sitios/direccion-publica";
+import { guardarTipoActivo, type TipoSitio } from "@/lib/sitios/seleccion";
 import { supabase } from "@/lib/supabaseClient";
 import { obtenerPlantilla } from "@/lib/tienda-diseno/plantillas";
 import GaleriaAlta, { type PlantillaAlta } from "./GaleriaAlta";
@@ -19,6 +20,7 @@ import GaleriaAlta, { type PlantillaAlta } from "./GaleriaAlta";
 interface OnboardingFormProps {
   initialCountryCode: string;
   nextPath: string;
+  nuevoTipo?: TipoSitio;
 }
 
 const OPCIONES_DIRECCION = [
@@ -57,6 +59,7 @@ function traducirError(error: unknown) {
 export default function OnboardingForm({
   initialCountryCode,
   nextPath,
+  nuevoTipo,
 }: OnboardingFormProps) {
   const router = useRouter();
   const submittingRef = useRef(false);
@@ -83,6 +86,11 @@ export default function OnboardingForm({
 
     if (submittingRef.current || !plantilla) return;
 
+    const tipoActual: TipoSitio = esPagina ? "pagina_web" : "tienda";
+    if (nuevoTipo && nuevoTipo !== tipoActual) {
+      setErrorMsg("Elige una plantilla del tipo de sitio que quieres crear.");
+      return;
+    }
     const nombre = nombreUsuario.trim();
     const pais = countryCode.trim().toUpperCase();
 
@@ -128,15 +136,14 @@ export default function OnboardingForm({
         .from("catalogos")
         .select("id, pago_inicial_pendiente")
         .eq("user_id", user.id)
+        .eq("tipo_sitio", tipoActual)
         .maybeSingle();
 
       if (errorSitioExistente) throw errorSitioExistente;
 
       if (sitioExistente) {
-        router.replace(
-          sitioExistente.pago_inicial_pendiente ? "/onboarding" : destinoAnterior,
-        );
-        router.refresh();
+        guardarTipoActivo(tipoActual);
+        window.location.assign(sitioExistente.pago_inicial_pendiente ? "/suscripcion" : "/dashboard/sitios");
         return;
       }
 
@@ -145,24 +152,27 @@ export default function OnboardingForm({
           ? obtenerPlantilla(plantilla)
           : null;
 
-      const { error: errorAlta } = await supabase.rpc("crear_sitio_con_dominio", {
+      const { data: idNuevo, error: errorAlta } = await supabase.rpc("crear_sitio_con_dominio", {
         p_nombre: nombre,
         p_pais_code: pais,
         p_slug: direccion,
         p_formato: opcionDireccion.formato,
         p_dominio: opcionDireccion.dominio,
-        p_tipo: esPagina ? "pagina_web" : "tienda",
+        p_tipo: tipoActual,
         p_plantilla: typeof plantilla === "object" ? plantilla.id : plantilla,
         p_config: temaTienda?.configInicial ?? null,
         p_version_config: temaTienda?.version_config ?? null,
       });
 
       if (errorAlta) throw errorAlta;
+      if (typeof idNuevo !== "string" || !idNuevo) throw new Error("No pudimos confirmar la creación del sitio.");
 
       const { data: sitioCreado, error: errorSitioCreado } = await supabase
         .from("catalogos")
         .select("id")
         .eq("user_id", user.id)
+        .eq("id", idNuevo)
+        .eq("tipo_sitio", tipoActual)
         .single();
 
       if (errorSitioCreado) throw errorSitioCreado;
@@ -187,8 +197,8 @@ export default function OnboardingForm({
         }
       }
       const verPlus = esPagina && marca === "linkes" && siguiente.pathname === "/suscripcion/perfil-plus";
-      router.replace(verPlus ? destinoAnterior : destino);
-      router.refresh();
+      guardarTipoActivo(tipoActual);
+      window.location.assign(verPlus ? destinoAnterior : destino);
     } catch (error: unknown) {
       setErrorMsg(traducirError(error));
       submittingRef.current = false;
@@ -199,7 +209,8 @@ export default function OnboardingForm({
   if (!plantilla) {
     return (
       <GaleriaAlta
-        categoriaInicial="todas"
+        categoriaInicial={nuevoTipo==="tienda"?"tiendas":nuevoTipo==="pagina_web"?"paginas":"todas"}
+        tipoAlta={nuevoTipo}
         onElegir={setPlantilla}
       />
     );

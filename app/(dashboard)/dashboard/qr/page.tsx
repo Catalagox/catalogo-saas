@@ -1,4 +1,5 @@
 "use client";
+import { elegirSitio, leerTipoActivo } from "@/lib/sitios/seleccion";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { esSlugSubdominio, normalizarDireccion, rutasReservadas, urlCodigoQR, urlPublica } from "@/lib/sitios/direccion-publica";
@@ -44,11 +45,11 @@ export default function QRPage() {
 
     if (!user) { setErrorCarga(true); return; }
 
-    const { data, error } = await supabase
+    const { data: sitios, error } = await supabase
       .from("catalogos")
-      .select("id, slug, tipo_sitio, formato_enlace_publico, dominio_enlace_publico")
-      .eq("user_id", user.id)
-      .single();
+      .select("id, slug, tipo_sitio, pago_inicial_pendiente, formato_enlace_publico, dominio_enlace_publico")
+      .eq("user_id", user.id);
+    const data = elegirSitio(sitios, leerTipoActivo());
 
     if (error || !data?.slug) {
       setErrorCarga(true);

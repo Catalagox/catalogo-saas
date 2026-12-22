@@ -2,6 +2,7 @@
 import SantaVolando from "@/components/navidad/SantaVolando";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { elegirSitio, leerTipoActivo, guardarTipoActivo, tipoDeRuta, tipoSitio } from "@/lib/sitios/seleccion";
 import { marcaPanel } from "@/lib/sitios/acceso-linkes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -31,9 +32,11 @@ export default function DashboardLayout({
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState("");
   const [open, setOpen] = useState(false);
-  const [estadoPlan, setEstadoPlan] = useState<{ planVenceEl: string | null; subscriptionStatus: string | null; accesoGratisVenceEl: string | null } | null>(null);
+  const [estadoPlan, setEstadoPlan] = useState<{ nombrePlan?: string; planVenceEl: string | null; subscriptionStatus: string | null; accesoGratisVenceEl: string | null } | null>(null);
   const [linkes, setLinkes] = useState(false);
   const [perfilPlusActivo, setPerfilPlusActivo] = useState(false);
+  const [nombreSitio, setNombreSitio] = useState("");
+  const [sitioBloqueado, setSitioBloqueado] = useState(false);
   const [catalogoId, setCatalogoId] = useState<string | null>(null);
   const [temaAplicado, setTemaAplicado] =
     useState<TemaAplicado>("light");
@@ -124,6 +127,7 @@ export default function DashboardLayout({
     const checkUser = async () => {
       try {
         setAccessError("");
+        setLoading(true);
         const params = new URLSearchParams(window.location.search);
         const regresoDelPago = params.get("success") === "true";
         if (regresoDelPago) {
@@ -145,11 +149,14 @@ export default function DashboardLayout({
           router.replace("/auth?redirect=%2Fdashboard");
           return;
         }
-        const consultarCatalogo = () => supabase
+        const preferido = regresoDelPago ? "tienda" : tipoDeRuta(pathname) ?? leerTipoActivo();
+        const consultarCatalogo = async () => {
+          const resultado = await supabase
           .from("catalogos")
-          .select("id, tipo_sitio, dominio_enlace_publico, suscripcion_activa, plan_vence_el, subscription_status, pago_inicial_pendiente")
-          .eq("user_id", user.id)
-          .maybeSingle();
+          .select("id, nombre, tipo_sitio, dominio_enlace_publico, suscripcion_activa, plan_vence_el, subscription_status, pago_inicial_pendiente, plan_tipo")
+          .eq("user_id", user.id);
+          return { data: elegirSitio(resultado.data, preferido), error: resultado.error, sitios: resultado.data ?? [] };
+        };
         let resultado = await consultarCatalogo();
         for (let intento = 0; active && regresoDelPago && resultado.data?.pago_inicial_pendiente && intento < 6; intento++) {
           await new Promise<void>((resolver) => setTimeout(resolver, 1200));
@@ -167,12 +174,29 @@ export default function DashboardLayout({
           router.replace(`/onboarding?next=${encodeURIComponent(siguiente)}`);
           return;
         }
+        const obligatorio = tipoDeRuta(pathname);
+        if (obligatorio && catalogo.tipo_sitio !== obligatorio) { router.replace("/dashboard/sitios"); return; }
+        const tipoActual = tipoSitio(catalogo.tipo_sitio);
+        setSitioBloqueado(false);
+        if (tipoActual) guardarTipoActivo(tipoActual);
+        setNombreSitio(catalogo.nombre || (tipoActual === "tienda" ? "Mi tienda" : "Mi perfil"));
+        setPerfilPlusActivo(false);
+        setLinkes(marcaPanel(catalogo.tipo_sitio, user.user_metadata?.marca_panel, catalogo.dominio_enlace_publico));
+        const hayOtroSitio = resultado.sitios.some(s => s.id !== catalogo.id);
+        const esMisSitios = pathname === "/dashboard/sitios";
+        const mostrarMisSitios = () => {
+          setSitioBloqueado(true);
+          setCatalogoId(null);
+          setEstadoPlan({ nombrePlan: catalogo.pago_inicial_pendiente ? "Pago pendiente" : "Plan inactivo", planVenceEl: catalogo.plan_vence_el, subscriptionStatus: catalogo.subscription_status, accesoGratisVenceEl: null });
+          setLoading(false);
+        };
         if (catalogo.pago_inicial_pendiente) {
+          if (esMisSitios) { mostrarMisSitios(); return; }
           if (regresoDelPago) {
             setAccessError("Estamos esperando la confirmación de Stripe. Vuelve a comprobar el pago en unos segundos.");
             setLoading(false);
           } else {
-            router.replace("/onboarding");
+            router.replace(hayOtroSitio ? "/dashboard/sitios" : "/onboarding");
           }
           return;
         }
@@ -216,10 +240,11 @@ export default function DashboardLayout({
           !promocionValida &&
           (stripeEnProblema || (!stripeActivo && !trialValido))
         ) {
-          router.replace("/suscripcion");
+          if (esMisSitios) { mostrarMisSitios(); return; }
+          router.replace(hayOtroSitio ? "/dashboard/sitios" : "/suscripcion");
           return;
         }
-        setEstadoPlan({ planVenceEl: catalogo.plan_vence_el, subscriptionStatus: catalogo.subscription_status, accesoGratisVenceEl: accesoGratis?.vence_el ?? null });
+        setEstadoPlan({ nombrePlan: catalogo.plan_tipo === "basic" ? "Tienda Basic" : catalogo.plan_tipo === "pro" ? "Tienda Pro" : undefined, planVenceEl: catalogo.plan_vence_el, subscriptionStatus: catalogo.subscription_status, accesoGratisVenceEl: accesoGratis?.vence_el ?? null });
         setCatalogoId(catalogo.id);
         setLoading(false);
       } catch (error) {
@@ -236,7 +261,7 @@ export default function DashboardLayout({
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, pathname]);
   useEffect(() => {
     if (!linkes) return;
     const anterior = document.title;
@@ -324,7 +349,7 @@ export default function DashboardLayout({
         <div className="flex min-h-dvh">
           {/* Sidebar de escritorio */}
           <aside className="sticky top-0 hidden h-dvh min-h-0 w-64 shrink-0 overflow-hidden border-r border-[var(--border-card)] lg:flex">
-            <Sidebar linkes={linkes} estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} />
+            <Sidebar sitioBloqueado={sitioBloqueado} nombreSitio={nombreSitio} linkes={linkes} estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} />
           </aside>
           {/* Menú móvil */}
           <div
@@ -362,7 +387,7 @@ export default function DashboardLayout({
               </div>
               {/* Solo el nav interno del sidebar tiene scroll */}
               <div className="flex min-h-0 flex-1 overflow-hidden">
-                <Sidebar linkes={linkes} estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} closeMenu={() => setOpen(false)} />
+                <Sidebar sitioBloqueado={sitioBloqueado} nombreSitio={nombreSitio} linkes={linkes} estadoPlan={estadoPlan} tieneTienda={Boolean(catalogoId)} perfilPlusActivo={perfilPlusActivo} closeMenu={() => setOpen(false)} />
               </div>
             </aside>
           </div>

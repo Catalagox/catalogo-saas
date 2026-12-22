@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { clienteStripePertenece } from "@/lib/stripe/propietario-cliente";
 import { bloquearAltaTienda } from "@/lib/stripe/bloqueo-alta-tienda";
 
 export const runtime = "nodejs";
@@ -22,11 +23,16 @@ export async function POST(request: Request) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Inicia sesión de nuevo." }, { status: 401 });
 
-    const { data: sitio, error } = await supabase.from("catalogos")
+    const { data: sitios, error } = await supabase.from("catalogos")
       .select("id, tipo_sitio, pago_inicial_pendiente")
-      .eq("user_id", user.id).maybeSingle();
+      .eq("user_id", user.id);
     if (error) throw error;
-    if (sitio?.tipo_sitio === "pagina_web") return NextResponse.json({ ok: true });
+    const perfil = sitios?.find(s=>s.tipo_sitio==="pagina_web");
+    const sitio = sitios?.find(s=>s.tipo_sitio==="tienda");
+    if (perfil && !sitio) return NextResponse.json({ ok: true });
+    if (perfil && sitio) return NextResponse.json({ error: "Tu perfil ya existe. Administra ambos sitios desde Mis sitios." }, { status: 409 });
+    const permiso = await supabase.rpc("linkes_multisitio_activo");
+    if (!permiso.error && permiso.data === true) return NextResponse.json({ error: "Crea un perfil independiente desde Mis sitios." }, { status: 409 });
     if (!sitio?.pago_inicial_pendiente) return pagoDetectado();
 
     bloqueo = await bloquearAltaTienda(sitio.id, user.id);
@@ -40,6 +46,7 @@ export async function POST(request: Request) {
       if (!clave) throw new Error("Stripe no está configurado.");
       const stripe = new Stripe(clave);
       const customer = bloqueo.customerId;
+      if (!await clienteStripePertenece(stripe, customer, user.id)) return pagoDetectado();
 
       for await (const sesion of stripe.checkout.sessions.list({ customer, status: "open", limit: 100 })) {
         if (sesion.mode !== "subscription") continue;

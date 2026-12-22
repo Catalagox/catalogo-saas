@@ -33,6 +33,8 @@ type EstadoPlan = {
   accesoGratisVenceEl: string | null;
 };
 type Props = {
+  nombreSitio?: string;
+  sitioBloqueado?: boolean;
   closeMenu?: () => void;
   estadoPlan?: EstadoPlan | null;
   tieneTienda?: boolean;
@@ -41,7 +43,6 @@ type Props = {
 };
 const links = [
   { name: "Principal", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Mis sitios", href: "/dashboard/sitios", icon: Layers },
   {
     name: "Agregar producto",
     href: "/dashboard/agregar-producto",
@@ -73,6 +74,8 @@ const rutasSoloTienda = new Set([
 ]);
 
 export default function Sidebar({
+  nombreSitio,
+  sitioBloqueado = false,
   closeMenu,
   estadoPlan,
   tieneTienda = true,
@@ -200,12 +203,17 @@ export default function Sidebar({
       <div className="hidden shrink-0 border-b border-[var(--border-card)] px-6 py-5 lg:block">
         <LogoPanel size="md" linkes={linkes} />
       </div>
+      <Link href="/dashboard/sitios" onClick={navegar} className="mx-3 mt-3 flex shrink-0 items-center gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3 text-left hover:bg-[var(--bg-card-hover)] sm:mx-4">
+        <Layers size={20} className="shrink-0 text-[var(--dashboard-logo-color)]"/>
+        <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{nombreSitio || "Mis sitios"}</span><span className="block text-xs text-[var(--text-secondary)]">Cambiar de sitio</span></span>
+        <ChevronUp size={15} className="shrink-0 rotate-90"/>
+      </Link>
       <nav
         aria-label="Menú del dashboard"
         className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4 sm:px-4"
       >
         {links
-          .filter((link) => tieneTienda || !rutasSoloTienda.has(link.href))
+          .filter((link) => !sitioBloqueado && (tieneTienda || !rutasSoloTienda.has(link.href)))
           .map((link) => {
           const Icon = link.icon;
           const esEditorPagina = !tieneTienda && link.href === "/dashboard/tienda-online";
@@ -300,7 +308,7 @@ export default function Sidebar({
           >
             {(
               <Link
-                href={tieneTienda ? "/dashboard/ajustes#suscripcion" : "/suscripcion/perfil-plus"}
+                href={sitioBloqueado ? "/suscripcion" : tieneTienda ? "/dashboard/ajustes#suscripcion" : "/suscripcion/perfil-plus"}
                 onClick={navegar}
                 className={itemClass}
               >
@@ -363,7 +371,7 @@ export default function Sidebar({
                 {userEmail || userName || "Mi cuenta"}
               </span>
               <span className="truncate text-xs text-[var(--text-secondary)]">
-                {tieneTienda ? nombrePlan : perfilPlusActivo ? "Perfil Plus" : "Página gratuita"}
+                {tieneTienda || sitioBloqueado ? nombrePlan : perfilPlusActivo ? "Perfil Plus" : "Página gratuita"}
               </span>
             </span>
             <ChevronUp

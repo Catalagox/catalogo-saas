@@ -26,7 +26,7 @@ export default async function EditorPagina({
     .maybeSingle();
 
   if (errorSitio) throw new Error("No pudimos cargar tu sitio.");
-  if (!sitio) redirect("/dashboard");
+  if (!sitio) redirect("/dashboard/sitios");
 
   const { data: borrador, error: errorBorrador } = await supabase
     .from("sitio_borradores")

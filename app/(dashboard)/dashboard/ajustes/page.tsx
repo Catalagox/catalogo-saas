@@ -1,4 +1,5 @@
 "use client";
+import { elegirSitio, leerTipoActivo } from "@/lib/sitios/seleccion";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
@@ -38,7 +39,7 @@ export default function AjustesPage() {
     } = await supabase.auth.getUser();
     if (!user) { setErrorCarga(true); setLoading(false); return; }
     setEmail(user.email || "");
-    const { data, error } = await supabase
+    const { data: sitios, error } = await supabase
       .from("catalogos")
       .select(
         `
@@ -47,11 +48,12 @@ export default function AjustesPage() {
         slug,
         whatsapp,
         tipo_sitio,
+        pago_inicial_pendiente,
         pais_code  
       `,
       )
-      .eq("user_id", user.id)
-      .single();
+      .eq("user_id", user.id);
+    const data = elegirSitio(sitios, leerTipoActivo());
     if (error || !data) setErrorCarga(true);
     if (data) {
       setSitioId(data.id);

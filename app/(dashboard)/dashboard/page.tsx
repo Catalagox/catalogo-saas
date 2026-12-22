@@ -1,4 +1,5 @@
 "use client";
+import { elegirSitio, leerTipoActivo } from "@/lib/sitios/seleccion";
 
 import { urlCodigoQR, urlPublica } from "@/lib/sitios/direccion-publica";
 import { useCallback, useEffect, useState } from "react";
@@ -62,11 +63,11 @@ export default function DashboardPage() {
         router.replace("/auth?redirect=%2Fdashboard");
         return;
       }
-      const { data: catalogoData, error: catalogoError } = await supabase
+      const { data: sitios, error: catalogoError } = await supabase
         .from("catalogos")
-        .select("id, nombre, slug, created_at, plan_vence_el, tipo_sitio, formato_enlace_publico, dominio_enlace_publico")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .select("id, nombre, slug, created_at, plan_vence_el, tipo_sitio, pago_inicial_pendiente, formato_enlace_publico, dominio_enlace_publico")
+        .eq("user_id", user.id);
+      const catalogoData = elegirSitio(sitios, leerTipoActivo());
 
       if (catalogoError) throw catalogoError;
       if (!catalogoData) {

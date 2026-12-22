@@ -1,5 +1,6 @@
 "use client";
 
+import { guardarTipoActivo } from "@/lib/sitios/seleccion";
 import { useRef, useState } from "react";
 import GaleriaAlta, { type PlantillaAlta } from "./GaleriaAlta";
 
@@ -19,6 +20,7 @@ export default function RetomarAlta() {
     esperar(true);
     mostrarError("");
     if (!gratis) {
+      guardarTipoActivo("tienda");
       window.location.assign("/suscripcion");
       return;
     }
@@ -28,6 +30,7 @@ export default function RetomarAlta() {
       if (!respuesta.ok || !datos.ok) {
         mostrarError(datos.error || "No pudimos confirmar el estado de tu pago. Vuelve a intentarlo.");
       } else {
+        guardarTipoActivo("pagina_web");
         window.location.replace("/dashboard/editor?alta=1&plantilla=" + encodeURIComponent(id));
         return;
       }

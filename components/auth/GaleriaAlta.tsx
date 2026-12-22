@@ -56,8 +56,12 @@ export default function GaleriaAlta({
   vistaInicial = null,
   categoriaInicial = "todas",
   contextoDashboard,
+  tipoAlta,
+  accionOtroTipo,
 }: {
   contextoDashboard?: "pagina_web" | "tienda";
+  tipoAlta?: "pagina_web" | "tienda";
+  accionOtroTipo?: { texto: string; ejecutar: (id: PlantillaAlta) => void };
   categoriaInicial?: (typeof categorias)[number]["id"];
   retomando?: boolean;
   soloPaginas?: boolean;
@@ -79,8 +83,8 @@ export default function GaleriaAlta({
   const vistaPagina = vista === "bienvenida" || (vista && typeof vista === "object") ? vista : null;
   const compatible = !contextoDashboard || Boolean(vistaPagina) === (contextoDashboard === "pagina_web");
   const selecciones: PlantillaAlta[] = [
-    ...(categoria !== "tiendas" ? paginas : []),
-    ...(!soloPaginas && categoria !== "paginas" ? PLANTILLAS.map(({ id }) => id) : []),
+    ...(tipoAlta !== "tienda" && categoria !== "tiendas" ? paginas : []),
+    ...(!soloPaginas && tipoAlta !== "pagina_web" && categoria !== "paginas" ? PLANTILLAS.map(({ id }) => id) : []),
   ];
 
   useEffect(() => {
@@ -109,12 +113,12 @@ export default function GaleriaAlta({
       <header className={estilos.encabezado}>
         {!retomando && !soloPaginas && !plantillasDemo && !contextoDashboard && <p className={estilos.paso}>Paso 1 de 3</p>}
         <h1>{contextoDashboard || plantillasDemo ? "Explora las plantillas" : "Elige tu plantilla"}</h1>
-        <p>{contextoDashboard ? "Explora todos los diseños. Aplica los compatibles a tu sitio actual y previsualiza los demás sin modificar tu contenido." : soloPaginas
+        <p>{contextoDashboard ? "Explora todos los diseños. Aplica los compatibles a tu sitio actual y previsualiza los demás sin modificar tu contenido." : tipoAlta==="tienda" ? "Elige el diseño de tu nueva tienda. Tu perfil conservará sus datos y su dirección." : tipoAlta==="pagina_web" ? "Elige el diseño de tu perfil. Tu tienda conservará sus datos y su dirección." : soloPaginas
           ? "Prueba otro diseño con tu contenido y revísalo antes de publicar."
           : "Para compartir enlaces o presentar tus servicios, elige una página gratis. Para vender productos, elige una tienda de pago."}</p>
       </header>
 
-      {!soloPaginas && (
+      {!soloPaginas && !tipoAlta && (
         <div role="group" aria-label="Filtrar plantillas" className={estilos.filtros}>
           {categorias.map(({ id, titulo, icono: Icono }) => (
             <button key={id} type="button" aria-pressed={categoria === id} onClick={() => setCategoria(id)}>
@@ -209,15 +213,15 @@ export default function GaleriaAlta({
                   <Monitor size={18} aria-hidden="true" />
                 </button>
               </div>
-              {contextoDashboard && !compatible && <p className={estilos.aviso}>Vista previa de otro tipo de sitio. La creación de un segundo sitio aún no está disponible.</p>}
+              {contextoDashboard && !compatible && <p className={estilos.aviso}>{accionOtroTipo ? "Este diseño corresponde a tu otro tipo de sitio." : "Vista previa de otro tipo de sitio. La creación de un segundo sitio aún no está disponible."}</p>}
               <button type="button" className={estilos.elegir} onClick={() => {
                 dialog.current?.close();
                 if (vista && compatible) {
                   if (!plantillasDemo) medir("plantilla_seleccionada");
                   onElegir(vista);
-                }
+                } else if (vista) accionOtroTipo?.ejecutar(vista);
               }}>
-                {contextoDashboard ? compatible ? "Probar en mi sitio" : "Volver a plantillas" : plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir tienda de pago" : "Usar esta plantilla"}
+                {contextoDashboard ? compatible ? "Probar en mi sitio" : accionOtroTipo?.texto ?? "Volver a plantillas" : plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir tienda de pago" : "Usar esta plantilla"}
               </button>
             </footer>
           </div>

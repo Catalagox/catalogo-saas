@@ -4,6 +4,8 @@ import { bloquearAltaTienda } from "@/lib/stripe/bloqueo-alta-tienda";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { clienteStripePertenece } from "@/lib/stripe/propietario-cliente";
 
 export const runtime = "nodejs";
 
@@ -94,14 +96,13 @@ async function obtenerCuenta() {
 
   if (authError || !user || !user.email) {
     return {
-      supabase,
       user: null,
       catalogo: null,
     };
   }
 
   const { data: catalogo, error: catalogoError } =
-    await supabase
+    await createAdminClient()
       .from("catalogos")
       .select("id, stripe_customer_id, tipo_sitio, pago_inicial_pendiente")
       .eq("user_id", user.id)
@@ -112,7 +113,7 @@ async function obtenerCuenta() {
     throw catalogoError;
   }
 
-  return { supabase, user, catalogo };
+  return { user, catalogo };
 }
 
 async function tieneSuscripcionEnCurso(
@@ -180,6 +181,9 @@ export async function GET() {
 
     const stripe = obtenerStripe();
 
+    if (!await clienteStripePertenece(stripe, catalogo.stripe_customer_id, user.id)) {
+      return NextResponse.json({ error: "No pudimos verificar el propietario de la facturación. Contacta con soporte." }, { status: 403 });
+    }
     const tieneSuscripcion =
       await tieneSuscripcionEnCurso(
         stripe,
@@ -215,7 +219,7 @@ export async function GET() {
 export async function POST(req: Request) {
   let bloqueo: Awaited<ReturnType<typeof bloquearAltaTienda>> = null;
   try {
-    const { supabase, user, catalogo } =
+    const { user, catalogo } =
       await obtenerCuenta();
 
     if (!user) {
@@ -354,13 +358,14 @@ export async function POST(req: Request) {
       );
 
       const { data: actualizado, error: updateError } =
-        await supabase
+        await createAdminClient()
           .from("catalogos")
           .update({
             stripe_customer_id: customer.id,
           })
           .eq("id", catalogo.id)
           .eq("user_id", user.id)
+          .eq("tipo_sitio", "tienda")
           .is("stripe_customer_id", null)
           .select("stripe_customer_id")
           .maybeSingle();
@@ -373,11 +378,12 @@ export async function POST(req: Request) {
         customerId = actualizado.stripe_customer_id;
       } else {
         const { data: vigente, error: readError } =
-          await supabase
+          await createAdminClient()
             .from("catalogos")
             .select("stripe_customer_id")
             .eq("id", catalogo.id)
             .eq("user_id", user.id)
+            .eq("tipo_sitio", "tienda")
             .single();
 
         if (readError || !vigente?.stripe_customer_id) {
@@ -389,6 +395,10 @@ export async function POST(req: Request) {
 
         customerId = vigente.stripe_customer_id;
       }
+    }
+
+    if (!await clienteStripePertenece(stripe, customerId, user.id)) {
+      return NextResponse.json({ error: "No pudimos verificar el propietario de la facturación. Contacta con soporte." }, { status: 403 });
     }
 
     // Protección contra suscripciones duplicadas.
