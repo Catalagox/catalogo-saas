@@ -105,6 +105,7 @@ async function obtenerCuenta() {
       .from("catalogos")
       .select("id, stripe_customer_id, tipo_sitio, pago_inicial_pendiente")
       .eq("user_id", user.id)
+      .eq("tipo_sitio", "tienda")
       .maybeSingle();
 
   if (catalogoError) {
@@ -419,6 +420,7 @@ export async function POST(req: Request) {
         if (
           session.mode !== "subscription" ||
           session.metadata?.supabaseUserId !== user.id ||
+          (session.metadata?.tiendaCatalogoId && session.metadata.tiendaCatalogoId !== catalogo.id) ||
           !session.url
         ) {
           return false;
@@ -442,6 +444,7 @@ export async function POST(req: Request) {
 
     const metadataStripe = {
       supabaseUserId: user.id,
+      tiendaCatalogoId: catalogo.id,
       planKey,
       planTipo: plan.planTipo,
       planIntervalo: plan.planIntervalo,

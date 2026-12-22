@@ -210,6 +210,7 @@ export async function POST(request: Request) {
           plan_vence_el
         `)
         .eq("user_id", user.id)
+        .eq("tipo_sitio", "tienda")
         .maybeSingle();
 
     if (catalogoError) {

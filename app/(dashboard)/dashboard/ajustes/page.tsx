@@ -19,6 +19,7 @@ export default function AjustesPage() {
   const [guardandoPais, setGuardandoPais] = useState(false);
   const [estadoPais, setEstadoPais] = useState<"guardado" | "error" | null>(null);
   const [esPagina, setEsPagina] = useState(false);
+  const [sitioId, setSitioId] = useState<string | null>(null);
   const [errorCarga, setErrorCarga] = useState(false);
   const [email, setEmail] = useState("");
   const [nombreMenu, setNombreMenu] = useState("");
@@ -41,6 +42,7 @@ export default function AjustesPage() {
       .from("catalogos")
       .select(
         `
+        id,
         nombre,
         slug,
         whatsapp,
@@ -52,6 +54,7 @@ export default function AjustesPage() {
       .single();
     if (error || !data) setErrorCarga(true);
     if (data) {
+      setSitioId(data.id);
       setEsPagina(data.tipo_sitio === "pagina_web");
       setNombreMenu(data.nombre || "");
       setWhatsapp(data.whatsapp || "");
@@ -78,7 +81,7 @@ export default function AjustesPage() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user || !sitioId) return;
     const slug = generarSlug(nombreMenu);
     const { error } = await supabase
       .from("catalogos")
@@ -86,7 +89,10 @@ export default function AjustesPage() {
         nombre: nombreMenu,
         slug,
       })
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .eq("id", sitioId)
+      .select("id")
+      .single();
     if (error) {
       if (error.message.includes("catalogos_slug_key")) {
         alert("Esa URL ya está en uso");
@@ -102,7 +108,7 @@ export default function AjustesPage() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) throw new Error("Tu sesión expiró. Inicia sesión nuevamente.");
+    if (!user || !sitioId) throw new Error("Recarga los ajustes e inicia sesión nuevamente.");
     const whatsappLimpio = whatsapp.replace(/\D/g, "");
     const { error } = await supabase
       .from("catalogos")
@@ -110,7 +116,10 @@ export default function AjustesPage() {
         whatsapp: whatsappLimpio,
         pais_code: paisCode, // 👈 NUEVO: Guardamos el código de país en Supabase
       })
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .eq("id", sitioId)
+      .select("id")
+      .single();
     if (error) {
       throw error;
     } else {
@@ -119,7 +128,7 @@ export default function AjustesPage() {
   };
   async function guardarPaisPagina(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    if (guardandoPais || paisCode === paisGuardado || !isCountryCode(paisCode)) return;
+    if (!sitioId || guardandoPais || paisCode === paisGuardado || !isCountryCode(paisCode)) return;
     setGuardandoPais(true);
     setEstadoPais(null);
     try {
@@ -130,6 +139,7 @@ export default function AjustesPage() {
         .update({ pais_code: paisCode })
         .eq("user_id", user.id)
         .eq("tipo_sitio", "pagina_web")
+        .eq("id", sitioId)
         .select("id")
         .single();
       if (error) throw error;

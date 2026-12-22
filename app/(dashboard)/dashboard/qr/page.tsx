@@ -75,7 +75,7 @@ export default function QRPage() {
   };
 
   async function actualizarDominio() {
-    if (!tiendaAnterior || !slug || guardandoSlug || nuevoFormato !== formato) return;
+    if (!sitioId || !tiendaAnterior || !slug || guardandoSlug || nuevoFormato !== formato) return;
     const destino = urlPublica(slug, false, formato, "linkes.bio");
     if (!window.confirm("¿Usar " + destino + " para compartir tu tienda y generar nuevos códigos QR?")) return;
     setGuardandoSlug(true);
@@ -86,7 +86,7 @@ export default function QRPage() {
       if (!user) throw new Error("Inicia sesión de nuevo para actualizar tu enlace.");
       const cambio = supabase.from("catalogos")
         .update({ dominio_enlace_publico: "linkes.bio" })
-        .eq("user_id", user.id).eq("tipo_sitio", "tienda").eq("slug", slug)
+        .eq("id", sitioId).eq("user_id", user.id).eq("tipo_sitio", "tienda").eq("slug", slug)
         .eq("formato_enlace_publico", formato);
       const consulta = dominio == null
         ? cambio.is("dominio_enlace_publico", null)
@@ -108,7 +108,7 @@ export default function QRPage() {
 
   async function guardarDireccion(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    if (!slug || guardandoSlug) return;
+    if (!sitioId || !slug || guardandoSlug) return;
     const direccion = esPagina ? normalizarDireccion(nuevoSlug) : slug;
     if (direccion !== slug && (direccion.length < 3 || direccion.length > 60 || direccion === "perfil" || rutasReservadas.has(direccion))) {
       setAvisoSlug({ texto: "Usa entre 3 y 60 caracteres y elige una dirección que no esté reservada.", error: true });
@@ -131,6 +131,7 @@ export default function QRPage() {
       if (!user) throw new Error("Tu sesión expiró. Inicia sesión nuevamente.");
       const { data, error } = await supabase.from("catalogos")
         .update({ ...(direccion === slug ? {} : { slug: direccion }), formato_enlace_publico: nuevoFormato })
+        .eq("id", sitioId)
         .eq("user_id", user.id)
         .eq("slug", slug)
         .eq("formato_enlace_publico", formato)

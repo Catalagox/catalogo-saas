@@ -11,9 +11,9 @@ export default async function PaginasPage() {
   if (errorUsuario || !user) redirect("/auth?redirect=%2Fdashboard%2Fpaginas");
 
   const { data: tienda, error: errorTienda } = await supabase
-    .from("catalogos").select("id, nombre").eq("user_id", user.id).maybeSingle();
+    .from("catalogos").select("id, nombre").eq("user_id", user.id).eq("tipo_sitio", "tienda").maybeSingle();
   if (errorTienda) throw new Error("No pudimos cargar tu tienda.");
-  if (!tienda) redirect("/onboarding?next=%2Fdashboard%2Fpaginas");
+  if (!tienda) redirect("/dashboard/sitios");
 
   const { data: paginas, error } = await supabase
     .from("paginas_tienda")

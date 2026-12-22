@@ -37,6 +37,7 @@ export default function NuevoProductoPage() {
         .from("catalogos")
         .select("id")
         .eq("user_id", user.id)
+        .eq("tipo_sitio", "tienda")
         .single();
 
       if (catalogoError) throw catalogoError;
@@ -46,6 +47,7 @@ export default function NuevoProductoPage() {
         .from("categorias")
         .select("id, nombre")
         .eq("user_id", user.id)
+        .eq("catalogo_id", catalogo.id)
         .order("nombre");
 
       if (categoriasError) throw categoriasError;

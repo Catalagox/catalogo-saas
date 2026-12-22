@@ -29,7 +29,7 @@ export default function CategoriasPage() {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) return;
+    if (!user) { setLoading(false); return; }
 
     setUserId(user.id);
 
@@ -37,6 +37,7 @@ export default function CategoriasPage() {
       .from("catalogos")
       .select("id")
       .eq("user_id", user.id)
+      .eq("tipo_sitio", "tienda")
       .single();
 
     if (catalogo) {
@@ -58,10 +59,11 @@ export default function CategoriasPage() {
   };
 
   const eliminarCategoria = async (id: string) => {
+    if (!catalogoId || !userId) return;
     const confirmar = confirm("¿Eliminar esta categoría?");
     if (!confirmar) return;
 
-    await supabase.from("categorias").delete().eq("id", id);
+    await supabase.from("categorias").delete().eq("id", id).eq("catalogo_id", catalogoId).eq("user_id", userId);
 
     if (catalogoId) cargarCategorias(catalogoId);
   };
@@ -72,12 +74,14 @@ export default function CategoriasPage() {
   };
 
   const guardarEdicion = async () => {
-    if (!editingId) return;
+    if (!editingId || !catalogoId || !userId) return;
 
     await supabase
       .from("categorias")
       .update({ nombre: nuevoNombre })
-      .eq("id", editingId);
+      .eq("id", editingId)
+      .eq("catalogo_id", catalogoId)
+      .eq("user_id", userId);
 
     setEditingId(null);
     setNuevoNombre("");

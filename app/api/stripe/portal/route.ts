@@ -22,6 +22,7 @@ export async function POST() {
       .from("catalogos")
       .select("stripe_customer_id")
       .eq("user_id", user.id)
+      .eq("tipo_sitio", "tienda")
       .maybeSingle();
 
     if (catalogoError) {

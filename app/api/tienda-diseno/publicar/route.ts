@@ -68,6 +68,7 @@ export async function POST(request: Request) {
       .from("catalogos")
       .select("id, plan_vence_el, subscription_status, pago_inicial_pendiente")
       .eq("user_id", user.id)
+      .eq("tipo_sitio", "tienda")
       .maybeSingle();
 
     if (errorCatalogo) throw errorCatalogo;

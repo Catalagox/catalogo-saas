@@ -1,3 +1,4 @@
+import { coincideVinculoTienda, idTiendaValido } from "@/lib/stripe/vinculo-tienda";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
@@ -161,13 +162,26 @@ export async function POST(req: Request) {
   async function buscarCatalogo(
     subscriptionId: string,
     customerId: string,
-    userId?: string
+    userId?: string,
+    tiendaCatalogoId?: string
   ): Promise<CatalogoStripe | null> {
+    // Los nuevos checkouts incluyen el sitio exacto. Nunca se usa otro sitio como respaldo.
+    if (tiendaCatalogoId) {
+      if (!idTiendaValido(tiendaCatalogoId)) throw new Error("ID de tienda inválido.");
+      const porSitio = await supabaseAdmin.from("catalogos").select(columnas)
+        .eq("id", tiendaCatalogoId).eq("tipo_sitio", "tienda").maybeSingle();
+      if (porSitio.error) throw porSitio.error;
+      if (!porSitio.data) return null;
+      const tienda = porSitio.data as CatalogoStripe;
+      if (!coincideVinculoTienda(tienda, tiendaCatalogoId, customerId, userId)) throw new Error("El cliente o propietario no coincide con la tienda.");
+      return tienda;
+    }
     // Primero buscamos la suscripción exacta.
     const vinculada = await supabaseAdmin
       .from("catalogos")
       .select(columnas)
       .eq("stripe_subscription_id", subscriptionId)
+      .eq("tipo_sitio", "tienda")
       .maybeSingle();
 
     if (vinculada.error) {
@@ -190,6 +204,7 @@ export async function POST(req: Request) {
         .from("catalogos")
         .select(columnas)
         .eq("user_id", userId)
+        .eq("tipo_sitio", "tienda")
         .maybeSingle();
 
       if (porUsuario.error) {
@@ -212,6 +227,7 @@ export async function POST(req: Request) {
       .from("catalogos")
       .select(columnas)
       .eq("stripe_customer_id", customerId)
+      .eq("tipo_sitio", "tienda")
       .maybeSingle();
 
     if (porCliente.error) {
@@ -276,7 +292,8 @@ export async function POST(req: Request) {
     const catalogo = await buscarCatalogo(
       subscription.id,
       customerId,
-      userId
+      userId,
+      subscription.metadata?.tiendaCatalogoId
     );
 
     if (!catalogo) {
@@ -381,7 +398,8 @@ export async function POST(req: Request) {
     let query = supabaseAdmin
       .from("catalogos")
       .update(updateData)
-      .eq("id", catalogo.id);
+      .eq("id", catalogo.id)
+      .eq("tipo_sitio", "tienda");
 
     // Evita que dos eventos sobrescriban el vínculo simultáneamente.
     if (subscriptionAnterior === null) {

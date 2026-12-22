@@ -348,6 +348,7 @@ try {
     .select("suscripcion_activa")
     .eq("id", catalogoId)
     .eq("user_id", userId)
+    .eq("tipo_sitio", "tienda")
     .single();
 
   if (catalogoError || !catalogo) {
@@ -890,6 +891,7 @@ export default function CreateProductForm({
         .select("suscripcion_activa")
         .eq("id", catalogoId)
         .eq("user_id", userId)
+        .eq("tipo_sitio", "tienda")
         .single();
 
       if (catalogoError) {

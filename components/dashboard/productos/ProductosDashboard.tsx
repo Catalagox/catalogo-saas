@@ -36,6 +36,8 @@ export type Producto = {
 
 export default function ProductosDashboard() {
   const [userId, setUserId] = useState<string | null>(null);
+  const [catalogoId, setCatalogoId] = useState<string | null>(null);
+  const [errorCarga, setErrorCarga] = useState("");
 
   const [productos, setProductos] = useState<Producto[]>(
     []
@@ -73,13 +75,11 @@ export default function ProductosDashboard() {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) return;
+    if (!user) { setErrorCarga("Inicia sesión para gestionar tus productos."); setLoading(false); return; }
 
     setUserId(user.id);
 
-    await cargarDatos(user.id);
-
-    setLoading(false);
+    try { await cargarDatos(user.id); } catch { setErrorCarga("No pudimos cargar los productos de tu tienda."); } finally { setLoading(false); }
   };
 
   // ==================================================
@@ -91,11 +91,15 @@ export default function ProductosDashboard() {
     // 1. CÓDIGO DE PAÍS
     // ----------------------------------------------
 
-    const { data: catData } = await supabase
+    const { data: catData, error: errorTienda } = await supabase
       .from("catalogos")
-      .select("pais_code")
+      .select("id, pais_code")
       .eq("user_id", uid)
+      .eq("tipo_sitio", "tienda")
       .single();
+
+    if(errorTienda || !catData) throw new Error("No encontramos tu tienda.");
+    setCatalogoId(catData.id);
 
     if (catData?.pais_code) {
       setPaisCode(catData.pais_code);
@@ -110,6 +114,7 @@ export default function ProductosDashboard() {
         .from("productos")
         .select("*")
         .eq("user_id", uid)
+        .eq("catalogo_id", catData.id)
         .order("nombre", {
           ascending: true,
         });
@@ -130,6 +135,7 @@ export default function ProductosDashboard() {
         .from("categorias")
         .select("*")
         .eq("user_id", uid)
+        .eq("catalogo_id", catData.id)
         .order("nombre", {
           ascending: true,
         });
@@ -141,6 +147,8 @@ export default function ProductosDashboard() {
       );
     }
 
+    if (productosError || categoriasError) throw new Error("No pudimos cargar los productos.");
+    setErrorCarga("");
     setProductos(prod || []);
     setCategorias(cat || []);
   };
@@ -196,6 +204,7 @@ export default function ProductosDashboard() {
   // ==================================================
 
   const eliminarProducto = async (id: string) => {
+    if (!catalogoId || !userId || !productos.some(p=>p.id===id)) return;
     if (
       !confirm(
         "¿Estás seguro de eliminar este producto? Esta acción no se puede deshacer."
@@ -209,20 +218,17 @@ export default function ProductosDashboard() {
       const productoAEliminar =
         productos.find((p) => p.id === id);
 
-      // 2. Borrar imagen si existe
-      if (productoAEliminar?.imagen_url) {
-        await borrarArchivoStorage(
-          productoAEliminar.imagen_url
-        );
-      }
-
       // 3. Eliminar producto
       const { error } = await supabase
         .from("productos")
         .delete()
-        .eq("id", id);
+        .eq("id", id)
+        .eq("catalogo_id", catalogoId)
+        .eq("user_id", userId)
+        .select("id").single();
 
       if (!error) {
+        if (productoAEliminar?.imagen_url) await borrarArchivoStorage(productoAEliminar.imagen_url);
         setProductos(
           productos.filter((p) => p.id !== id)
         );
@@ -249,6 +255,7 @@ export default function ProductosDashboard() {
   const cambiarDisponibilidad = async (
     producto: Producto
   ) => {
+    if (!catalogoId || !userId) return;
     const nuevoEstado =
       !producto.disponible;
 
@@ -268,10 +275,13 @@ export default function ProductosDashboard() {
       .update({
         disponible: nuevoEstado,
       })
-      .eq("id", producto.id);
+      .eq("id", producto.id)
+      .eq("catalogo_id", catalogoId)
+      .eq("user_id", userId)
+      .select("id").single();
 
     if (error) {
-      cargarDatos(userId!);
+      void cargarDatos(userId).catch(()=>setErrorCarga("No pudimos recargar tus productos."));
 
       alert(
         "Error al actualizar disponibilidad"
@@ -369,7 +379,7 @@ export default function ProductosDashboard() {
   // ==================================================
 
   const guardarEdicion = async () => {
-    if (!editingProduct) return;
+    if (!editingProduct || !catalogoId || !userId) return;
 
     try {
       setLoading(true);
@@ -390,20 +400,6 @@ export default function ProductosDashboard() {
 
       const imagen_url =
         await subirImagen();
-
-      // ----------------------------------------------
-      // BORRAR FOTO ANTERIOR
-      // ----------------------------------------------
-
-      if (
-        newImageFile &&
-        fotoViejaUrl &&
-        imagen_url !== fotoViejaUrl
-      ) {
-        await borrarArchivoStorage(
-          fotoViejaUrl
-        );
-      }
 
       // ----------------------------------------------
       // GUARDAR PRODUCTO EN SUPABASE
@@ -438,10 +434,27 @@ export default function ProductosDashboard() {
             editingProduct.stock ??
             null,
         })
-        .eq("id", editingProduct.id);
+        .eq("id", editingProduct.id)
+        .eq("catalogo_id", catalogoId)
+        .eq("user_id", userId)
+        .select("id").single();
 
       if (error) {
         throw error;
+      }
+
+      // ----------------------------------------------
+      // BORRAR FOTO ANTERIOR
+      // ----------------------------------------------
+
+      if (
+        newImageFile &&
+        fotoViejaUrl &&
+        imagen_url !== fotoViejaUrl
+      ) {
+        await borrarArchivoStorage(
+          fotoViejaUrl
+        );
       }
 
       // ----------------------------------------------
@@ -454,7 +467,7 @@ export default function ProductosDashboard() {
       // RECARGAR PRODUCTOS
       // ----------------------------------------------
 
-      await cargarDatos(userId!);
+      await cargarDatos(userId);
 
       alert(
         "Producto editado exitosamente"
@@ -514,6 +527,14 @@ export default function ProductosDashboard() {
   // ==================================================
   // LOADING
   // ==================================================
+
+  if (errorCarga) return (
+    <section role="alert" className="rounded-xl border border-[var(--border-card)] p-5">
+      <h1 className="font-bold">Productos no disponibles</h1>
+      <p className="mt-2 text-sm">{errorCarga}</p>
+      <button type="button" onClick={()=>window.location.reload()} className="mt-4 rounded-lg bg-[#1ed760] px-4 py-2 font-semibold text-[#092713]">Reintentar</button>
+    </section>
+  );
 
   if (
     loading &&

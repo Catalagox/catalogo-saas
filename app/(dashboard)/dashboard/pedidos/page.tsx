@@ -80,10 +80,11 @@ export default async function PedidosPage() {
     .from("catalogos")
     .select("id, nombre")
     .eq("user_id", user.id)
+    .eq("tipo_sitio", "tienda")
     .maybeSingle();
 
   if (catalogoError) throw new Error("No pudimos consultar tu tienda.");
-  if (!catalogo) redirect("/onboarding?next=%2Fdashboard%2Fpedidos");
+  if (!catalogo) redirect("/dashboard/sitios");
 
   const { data, error } = await supabase
     .from("pedidos")

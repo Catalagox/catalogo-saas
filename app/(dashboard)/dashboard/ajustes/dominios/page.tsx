@@ -240,6 +240,7 @@ export default function DominiosPage() {
           .from("catalogos")
           .select("id")
           .eq("user_id", user.id)
+          .eq("tipo_sitio", "tienda")
           .maybeSingle();
 
       if (catalogoError) {

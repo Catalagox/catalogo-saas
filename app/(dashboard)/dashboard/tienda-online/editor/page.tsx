@@ -75,6 +75,7 @@ export default async function EditorDisenoPage({
       youtube
     `)
     .eq("user_id", user.id)
+    .eq("tipo_sitio", "tienda")
     .maybeSingle();
 
   if (errorCatalogo) {

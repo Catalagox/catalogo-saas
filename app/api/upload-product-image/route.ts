@@ -68,6 +68,7 @@ export async function POST(req: Request) {
         .select("id, user_id, suscripcion_activa, plan_tipo")
         .eq("id", catalogoId)
         .eq("user_id", user.id)
+        .eq("tipo_sitio", "tienda")
         .single();
 
     if (catalogoError || !catalogo) {

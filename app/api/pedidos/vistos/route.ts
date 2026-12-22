@@ -35,6 +35,7 @@ export async function PATCH(request: Request) {
       .from("catalogos")
       .select("id")
       .eq("user_id", user.id)
+      .eq("tipo_sitio", "tienda")
       .maybeSingle();
     if (tiendaError) throw tiendaError;
     if (!catalogo) return NextResponse.json({ error: "Tienda no encontrada." }, { status: 404 });
