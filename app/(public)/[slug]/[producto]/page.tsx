@@ -316,7 +316,9 @@ export default async function ProductoPage({ params }: PageProps) {
 
   try {
     const { error } = await supabase.from("estadisticas").insert({
-      user_id: catalogo.user_id,
+      user_id: catalogoDB.user_id,
+      catalogo_id: catalogoDB.id,
+      entidad_id: producto.id,
       tipo: "producto_view",
     });
 

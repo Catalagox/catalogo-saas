@@ -201,13 +201,14 @@ const getCategoriasConProductos = cache(async (catalogoId: string) => {
   return data;
 });
 
-async function registrarEstadistica(userId: string, isQr: boolean) {
+async function registrarEstadistica(catalogoId: string, userId: string, isQr: boolean) {
   try {
     const supabase = await createClient();
 
     const inserts = [
       {
         user_id: userId,
+        catalogo_id: catalogoId,
         tipo: "menu_view",
       },
     ];
@@ -215,6 +216,7 @@ async function registrarEstadistica(userId: string, isQr: boolean) {
     if (isQr) {
       inserts.push({
         user_id: userId,
+        catalogo_id: catalogoId,
         tipo: "qr_scan",
       });
     }
@@ -426,7 +428,7 @@ export default async function TiendaPage({ params, searchParams }: PageProps) {
     logo: catalogoDB.logoUrl,
   };
 
-  await registrarEstadistica(catalogo.user_id, Boolean(qr));
+  await registrarEstadistica(catalogoDB.id, catalogoDB.user_id, Boolean(qr));
 
   const slugTienda = catalogo.slug || slug;
   const urlTienda = await canonica(slugTienda) ?? obtenerUrlTienda(host, slugTienda);

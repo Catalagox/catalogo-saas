@@ -67,6 +67,8 @@ export default function TiendaClient({
           .from("estadisticas")
           .insert({
             user_id: tienda.user_id,
+            catalogo_id: tienda.id,
+            entidad_id: categoriaId,
             tipo: "categoria_view",
           });
 
