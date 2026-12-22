@@ -24,3 +24,19 @@ test("las ofertas no sugieren convertir una tienda cuando multisitio está activ
   assert.match(read("components/marketing/suscripcion/SuscripcionClient.tsx"),/router.push\("\/onboarding\?nuevo=tienda"\)/);
   assert.match(read("app/(marketing)/suscripcion/perfil-plus/page.tsx"),/onboarding\?nuevo=pagina_web/);
 });
+
+test("la RPC antigua queda retirada dentro de la migración sin conceder trial",()=>{
+  const inicio=sql.indexOf("create or replace function public.completar_onboarding(");
+  const fin=sql.indexOf("-- Comprobaciones de seguridad",inicio);
+  assert.ok(inicio>sql.indexOf("begin;") && fin>inicio && fin<sql.indexOf("create unique index"));
+  const bloque=sql.slice(inicio,fin);
+  assert.match(bloque,/returns public\.catalogos/);
+  assert.match(bloque,/raise exception using errcode = '0A000'/);
+  assert.match(bloque,/from public, anon, authenticated, service_role/);
+  assert.doesNotMatch(bloque,/\b(insert|update|delete)\b/i);
+  assert.match(sql,/p\.prosrc ilike '%completar_onboarding%'/);
+  assert.match(sql,/d\.refobjid = v_legacy and d\.deptype = 'n'/);
+  const alta=read("components/auth/OnboardingForm.tsx");
+  assert.match(alta,/rpc\("crear_sitio_con_dominio"/);
+  assert.doesNotMatch(alta,/completar_onboarding/);
+});

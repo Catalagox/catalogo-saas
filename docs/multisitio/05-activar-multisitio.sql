@@ -4,6 +4,58 @@ begin;
 set local lock_timeout = '8s';
 lock table public.catalogos in share row exclusive mode;
 
+-- Retirar el alta heredada de prueba gratuita, detectada en producción.
+-- La función actual del formulario es crear_sitio_con_dominio.
+do $$
+declare
+  v_legacy oid := to_regprocedure('public.completar_onboarding(text,text)');
+begin
+  if v_legacy is null then
+    raise exception 'No se encuentra la función heredada del diagnóstico.';
+  end if;
+  if exists (
+    select 1 from pg_proc p
+    where p.oid <> v_legacy
+      and p.prokind in ('f','p')
+      and p.prosrc ilike '%completar_onboarding%'
+  ) or exists (
+    select 1 from pg_depend d
+    where d.refclassid = 'pg_proc'::regclass
+      and d.refobjid = v_legacy and d.deptype = 'n'
+  ) then
+    raise exception 'Otra función u objeto usa completar_onboarding; revisar antes de continuar.';
+  end if;
+end;
+$$;
+
+create or replace function public.completar_onboarding(
+  p_nombre text, p_pais_code text
+)
+returns public.catalogos
+language plpgsql security invoker set search_path = ''
+as $$
+begin
+  raise exception using errcode = '0A000',
+    message = 'Este proceso de alta está retirado. Usa el formulario actual de Linkes.bio.';
+end;
+$$;
+
+revoke all on function public.completar_onboarding(text,text)
+from public, anon, authenticated, service_role;
+
+do $$
+begin
+  if exists (
+    select 1 from (values ('anon'),('authenticated'),('service_role')) r(rol)
+    where has_function_privilege(
+      r.rol::name, 'public.completar_onboarding(text,text)', 'EXECUTE'
+    )
+  ) then
+    raise exception 'La función antigua conserva permisos heredados; revisión necesaria.';
+  end if;
+end;
+$$;
+
 -- Comprobaciones de seguridad y esquema antes de modificar el índice.
 do $$
 declare otras text;
