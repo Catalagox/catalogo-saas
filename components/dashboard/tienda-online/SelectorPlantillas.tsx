@@ -18,6 +18,7 @@ interface SelectorPlantillasProps {
   plantillaBorrador: PlantillaId;
   borradorUpdatedAt: string;
   catalogoId: string;
+  plantillaInicial?: PlantillaId;
 }
 const RUTA_EDITOR = "/dashboard/tienda-online/editor";
 // Las rutas de public se utilizan sin escribir "public".
@@ -72,10 +73,11 @@ export default function SelectorPlantillas({
   plantillaBorrador,
   borradorUpdatedAt,
   catalogoId,
+  plantillaInicial,
 }: SelectorPlantillasProps) {
   const router = useRouter();
   const [seleccion, setSeleccion] =
-    useState<DefinicionPlantilla | null>(null);
+    useState<DefinicionPlantilla | null>(() => plantillas.find(p => p.id === plantillaInicial) ?? null);
   const [guardando, setGuardando] = useState(false);
   const [actualizando, iniciarActualizacion] = useTransition();
   const [error, setError] = useState("");
@@ -100,7 +102,14 @@ export default function SelectorPlantillas({
   useEffect(() => {
     const dialogo = dialogoRef.current;
     if (!dialogo) return;
-    if (seleccion && !dialogo.open) dialogo.showModal();
+    if (seleccion && !dialogo.open) {
+      dialogo.showModal();
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("plantilla")) {
+        url.searchParams.delete("plantilla");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+    }
     else if (!seleccion && dialogo.open) dialogo.close();
   }, [seleccion]);
 

@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { esSlugSubdominio, normalizarDireccion, rutasReservadas, urlPublica } from "@/lib/sitios/direccion-publica";
+import { useEffect, useState, type FormEvent } from "react";
+import { esSlugSubdominio, normalizarDireccion, rutasReservadas, urlCodigoQR, urlPublica } from "@/lib/sitios/direccion-publica";
 import { supabase } from "@/lib/supabaseClient";
-import QRCode from "react-qr-code";
-import { toPng } from "html-to-image";
+import QrStudio from "@/components/dashboard/QrStudio";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import {
   Share2,
-  Download,
   ExternalLink,
   Copy,
   Check,
@@ -33,16 +31,7 @@ export default function QRPage() {
   const [copiado, setCopiado] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
 
-  const [colorQR, setColorQR] = useState("#10291c");
-  const [fondoQR, setFondoQR] = useState("#ffffff");
-  const [marcoQR, setMarcoQR] = useState(false);
-  const luminancia = (hex: string) => {
-    const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-      .map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
-    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-  };
-  const contrasteValido = (luminancia(fondoQR) + 0.05) / (luminancia(colorQR) + 0.05) >= 4.5;
-  const qrRef = useRef<HTMLDivElement>(null);
+  const [sitioId, setSitioId] = useState("");
 
   useEffect(() => {
     cargarQR();
@@ -57,7 +46,7 @@ export default function QRPage() {
 
     const { data, error } = await supabase
       .from("catalogos")
-      .select("slug, tipo_sitio, formato_enlace_publico, dominio_enlace_publico")
+      .select("id, slug, tipo_sitio, formato_enlace_publico, dominio_enlace_publico")
       .eq("user_id", user.id)
       .single();
 
@@ -78,6 +67,7 @@ export default function QRPage() {
     setEsPagina(pagina);
     setDominio(data.dominio_enlace_publico);
     setSlug(data.slug);
+    setSitioId(data.id);
     const formatoGuardado = data.formato_enlace_publico === "subdominio" ? "subdominio" : "ruta";
     setFormato(formatoGuardado);
     setNuevoFormato(formatoGuardado);
@@ -288,25 +278,6 @@ export default function QRPage() {
     }
   };
 
-  const descargarQR = async () => {
-    if (!qrRef.current || !contrasteValido) return;
-
-    try {
-      const dataUrl = await toPng(qrRef.current, {
-        cacheBust: true,
-        pixelRatio: 3,
-      });
-
-      const link = document.createElement("a");
-      link.download = `qr-${slug}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch (error) {
-      console.error("ERROR DESCARGANDO QR:", error);
-      alert("Error al descargar QR");
-    }
-  };
-
   const shareLinks = {
     whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(
       `${textoCompartir}\n\n${urlMenu}`,
@@ -325,7 +296,7 @@ export default function QRPage() {
         showBackButton={true}
       />
 
-      <div className="bg-[var(--bg-card)] border border-[var(--border-card)] rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-card)] rounded-2xl p-3 sm:p-6 text-center shadow-sm">
         {tiendaAnterior && (
           <section className="mx-auto mb-7 max-w-md rounded-xl border border-emerald-600/40 bg-emerald-500/10 p-4 text-left">
             <h2 className="text-lg font-bold">Actualiza tu enlace gratis</h2>
@@ -357,33 +328,12 @@ export default function QRPage() {
             <a href={urlMenu} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl border border-[var(--border-card)] px-4 py-3 text-sm font-semibold"><ExternalLink size={18}/> Ver sitio</a>
           </div>
         </section>
-        <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-          <section className="min-w-0 rounded-2xl border border-[var(--border-card)] p-4 text-left sm:p-6">
-            <h2 className="text-lg font-bold">Personaliza tu enlace</h2>
-            <p className="mb-5 mt-1 text-sm text-[var(--text-secondary)]">Elige la dirección y el formato que quieres compartir.</p>
-            {formularioDireccion}
-          </section>
-          <section className="min-w-0 rounded-2xl border border-[var(--border-card)] p-4 sm:p-6">
-            <h2 className="text-lg font-bold">Tu código QR</h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">Ideal para tarjetas, carteles y redes sociales.</p>
-            <div ref={qrRef} style={{backgroundColor:fondoQR, color:colorQR, padding:32, borderRadius:marcoQR?16:0}} className="mx-auto my-5 w-fit max-w-full">
-              <QRCode value={urlMenu} size={200} level="H" style={{width:"100%",height:"auto",maxWidth:200}} bgColor={fondoQR} fgColor={colorQR} />
-              {marcoQR && <p className="mt-4 text-center text-sm font-bold">Escanéame</p>}
-            </div>
-            <div className="rounded-xl border border-[var(--border-card)] p-4 text-left space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Personaliza tu QR</h3><button type="button" className="text-sm underline" onClick={()=>{setColorQR("#10291c");setFondoQR("#ffffff");setMarcoQR(false);}}>Restablecer</button></div>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="min-w-0 text-sm">Color del código<input type="color" value={colorQR} onChange={e=>setColorQR(e.target.value)} className="mt-2 block h-10 w-full cursor-pointer rounded-lg" /></label>
-                <label className="min-w-0 text-sm">Color del fondo<input type="color" value={fondoQR} onChange={e=>setFondoQR(e.target.value)} className="mt-2 block h-10 w-full cursor-pointer rounded-lg" /></label>
-              </div>
-              <div className="flex flex-wrap gap-2">{[["Clásico","#000000","#ffffff"],["Linkes","#10291c","#e5f8ec"],["Azul","#12346b","#ffffff"],["Violeta","#492478","#fff7ff"]].map(([nombre,fg,bg])=><button key={nombre} type="button" onClick={()=>{setColorQR(fg);setFondoQR(bg);}} className="rounded-lg border border-[var(--border-card)] px-3 py-2 text-xs font-semibold">{nombre}</button>)}</div>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={marcoQR} onChange={e=>setMarcoQR(e.target.checked)}/> Añadir tarjeta con texto Escanéame</label>
-              {!contrasteValido && <p role="alert" className="text-sm text-red-500">Elige un código oscuro sobre un fondo claro para mejorar la lectura.</p>}
-            </div>
-            <button type="button" disabled={!contrasteValido} onClick={descargarQR} className="mt-4 mx-auto flex w-full items-center justify-center gap-2 rounded-xl bg-[#1ed760] text-[#092713] px-4 py-3 text-sm font-bold disabled:opacity-50"><Download size={18}/> Descargar PNG personalizado</button>
-            <p className="mt-3 text-xs text-[var(--text-secondary)]">Prueba el QR con la cámara antes de imprimirlo.</p>
-          </section>
-        </div>
+        <section className="mb-5 min-w-0 rounded-2xl border border-[var(--border-card)] p-4 text-left sm:p-6">
+          <h2 className="text-lg font-bold">Personaliza tu enlace</h2>
+          <p className="mb-5 mt-1 text-sm text-[var(--text-secondary)]">Elige la dirección y el formato que quieres compartir.</p>
+          {formularioDireccion}
+        </section>
+        {sitioId && <QrStudio key={sitioId} sitioId={sitioId} url={urlCodigoQR(urlMenu, esPagina)} slug={slug}/>}
         <section className="mt-6 text-left">
           <h2 className="text-lg font-bold">Comparte tu sitio</h2>
           <p className="mb-4 mt-1 text-sm text-[var(--text-secondary)]">Llega a más personas desde tus redes favoritas.</p>

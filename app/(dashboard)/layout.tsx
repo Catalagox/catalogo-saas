@@ -298,6 +298,7 @@ export default function DashboardLayout({
     pathname === "/dashboard/qr" ||
     pathname === "/dashboard/ajustes" ||
     pathname === "/dashboard/plantillas" ||
+    pathname === "/dashboard/sitios" ||
     pathname === "/dashboard/perfil-plus" ||
     pathname === "/dashboard/estadistica" ? (
       children

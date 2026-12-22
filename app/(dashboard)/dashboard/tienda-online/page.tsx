@@ -64,7 +64,9 @@ function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return valor !== null && typeof valor === "object" && !Array.isArray(valor);
 }
 
-export default async function TiendaOnlinePage() {
+export default async function TiendaOnlinePage({ searchParams }: { searchParams: Promise<{ plantilla?: string }> }) {
+  const { plantilla: plantillaSolicitada } = await searchParams;
+  const plantillaInicial = esPlantillaId(plantillaSolicitada) ? plantillaSolicitada : undefined;
   const supabase = await createClient();
 
   const {
@@ -115,6 +117,7 @@ export default async function TiendaOnlinePage() {
     )
 
     .eq("user_id", user.id)
+    .eq("tipo_sitio", "tienda")
 
     .maybeSingle();
 
@@ -125,7 +128,7 @@ export default async function TiendaOnlinePage() {
   }
 
   if (!catalogo) {
-    redirect("/onboarding?next=%2Fdashboard%2Ftienda-online");
+    redirect("/dashboard/sitios");
   }
 
   if (catalogo.pago_inicial_pendiente) redirect("/onboarding");
@@ -493,7 +496,8 @@ export default async function TiendaOnlinePage() {
         </p>
 
         <SelectorPlantillas
-          key={`${tienda.id}-${borrador.updated_at}`}
+          key={`${tienda.id}-${borrador.updated_at}-${plantillaInicial ?? ""}`}
+          plantillaInicial={plantillaInicial}
           plantillas={PLANTILLAS.map((plantilla) =>
             obtenerPlantilla(plantilla.id),
           )}

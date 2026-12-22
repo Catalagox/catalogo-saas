@@ -270,3 +270,6 @@
 
 :global(.dashboard-theme) .galeria { --fondo: var(--bg-main); --superficie: var(--bg-card); --texto: var(--text-primary); --secundario: var(--text-secondary); --borde: var(--border-card); --acento: var(--dashboard-logo-color); --seleccion: var(--bg-tertiary); padding: 0; color-scheme: light; }
 :global(.dashboard-theme[data-theme="dark"]) .galeria { color-scheme: dark; }
+
+.aviso { flex: 1 1 220px; font-size: .85rem; color: var(--secundario); }
+:global(.dashboard-theme) .galeria { --boton: #1ed760; --texto-boton: #092713; }

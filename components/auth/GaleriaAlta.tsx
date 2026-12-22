@@ -55,7 +55,9 @@ export default function GaleriaAlta({
   plantillasDemo,
   vistaInicial = null,
   categoriaInicial = "todas",
+  contextoDashboard,
 }: {
+  contextoDashboard?: "pagina_web" | "tienda";
   categoriaInicial?: (typeof categorias)[number]["id"];
   retomando?: boolean;
   soloPaginas?: boolean;
@@ -75,6 +77,7 @@ export default function GaleriaAlta({
   const plantilla = typeof vista === "object" ? vista : opciones.find((opcion) => opcion.id === vista);
   const demo = typeof vista === "string" && vista !== "bienvenida" ? obtenerDemoPlantilla(vista) : null;
   const vistaPagina = vista === "bienvenida" || (vista && typeof vista === "object") ? vista : null;
+  const compatible = !contextoDashboard || Boolean(vistaPagina) === (contextoDashboard === "pagina_web");
   const selecciones: PlantillaAlta[] = [
     ...(categoria !== "tiendas" ? paginas : []),
     ...(!soloPaginas && categoria !== "paginas" ? PLANTILLAS.map(({ id }) => id) : []),
@@ -102,11 +105,11 @@ export default function GaleriaAlta({
   }, [vista]);
 
   return (
-    <div className={`${estilos.galeria}${!soloPaginas && !plantillasDemo ? ` ${estilos.galeriaRegistro}` : ""}`}>
+    <div className={`${estilos.galeria}${!soloPaginas && !plantillasDemo && !contextoDashboard ? ` ${estilos.galeriaRegistro}` : ""}`}>
       <header className={estilos.encabezado}>
-        {!retomando && !soloPaginas && !plantillasDemo && <p className={estilos.paso}>Paso 1 de 3</p>}
-        <h1>{plantillasDemo ? "Explora las plantillas" : "Elige tu plantilla"}</h1>
-        <p>{soloPaginas
+        {!retomando && !soloPaginas && !plantillasDemo && !contextoDashboard && <p className={estilos.paso}>Paso 1 de 3</p>}
+        <h1>{contextoDashboard || plantillasDemo ? "Explora las plantillas" : "Elige tu plantilla"}</h1>
+        <p>{contextoDashboard ? "Explora todos los diseños. Aplica los compatibles a tu sitio actual y previsualiza los demás sin modificar tu contenido." : soloPaginas
           ? "Prueba otro diseño con tu contenido y revísalo antes de publicar."
           : "Para compartir enlaces o presentar tus servicios, elige una página gratis. Para vender productos, elige una tienda de pago."}</p>
       </header>
@@ -160,7 +163,7 @@ export default function GaleriaAlta({
             </div>
             <button type="button" className="w-full py-3 text-left" onClick={() => { setDispositivo("movil"); setVista(seleccion); }}>
               <span className="block font-bold">{opcion.nombre}</span>
-              <span className="text-sm text-[var(--acento)]">Ver vista previa →</span>
+              <span className="text-sm text-[var(--acento)]">{contextoDashboard && Boolean(pagina) !== (contextoDashboard === "pagina_web") ? "Explorar diseño →" : "Ver vista previa →"}</span>
             </button>
             </article>
           );
@@ -206,14 +209,15 @@ export default function GaleriaAlta({
                   <Monitor size={18} aria-hidden="true" />
                 </button>
               </div>
+              {contextoDashboard && !compatible && <p className={estilos.aviso}>Vista previa de otro tipo de sitio. La creación de un segundo sitio aún no está disponible.</p>}
               <button type="button" className={estilos.elegir} onClick={() => {
                 dialog.current?.close();
-                if (vista) {
+                if (vista && compatible) {
                   if (!plantillasDemo) medir("plantilla_seleccionada");
                   onElegir(vista);
                 }
               }}>
-                {plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir tienda de pago" : "Usar esta plantilla"}
+                {contextoDashboard ? compatible ? "Probar en mi sitio" : "Volver a plantillas" : plantillasDemo ? "Crear cuenta" : soloPaginas ? "Probar en el editor" : demo ? retomando ? "Ver opciones de pago" : "Elegir tienda de pago" : "Usar esta plantilla"}
               </button>
             </footer>
           </div>

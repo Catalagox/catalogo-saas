@@ -1,6 +1,6 @@
 "use client";
 
-import { urlPublica } from "@/lib/sitios/direccion-publica";
+import { urlCodigoQR, urlPublica } from "@/lib/sitios/direccion-publica";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -21,6 +21,7 @@ import {
   AlertCircle,
   RefreshCw,
   Crown,
+  Layers,
 } from "lucide-react";
 type Catalogo = {
   id: string;
@@ -192,7 +193,7 @@ export default function DashboardPage() {
   value: "Plantillas disponibles",
   subtext: "Explora los diseños y elige el estilo de tu tienda",
   highlight: false,
-  action: () => irA("/dashboard/tienda-online#plantillas-disponibles"),
+  action: () => irA("/dashboard/plantillas"),
 },
     {
       icon: <Tags className="h-5 w-5" />,
@@ -244,7 +245,7 @@ export default function DashboardPage() {
     <div className={ui.panel}>
       <header className={ui.top}>
         <div><h1>Mi panel</h1><p className={ui.subtitle}>Gestiona tu presencia digital desde un solo lugar.</p></div>
-        <Link href={esTienda ? "/suscripcion" : "/suscripcion/perfil-plus"}><Crown size={17}/>Planes</Link>
+        <div className={ui.topActions}><Link href="/dashboard/sitios"><Layers size={17}/> Mis sitios</Link><Link href={esTienda ? "/suscripcion" : "/suscripcion/perfil-plus"}><Crown size={17}/>Planes</Link></div>
       </header>
       <section className={ui.hero} aria-label="Mi sitio">
         <div className={ui.info}>
@@ -261,7 +262,7 @@ export default function DashboardPage() {
           </div>
           <span role="status">{copia==="Copiado" ? <span className="sr-only">Enlace copiado</span> : copia}</span>
         </div>
-        {visible && <Link href="/dashboard/qr" className={ui.qr} aria-label="Abrir enlace y código QR"><QRCode value={url} size={120} fgColor="#0a3227"/><span>Mi código QR</span></Link>}
+        {visible && <Link href="/dashboard/qr" className={ui.qr} aria-label="Abrir enlace y código QR"><QRCode value={urlCodigoQR(url, !esTienda)} size={120} fgColor="#0a3227"/><span>Mi código QR</span></Link>}
       </section>
         {esTienda && catalogo.slug && catalogo.slug !== "perfil" &&
           (!catalogo.dominio_enlace_publico || catalogo.dominio_enlace_publico === "catalagox.com") && (

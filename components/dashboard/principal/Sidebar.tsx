@@ -8,6 +8,8 @@ import SelectorTema from "@/components/dashboard/principal/SelectorTema";
 import { usePedidosNotificaciones } from "@/components/dashboard/pedidos/PedidosNotificaciones";
 import {
   LayoutDashboard,
+  Layers,
+  LockKeyhole,
   PanelsTopLeft,
   Package,
   ShoppingBag,
@@ -39,6 +41,7 @@ type Props = {
 };
 const links = [
   { name: "Principal", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Mis sitios", href: "/dashboard/sitios", icon: Layers },
   {
     name: "Agregar producto",
     href: "/dashboard/agregar-producto",
@@ -207,8 +210,7 @@ export default function Sidebar({
           const Icon = link.icon;
           const esEditorPagina = !tieneTienda && link.href === "/dashboard/tienda-online";
           const href = esEditorPagina ? "/dashboard/editor"
-            : tieneTienda && link.href === "/dashboard/plantillas"
-              ? "/dashboard/tienda-online#plantillas-disponibles" : link.href;
+            : link.href;
           const nombre = esEditorPagina ? "Editor de página" : link.name;
           const bloqueada =
             !tieneTienda &&
@@ -225,7 +227,7 @@ export default function Sidebar({
                   className="flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
                 >
                   <Icon size={19} className="shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 opacity-65">{nombre}</span>
+                  <span className="min-w-0 opacity-75">{nombre}</span><LockKeyhole size={14} className="ml-auto shrink-0" aria-hidden="true"/>
                 </button>
                 {opcionDePago === link.href && (
                   <p role="status" className="mb-1 ml-4 pl-8 pr-2 text-xs text-[var(--text-secondary)]">
