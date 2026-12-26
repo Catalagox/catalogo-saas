@@ -6,6 +6,7 @@ import { medir, prepararGoogle } from "@/components/analitica/Medicion";
 
 import LogoPanel from "@/components/dashboard/principal/LogoPanel";
 import { rutaInterna } from "@/lib/auth/ruta-interna";
+import { PREFERENCIAS } from "@/lib/marketing/modelo";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -20,6 +21,7 @@ import { supabase } from "@/lib/supabaseClient";
 type AuthMode = "login" | "register" | "recovery" | "verify" | "recoverCode";
 
 function getOnboardingPath(next: string) {
+  if (next === PREFERENCIAS) return PREFERENCIAS;
   return `/onboarding?next=${encodeURIComponent(next)}`;
 }
 
@@ -125,6 +127,7 @@ function AuthForm() {
   }, [searchParams]);
 
   const resolveAuthenticatedDestination = async (userId: string) => {
+    if (redirect === PREFERENCIAS) return PREFERENCIAS;
     const { data: sitios, error } = await supabase
       .from("catalogos")
       .select("id,tipo_sitio,pago_inicial_pendiente")

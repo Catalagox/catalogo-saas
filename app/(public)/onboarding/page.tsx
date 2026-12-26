@@ -68,7 +68,7 @@ export default async function OnboardingPage({
 
   return (
     <>
-    <div className="flex justify-center bg-white py-3"><LogoPanel size="md" linkes /></div>
+    <div className="flex flex-wrap items-center justify-center gap-3 bg-white px-3 py-3"><LogoPanel size="md" linkes /><a href="https://linkes.bio/dashboard/preferencias-correo" className="text-xs text-slate-600 underline">Preferencias de correo</a></div>
     <OnboardingForm
       initialCountryCode={initialCountryCode}
       nextPath={nextPath}

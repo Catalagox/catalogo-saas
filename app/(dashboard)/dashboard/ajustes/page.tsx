@@ -236,6 +236,7 @@ export default function AjustesPage() {
         showBackButton={true}
       />
       <div className="grid min-w-0 gap-5 lg:grid-cols-2 items-start">
+        <Link href="/dashboard/preferencias-correo" className="block rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 sm:p-6"><h2 className="text-xl font-semibold text-[var(--text-primary)]">Preferencias de correo</h2><p className="mt-2 text-sm text-[var(--text-secondary)]">Decide si quieres recibir novedades, plantillas y ofertas de Linkes.bio.</p><span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--text-primary)]">Gestionar preferencias <ArrowRight size={15}/></span></Link>
         <section id="apariencia" className="scroll-mt-24 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-[var(--text-primary)]">Apariencia del panel</h2>
           <p className="mt-2 mb-5 text-sm text-[var(--text-secondary)]">Elige cómo quieres ver tu panel de control.</p>

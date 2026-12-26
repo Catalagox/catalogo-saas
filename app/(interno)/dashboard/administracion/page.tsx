@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
-import { Activity, ArrowLeft, LockKeyhole, RefreshCw } from "lucide-react";
+import { Activity, ArrowLeft, LockKeyhole, RefreshCw, Mail } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const metadata = {title:"Administración · Linkes.bio",robots:{index:false,follow:false}};
@@ -43,7 +43,7 @@ export default async function Administracion(){
  <span className="flex items-center gap-2 text-xs text-emerald-300"><LockKeyhole size={14}/> Administración privada</span></header>
  <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Crecimiento</h1>
  <p className="mt-2 text-sm text-zinc-400">Actualizado el {hora(r.fecha)} · Argentina</p></div>
- <a href="/dashboard/administracion" className="flex items-center gap-2 rounded-full bg-[#43e68a] px-4 py-2 text-sm font-bold text-black"><RefreshCw size={15}/> Actualizar</a></div>
+ <div className="flex flex-wrap gap-2"><a href="/dashboard/administracion/marketing" className="flex items-center gap-2 rounded-full border border-emerald-400/40 px-4 py-2 text-sm font-bold text-emerald-300"><Mail size={16}/> Marketing</a><a href="/dashboard/administracion" className="flex items-center gap-2 rounded-full bg-[#43e68a] px-4 py-2 text-sm font-bold text-black"><RefreshCw size={15}/> Actualizar</a></div></div>
  <Directorio>
  <AnalisisPanel hoy={hoyAR()}/>
  <details className="space-y-5 pt-2"><summary className="cursor-pointer text-lg font-bold text-emerald-300">Resumen histórico y patrones de registro</summary>

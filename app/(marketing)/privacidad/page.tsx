@@ -38,7 +38,7 @@ export default function PrivacidadPage() {
           </h1>
 
           <p className="text-slate-500 text-sm mt-3 font-medium">
-            Actualizada el 18 de diciembre de 2026 · Para usuarios de todos los países
+            Actualizada el 26 de diciembre de 2026 · Para usuarios de todos los países
           </p>
         </div>
 
@@ -69,6 +69,10 @@ export default function PrivacidadPage() {
           <div>
             <h2 className="text-xl font-bold text-slate-900 mb-3">6. Por qué usamos los datos</h2>
             <p>Según la legislación aplicable, tratamos datos para prestar el servicio contratado, cumplir obligaciones legales y proteger las cuentas frente al fraude por interés legítimo cuando corresponda. La analítica opcional se basa en tu consentimiento. Retirarlo afecta a la medición futura.</p>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">Comunicaciones comerciales opcionales</h2>
+            <p>Solo utilizaremos tu correo para enviarte novedades, plantillas y ofertas si has aceptado expresamente recibirlas. Registramos tu elección, el correo verificado, la versión del texto y la fecha del cambio para respetar tu preferencia. Puedes aceptar o retirar tu permiso desde <a className="underline" href="https://linkes.bio/dashboard/preferencias-correo">Preferencias de correo</a>, iniciando sesión, o solicitar ayuda en <a className="underline" href="mailto:contacto@linkes.bio">contacto@linkes.bio</a>. No afecta los mensajes necesarios para tu cuenta, seguridad, pagos o servicio. Usaremos Resend como proveedor de envío una vez habilitadas las campañas.</p>
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 mb-3">7. Proveedores y transferencias internacionales</h2>
