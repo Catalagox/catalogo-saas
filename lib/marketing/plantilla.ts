@@ -3,7 +3,7 @@ const site = "https://linkes.bio";
 const cta = site + "/auth?redirect=%2Fdashboard";
 const preferencias = site + PREFERENCIAS;
 const esc = (s:string) => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
-export function correoHtml(c: Contenido, preview = false) {
+export function correoHtml(c: Contenido, preview = false, baja?: string) {
   const asset = preview ? "/marketing-correo/" : site + "/marketing-correo/";
   const parrafos = c.mensaje.split(/\n\s*\n/).map(p => '<p style="margin:0 0 16px;line-height:1.65">'+esc(p).replace(/\n/g,"<br>")+'</p>').join("");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.asunto)}</title></head>
@@ -27,9 +27,9 @@ export function correoHtml(c: Contenido, preview = false) {
 <tr><td align="center" style="padding:19px 20px;background:#f2f5f3;border-top:1px solid #e0e7e2;font-size:12px;line-height:1.65;color:#526258">
 Linkes.bio · Anteriormente Catalagox<br>
 <a href="${preview?"#":"mailto:"+RESPONDER_A}" style="color:#17643a">${RESPONDER_A}</a> · <a href="${preview?"#":site}" style="color:#17643a">linkes.bio</a><br>
-<a href="${preview?"#":preferencias}" style="color:#17643a">Preferencias de correo y baja publicitaria</a> · <a href="${preview?"#":site+"/privacidad"}" style="color:#17643a">Privacidad</a>
+<a href="${preview?"#":esc(baja||preferencias)}" style="color:#17643a">${baja?"Cancelar suscripción a publicidad":"Preferencias de correo y baja publicitaria"}</a> · <a href="${preview?"#":site+"/privacidad"}" style="color:#17643a">Privacidad</a>
 </td></tr></table></td></tr></table></body></html>`;
 }
-export function correoTexto(c: Contenido) {
-  return `${c.titular}\n\n¡Hola!\n\n${c.mensaje}\n\n${c.boton}: ${cta}\nPlan gratuito de perfil con funciones limitadas.\n\nEquipo de Linkes.bio\n${RESPONDER_A}\nPreferencias de correo y baja publicitaria: ${preferencias}\nPrivacidad: ${site}/privacidad`;
+export function correoTexto(c: Contenido, baja?: string) {
+  return `${c.titular}\n\n¡Hola!\n\n${c.mensaje}\n\n${c.boton}: ${cta}\nPlan gratuito de perfil con funciones limitadas.\n\nEquipo de Linkes.bio\n${RESPONDER_A}\nPreferencias de correo y baja publicitaria: ${baja||preferencias}\nPrivacidad: ${site}/privacidad`;
 }

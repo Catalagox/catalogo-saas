@@ -58,7 +58,7 @@ export default function PanelMarketing({resumen,borradores,pruebas,destinoPrueba
       </header>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Campañas de correo</h1><p className="mt-2 text-sm text-zinc-400">Marketing · Linkes.bio</p></div>
-        <div className="flex gap-2"><button className={secundario} onClick={()=>router.refresh()} disabled={ocupado}><RefreshCw size={15}/> Actualizar</button><button className={principal} onClick={()=>seleccionar(null)} disabled={ocupado}><Plus size={17}/> Nueva campaña</button></div>
+        <div className="flex flex-wrap gap-2"><Link href="/dashboard/administracion/marketing/envios" className={secundario}><Send size={15}/> Envíos y campañas</Link><button className={secundario} onClick={()=>router.refresh()} disabled={ocupado}><RefreshCw size={15}/> Actualizar</button><button className={principal} onClick={()=>seleccionar(null)} disabled={ocupado}><Plus size={17}/> Nueva campaña</button></div>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
@@ -69,7 +69,7 @@ export default function PanelMarketing({resumen,borradores,pruebas,destinoPrueba
         ].map(({t,v,I})=><article key={t} className={caja}><div className="flex items-start justify-between gap-2 text-sm text-zinc-400"><span>{t}</span><I size={18} className="shrink-0 text-[#1ed760]"/></div><div className="mt-3 text-3xl font-bold tabular-nums">{fmt(v)}</div></article>)}
       </div>
       <section className="flex items-start gap-3 rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm">
-        <LockKeyhole className="mt-0.5 shrink-0 text-amber-300" size={19}/><div><p className="font-semibold text-amber-200">Modo de prueba · envíos a clientes deshabilitados</p><p className="mt-1 text-zinc-300">Los segmentos son preliminares: el historial antiguo de Stripe todavía requiere revisión. Solo se permite enviar una prueba al buzón configurado por el administrador.</p></div>
+        <LockKeyhole className="mt-0.5 shrink-0 text-amber-300" size={19}/><div><p className="font-semibold text-amber-200">Editor y pruebas · lanzamiento en sección Envíos</p><p className="mt-1 text-zinc-300">Los segmentos son preliminares: el historial antiguo de Stripe todavía requiere revisión. Desde este editor solo puedes enviar pruebas al buzón del administrador. El lanzamiento real requiere consentimiento, revisión individual y configuración de seguridad.</p></div>
       </section>
       <div className="grid gap-5 xl:grid-cols-[minmax(310px,0.95fr)_minmax(0,1.15fr)]">
         <form className={caja+" space-y-4"} onSubmit={submit}>
