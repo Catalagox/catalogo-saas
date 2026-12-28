@@ -1,5 +1,6 @@
 import Presencia from "@/components/analitica/Presencia";
 import Medicion from "@/components/analitica/Medicion";
+import AvisoPreferencias from "@/components/marketing-correo/AvisoPreferencias";
 import "./globals.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
@@ -32,6 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {children}
         <Presencia />
         <Medicion />
+        <AvisoPreferencias />
       </body>
     </html>
   );
