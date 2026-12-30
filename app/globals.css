@@ -707,3 +707,6 @@
   --text-muted:#aaa;
   --color-primary:#42df87;
 }
+
+/* Evita superponer las dos solicitudes; cada permiso sigue siendo independiente. */
+body:has(#linkes-cookies-titulo) aside[aria-labelledby="linkes-novedades-titulo"] { display: none; }

@@ -1,5 +1,6 @@
 
 import Presencia from "@/components/analitica/Presencia";
+import { PreferenciasCookies } from "@/components/analitica/Medicion";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/components/marketing/seo/metadata";
 
@@ -38,7 +39,7 @@ export default function PrivacidadPage() {
           </h1>
 
           <p className="text-slate-500 text-sm mt-3 font-medium">
-            Actualizada el 26 de diciembre de 2026 · Para usuarios de todos los países
+            Actualizada el 30 de diciembre de 2026 · Para usuarios de todos los países
           </p>
         </div>
 
@@ -59,9 +60,11 @@ export default function PrivacidadPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-3">4. Seguridad y funcionamiento</h2>
             <p>Usamos almacenamiento y cookies necesarios para mantener la sesión y recordar tus preferencias. Para prevenir abusos en el registro, acceso y recuperación, Cloudflare Turnstile puede analizar señales del navegador y la conexión en segundo plano. Consulta el <a className="underline" href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">anexo de privacidad de Cloudflare Turnstile</a>.</p>
           </div>
-          <div>
+          <div id="cookies" className="scroll-mt-24">
             <h2 className="text-xl font-bold text-slate-900 mb-3">5. Cookies opcionales y estadísticas</h2>
-            <p>Si aceptas, Google Analytics utiliza cookies para medir visitas, procedencia y acciones como registrarse, abrir el editor o publicar. Puedes rechazar la medición y seguir usando el servicio. En linkes.bio, usa «Preferencias de cookies» en esta página para retirar o cambiar tu permiso. Guardamos tu elección en este navegador hasta que la cambies o borres el almacenamiento local. Por separado, los perfiles Plus pueden contar visitas y clics mediante el identificador del perfil y del enlace.</p>
+            <p>Solo si aceptas la medición opcional, activamos la etiqueta vinculada de Google Analytics y Google Ads para medir visitas, procedencia de campañas y resultados, como registros, apertura del editor, publicaciones o compras confirmadas. Google puede utilizar cookies e identificadores de clic y del navegador para esa medición. No habilitamos los permisos para personalizar anuncios ni enviamos el correo o el nombre de tu cuenta en estos eventos. Puedes rechazar esta medición y usar el servicio igualmente. Conservamos la elección durante 180 días en una cookie propia de linkes.bio; puedes modificarla o retirarla en cualquier momento con el botón siguiente. La retirada detiene la medición futura y elimina las cookies de medición accesibles del sitio. Los perfiles Plus pueden contar visitas y clics por separado, mediante el identificador del perfil y del enlace.</p>
+            <PreferenciasCookies />
+            <p className="mt-3 text-sm">Más información sobre <a className="underline" href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener noreferrer">cómo utiliza Google los datos de sitios asociados</a>.</p>
             <p className="mt-4">Por separado, puedes compartir tu última sección y hora de actividad para ayudarnos a detectar dificultades al crear un sitio. La administración podrá verlas junto a tu cuenta. Solo guardamos la última señal, visible durante 24 horas. Se elimina al consultar el directorio después de ese plazo o se reemplaza con una nueva señal. Puedes retirar el permiso aquí. Esta opción es independiente de Google Analytics.</p>
             <p className="mt-4">Las páginas públicas elegibles ofrecen estadísticas opcionales de audiencia propias de Linkes.bio. Si las aceptas, registramos el país aproximado de la conexión informado por el alojamiento, una categoría de dispositivo, una categoría de procedencia (incluido QR), la fecha y hora en UTC y una estimación de navegadores por día. No guardamos la IP, el agente de usuario completo ni URLs de referencia en estos informes. Se guarda una preferencia para ese sitio y un identificador aleatorio distinto cada día en el navegador; en la base solo se conserva temporalmente su hash por sitio y día para evitar recuentos repetidos. Las huellas antiguas se purgan por lotes al recibir nuevas muestras en la plataforma o durante el mantenimiento. Los titulares ven datos agrupados, no la identidad de los visitantes. Puedes retirar el permiso desde «Preferencias de estadísticas» en el mismo sitio; se elimina el identificador local y se detienen futuras muestras. No se reconstruyen ni eliminan retrospectivamente los agregados. Esta opción es independiente de Google Analytics y de los conteos básicos de visitas de perfiles y tiendas.</p>
             <Presencia preferencias />

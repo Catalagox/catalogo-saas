@@ -185,7 +185,9 @@ export async function proxy(request: NextRequest) {
       return NextResponse.rewrite(destino);
     }
     if (ruta === "/inicio-linkes") {
-      return NextResponse.redirect(new URL("https://linkes.bio/perfil"));
+      const destino = new URL("https://linkes.bio/perfil");
+      destino.search = request.nextUrl.search;
+      return NextResponse.redirect(destino);
     }
     return updateSession(request);
   }

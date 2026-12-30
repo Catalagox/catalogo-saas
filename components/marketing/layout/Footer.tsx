@@ -42,7 +42,7 @@ export default function Footer({ isLinkes = false, baseLinkes = "" }: { baseLink
       ],
     },
     { titulo: "Empresa", enlaces: [["Sobre nosotros", "/sobre-nosotros"], ["Contacto", "/contacto"]] },
-    { titulo: "Legal", enlaces: [["Términos y condiciones", "/terminos"], ["Política de privacidad", "/privacidad"]] },
+    { titulo: "Legal", enlaces: [["Términos y condiciones", "/terminos"], ["Política de privacidad", "/privacidad"], ["Preferencias de cookies", "/privacidad#cookies"]] },
   ];
 
   return (

@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { createHash } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { articulo } from "@/lib/compra-ga";
+import { permisoMedicion } from "@/lib/medicion/consentimiento";
 
 const headers = {"Cache-Control":"private, no-store"};
 const vacio = () => new Response(null, {status:204, headers});
@@ -9,7 +10,8 @@ const vacio = () => new Response(null, {status:204, headers});
 // Solo lectura. No modifica el acceso ni reemplaza la confirmación por webhook.
 export async function POST(req: Request) {
   if (req.headers.get("origin") !== "https://linkes.bio" ||
-      req.headers.get("host") !== "linkes.bio") return vacio();
+      req.headers.get("host") !== "linkes.bio" ||
+      !permisoMedicion(req.headers.get("cookie") || "")) return vacio();
   try {
     const { sesion } = await req.json();
     if (typeof sesion !== "string" || !/^cs_live_[a-zA-Z0-9]{10,200}$/.test(sesion)) return vacio();
