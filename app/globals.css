@@ -710,3 +710,16 @@
 
 /* Evita superponer las dos solicitudes; cada permiso sigue siendo independiente. */
 body:has(#linkes-cookies-titulo) aside[aria-labelledby="linkes-novedades-titulo"] { display: none; }
+
+
+/* Entrada discreta del aviso de cookies; no bloquea la navegación. */
+@keyframes linkes-entrada-cookies {
+  from { opacity: 0; transform: translateY(calc(100% + 24px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.linkes-aviso-cookies {
+  animation: linkes-entrada-cookies 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .linkes-aviso-cookies { animation: none; }
+}

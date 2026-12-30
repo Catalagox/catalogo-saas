@@ -243,15 +243,13 @@ export default function Medicion(){
  if(!visible||!permitida(path)||decision==="inicio")return null;
  if(decision&&!editar)return null;
  const boton="min-h-11 flex-1 rounded-lg border border-[#537461] bg-transparent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1ed760]";
- return <aside aria-labelledby="linkes-cookies-titulo" className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-3 right-3 z-[160] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-xl border border-[#39463c] bg-[#101713] p-4 text-white shadow-2xl sm:right-auto sm:w-[430px] sm:p-5">
-   <div className="flex items-start gap-3">
-     <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#1ed760]/15 text-[#1ed760]"><Cookie size={22} aria-hidden="true"/></div>
-     <div className="min-w-0">
-       <h2 id="linkes-cookies-titulo" className="text-lg font-semibold leading-tight">{editar?"Preferencias de cookies":"Tu privacidad, a tu manera"}</h2>
-       <p className="mt-1 text-xs text-[#b7c6bb]">Linkes.bio</p>
-     </div>
+ return <aside aria-labelledby="linkes-cookies-titulo" className="linkes-aviso-cookies fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-3 right-3 z-[160] max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain rounded-xl border border-[#39463c] bg-[#101713] p-4 text-white shadow-2xl sm:right-auto sm:w-[400px]">
+   <div className="flex items-center gap-3">
+     <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#1ed760]/15 text-[#1ed760]"><Cookie size={21} aria-hidden="true"/></div>
+     <h2 id="linkes-cookies-titulo" className="min-w-0 text-lg font-semibold leading-tight">{editar?"Preferencias de cookies":"Utilizamos cookies"}</h2>
    </div>
-   <p className="mt-3 text-sm leading-relaxed text-[#dce5df]">Con tu permiso usamos Google Analytics y Google Ads para medir visitas, registros, publicaciones y resultados de nuestros anuncios. No usamos este permiso para personalizar anuncios. Puedes rechazarlo y seguir usando Linkes.bio.</p>
+   <p className="mt-3 text-sm leading-relaxed text-[#dce5df]">{editar?"Con tu permiso usamos Google Analytics y Google Ads para medir visitas, registros, publicaciones y resultados de nuestros anuncios. No usamos este permiso para personalizar anuncios. Puedes rechazarlo y seguir usando Linkes.bio.":"Usamos cookies propias y de terceros para el funcionamiento del sitio, analizar su uso y medir nuestros anuncios. Puedes rechazar las opcionales."}</p>
+   <a className="mt-2 inline-block text-xs font-medium text-[#b7c6bb] underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1ed760]" href="/privacidad#cookies">Política de cookies</a>
    {editar&&<div className="mt-4 space-y-2">
      <div className="flex items-center gap-3 rounded-lg border border-white/10 p-3">
        <LockKeyhole size={18} className="shrink-0 text-[#b7c6bb]" aria-hidden="true"/>
@@ -266,14 +264,14 @@ export default function Medicion(){
        <span className="min-w-0"><span className="block text-sm font-semibold">Medición de visitas y campañas</span><span className="mt-1 block text-xs leading-relaxed text-[#b7c6bb]">Analytics y Google Ads están vinculados. Permite medir el uso y las conversiones, sin publicidad personalizada.</span></span>
      </label>
    </div>}
-   <div className="mt-4 flex flex-wrap gap-2">
+   <div className="mt-3 flex flex-wrap gap-2">
      <button type="button" onClick={()=>elegir(false)} className={boton}>Rechazar</button>
      <button type="button" onClick={()=>elegir(true)} className={boton}>Aceptar</button>
    </div>
    {editar
      ? <button type="button" className="mt-2 min-h-11 w-full rounded-lg bg-[#1ed760] px-3 py-2 text-sm font-bold text-[#091912] hover:bg-[#42e17d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1ed760]" onClick={()=>elegir(aceptaPersonalizado)}>Guardar preferencias</button>
-     : <button type="button" className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-[#dce5df] underline underline-offset-4 hover:text-[#1ed760] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1ed760]" onClick={()=>{setAceptaPersonalizado(!!leerDecision()?.startsWith("si."));setEditar(true);}}><Settings2 size={16} aria-hidden="true"/> Personalizar</button>}
+     : <button type="button" className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-[#dce5df] underline underline-offset-4 hover:text-[#1ed760] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1ed760]" onClick={()=>{setAceptaPersonalizado(!!leerDecision()?.startsWith("si."));setEditar(true);}}><Settings2 size={16} aria-hidden="true"/> Configurar cookies</button>}
    {error&&<p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
-   <p className="mt-2 text-xs leading-relaxed text-[#b7c6bb]">Cambia tu elección en <a className="underline underline-offset-2" href="/privacidad#cookies">Privacidad y cookies</a>. No afecta tus preferencias de correo.</p>
+   {editar&&<p className="mt-2 text-xs leading-relaxed text-[#b7c6bb]">Puedes cambiar tu elección en Privacidad y cookies. No afecta tus preferencias de correo.</p>}
  </aside>;
 }
