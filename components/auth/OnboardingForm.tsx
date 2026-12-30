@@ -110,11 +110,8 @@ export default function OnboardingForm({
     }
 
     const destinoAnterior = rutaInterna(nextPath);
-    const destino = esPagina
-      ? plantilla === "bienvenida"
-        ? "/dashboard/editor?alta=1&plantilla=bienvenida"
-        : "/dashboard/editor?alta=1"
-      : "/suscripcion";
+    // El RPC deja persistido el modelo inicial antes de abrir el editor.
+    const destino = esPagina ? "/dashboard/editor?alta=1" : "/suscripcion";
 
     submittingRef.current = true;
     setLoading(true);
